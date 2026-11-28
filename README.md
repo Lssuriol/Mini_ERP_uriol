@@ -11,7 +11,7 @@
 ---
 
 ## 📖 Descripción del Proyecto
-**Uriol ERP** es un sistema web robusto y de alto rendimiento desarrollado en **Django**, diseñado específicamente para resolver las necesidades diarias de **Uriol Distribuciones S.A.C.** 
+**Mini ERP** es un sistema web robusto y de alto rendimiento desarrollado en **Django**, pensado para pequeñas y medianas empresas (minimarkets, distribuidoras, retail) que necesitan un ERP simple. Cada empresa cliente tiene su propia instalación y personaliza su nombre, RUC, logo y datos de contacto desde el propio sistema.
 Permite administrar un catálogo de productos, controlar stock en tiempo real mediante transacciones atómicas, registrar ventas a través de un Punto de Venta (POS) intuitivo y emitir comprobantes electrónicos válidos (SUNAT).
 
 ## ✨ Características Principales
@@ -21,6 +21,7 @@ Permite administrar un catálogo de productos, controlar stock en tiempo real me
 - **💻 Punto de Venta (POS) Dinámico**: Interfaz asíncrona (AJAX) ultra rápida para la búsqueda y selección de productos sin recargar la página.
 - **🧾 Facturación Electrónica**: Integración nativa con proveedores de facturación (PSE/OSE) y envío automático de comprobantes PDF/XML por correo electrónico mediante la API de Brevo.
 - **🔐 Gestión de Roles y Permisos**: Roles predefinidos (`Administrador`, `Cajero`, `Inventario`) con control estricto de acceso a vistas mediante decoradores personalizados.
+- **🏢 Marca Personalizable por Empresa**: Nombre comercial, razón social, RUC, dirección, eslogan, logo y nombre del sistema editables desde *Administración → Datos de la empresa*, sin tocar código. Se reflejan en la interfaz, el login, los tickets y los correos de comprobantes.
 - **📊 Analítica y Reportes (Dashboard)**: Métricas clave de rendimiento (KPIs), estimación de ganancias, y gráficos dinámicos de tendencias históricas de ventas utilizando Chart.js.
 
 ## 🏗️ Arquitectura y Tecnologías
@@ -50,7 +51,7 @@ Este sistema hace uso de diversas plataformas y APIs de terceros para funcionar 
 ### 1. Clonar el repositorio y preparar el entorno
 ```bash
 git clone https://github.com/Lssuriol/Mini_ERP_uriol.git
-cd uriol_erp
+cd Mini_ERP_uriol
 python -m venv venv
 ```
 
@@ -80,6 +81,7 @@ Abre `.env` y configura los siguientes valores esenciales:
 | `SUPABASE_S3_SECRET_ACCESS_KEY` | *(Opcional)* Secret Key de Supabase S3. |
 | `BREVO_API_KEY` | Credencial para el envío de correos. |
 | `NUBEFACT_TOKEN` | Token para emisión de comprobantes a SUNAT. |
+| `NOMBRE_EMPRESA`, `RUC_EMPRESA`, `DIRECCION_EMPRESA`, `NOMBRE_SISTEMA` | Datos **iniciales** de la empresa. Solo se usan la primera vez que arranca el sistema; después se editan desde la interfaz. |
 
 ### 5. Migraciones y Datos Semilla
 Prepara la base de datos y carga los datos de prueba (categorías, productos y usuarios):
@@ -104,9 +106,26 @@ Para pruebas iniciales, puedes usar las siguientes credenciales (se recomienda c
 
 ---
 
+## 🏢 Uso para Varias Empresas (Modelo de Instalación por Cliente)
+
+El sistema se distribuye con el modelo **una instalación por cliente** (*single-tenant*): todas las empresas usan el mismo código, pero cada una tiene su propia base de datos, su propio `.env` y su propio dominio (por ejemplo `empresa-a.tudominio.com`, `empresa-b.tudominio.com`). Así los datos de ventas, inventario y facturación de cada empresa quedan totalmente aislados.
+
+### Alta de una nueva empresa cliente
+1. Desplegar este mismo repositorio en un nuevo servicio (Render, VPS, etc.).
+2. Crear una base de datos nueva para el cliente (por ejemplo, un proyecto nuevo en Supabase) y su bucket de imágenes.
+3. Configurar su `.env`: `DATABASE_URL`, `DJANGO_SECRET_KEY` propia, `DJANGO_ALLOWED_HOSTS`, credenciales de Nubefact, series de comprobantes (`SERIE_BOLETA`, `SERIE_FACTURA`), Brevo y los datos iniciales de la empresa.
+4. Ejecutar `python manage.py migrate` y `python seed.py`.
+5. Ingresar como administrador y completar **Administración → Datos de la empresa** (razón social, nombre comercial, RUC, dirección, teléfono, correo, eslogan, logo y nombre del sistema).
+
+### Actualizaciones
+Las mejoras se publican en este repositorio y cada instalación se actualiza con `git pull` (o un redeploy) seguido de `python manage.py migrate`.
+
+---
+
 ## 🛠️ Notas Técnicas para Desarrolladores
 - **Transacciones Atómicas:** El registro de ventas en `caja.servicios.procesar_venta()` se encuentra bajo un decorador `@transaction.atomic`. Esto garantiza que si la validación de inventario falla o la conexión se interrumpe, el comprobante, el detalle y el movimiento de inventario se reviertan de forma íntegra.
 - **Consultas Optimizadas (N+1):** Se hace un uso intensivo de `select_related()` y `prefetch_related()` en las vistas de reportes y consultas al POS, reduciendo la carga de la base de datos drásticamente. Las agregaciones (`Sum`, `Count`) se resuelven a nivel de motor de BD.
+- **Datos de la Empresa:** El modelo `nucleo.Empresa` es un registro único (singleton). Se obtiene con `Empresa.actual()` y el context processor `nucleo.context_processors.datos_globales` lo expone a todos los templates como `empresa`, `nombre_empresa`, `razon_social_empresa`, `ruc_empresa`, `direccion_empresa` y `nombre_sistema`. No escribas nombres de empresa fijos en el código.
 - **Validación de Identidad:** El sistema se comunica de forma asíncrona para autocompletar la razón social o nombre de clientes consultando los padrones usando RUC/DNI.
 
 ---

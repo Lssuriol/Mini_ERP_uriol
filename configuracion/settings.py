@@ -1,5 +1,5 @@
 """
-Configuración principal del proyecto Mini ERP - Uriol Distribuciones S.A.C.
+Configuración principal del proyecto Mini ERP.
 
 Este archivo centraliza la configuración de Django para los 5 módulos
 de la aplicación: usuarios, almacen, caja, reportes y nucleo.
@@ -58,8 +58,8 @@ SERIE_FACTURA = config('SERIE_FACTURA', default='F001')
 # Envío de correos electrónicos (Brevo API)
 # ---------------------------------------------------------------------------
 BREVO_API_KEY = config('BREVO_API_KEY', default='')
-BREVO_SENDER_EMAIL = config('BREVO_SENDER_EMAIL', default='facturacion@uriol.com')
-BREVO_SENDER_NAME = config('BREVO_SENDER_NAME', default='Uriol Distribuciones SAC')
+BREVO_SENDER_EMAIL = config('BREVO_SENDER_EMAIL', default='facturacion@empresa.com')
+BREVO_SENDER_NAME = config('BREVO_SENDER_NAME', default='')
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -182,10 +182,12 @@ if SUPABASE_BUCKET:
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ---------------------------------------------------------------------------
-# Configuración propia del negocio (Uriol Distribuciones S.A.C.)
+# Valores iniciales de la empresa. Solo se usan la primera vez que arranca
+# el sistema; luego se editan desde 'Administración > Datos de la empresa'.
 # ---------------------------------------------------------------------------
-NOMBRE_EMPRESA = config('NOMBRE_EMPRESA', default='Uriol Distribuciones S.A.C.')
-RUC_EMPRESA = config('RUC_EMPRESA', default='20123456789')
-DIRECCION_EMPRESA = config('DIRECCION_EMPRESA', default='Trujillo, La Libertad, Perú')
+NOMBRE_SISTEMA = config('NOMBRE_SISTEMA', default='Mini ERP')
+NOMBRE_EMPRESA = config('NOMBRE_EMPRESA', default='Mi Empresa S.A.C.')
+RUC_EMPRESA = config('RUC_EMPRESA', default='00000000000')
+DIRECCION_EMPRESA = config('DIRECCION_EMPRESA', default='')
 IGV_PORCENTAJE = config('IGV_PORCENTAJE', default=0.18, cast=float)
 STOCK_MINIMO_ALERTA = config('STOCK_MINIMO_ALERTA', default=5, cast=int)

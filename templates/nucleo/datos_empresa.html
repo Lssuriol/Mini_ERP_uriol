@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block titulo %}Datos de la empresa{% endblock %}
+{% block titulo_pagina %}Datos de la empresa{% endblock %}
+
+{% block contenido %}
+<div class="tarjeta">
+    <p style="margin-bottom: var(--espacio-md);">
+        Estos datos aparecen en la interfaz, en los tickets de venta y en los correos de comprobantes.
+    </p>
+    <form method="post" enctype="multipart/form-data" class="formulario">
+        {% csrf_token %}
+
+        {% if formulario.non_field_errors %}
+        <div class="alerta alerta--error" style="margin-bottom: var(--espacio-md);">
+            {% for error in formulario.non_field_errors %}{{ error }}<br>{% endfor %}
+        </div>
+        {% endif %}
+
+        {% for campo in formulario %}
+        <div class="grupo-formulario">
+            <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            {% if campo.name == 'logo' and empresa.logo %}
+                <img src="{{ empresa.logo.url }}" alt="Logo actual" style="max-height: 64px; display: block; margin-bottom: var(--espacio-sm);">
+            {% endif %}
+            {{ campo }}
+            {% if campo.help_text %}<small style="display: block; opacity: 0.7; margin-top: 4px;">{{ campo.help_text }}</small>{% endif %}
+            {% if campo.errors %}<div class="texto-error" style="color: red; font-size: 0.85em; margin-top: 5px;">{{ campo.errors.0 }}</div>{% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="acciones-formulario">
+            <button type="submit" class="boton boton--primario">Guardar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

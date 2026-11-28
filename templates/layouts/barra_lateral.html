@@ -1,8 +1,9 @@
 {% load static %}
 <aside class="barra-lateral">
     <div class="barra-lateral__marca">
+        {% if empresa.logo %}<img src="{{ empresa.logo.url }}" alt="{{ nombre_empresa }}" style="max-height: 48px; max-width: 100%; margin-bottom: 6px;">{% endif %}
         <h1>{{ nombre_empresa }}</h1>
-        <span>Control de inventario y ventas</span>
+        <span>{{ empresa.eslogan }}</span>
     </div>
 
     {% if user.is_authenticated %}
@@ -40,6 +41,7 @@
         {% if user.es_administrador %}
         <div class="barra-lateral__seccion-titulo">Administración</div>
         <a href="{% url 'usuarios:lista_usuarios' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'lista_usuarios' %}barra-lateral__enlace--activo{% endif %}">Usuarios del sistema</a>
+        <a href="{% url 'nucleo:datos_empresa' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'datos_empresa' %}barra-lateral__enlace--activo{% endif %}">Datos de la empresa</a>
         <a href="/admin/" class="barra-lateral__enlace">Django Admin</a>
         {% endif %}
 

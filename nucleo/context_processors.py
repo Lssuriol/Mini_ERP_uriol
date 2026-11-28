@@ -2,13 +2,25 @@
 
 from django.conf import settings
 
+from .models import Empresa
+
+
+def datos_empresa_contexto():
+    """Datos de la empresa listos para usar en templates (web y correos)."""
+    empresa = Empresa.actual()
+    return {
+        'empresa': empresa,
+        'nombre_sistema': empresa.nombre_sistema,
+        'nombre_empresa': empresa.nombre_mostrado,
+        'razon_social_empresa': empresa.razon_social,
+        'ruc_empresa': empresa.ruc,
+        'direccion_empresa': empresa.direccion,
+    }
+
 
 def datos_globales(request):
     """Expone datos de la empresa y alertas de stock a todos los templates."""
-    contexto = {
-        'nombre_empresa': settings.NOMBRE_EMPRESA,
-        'ruc_empresa': settings.RUC_EMPRESA,
-    }
+    contexto = datos_empresa_contexto()
 
     if request.user.is_authenticated:
         from almacen.models import Producto

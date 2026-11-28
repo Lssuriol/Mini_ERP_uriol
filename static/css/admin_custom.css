@@ -79,7 +79,7 @@
     --breadcrumbs-link-fg: #ffffff;
 }
 
-/* Redondear botones y paneles a cero como en Uriol ERP */
+/* Redondear botones y paneles a cero como en el resto del ERP */
 input[type="submit"], input[type="button"], button, .button {
     border-radius: 0 !important;
 }

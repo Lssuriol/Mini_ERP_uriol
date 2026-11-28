@@ -6,6 +6,8 @@ from django.conf import settings
 from django.template.loader import render_to_string
 from facturacion.models import ComprobanteElectronico
 from facturacion.proveedores import NubefactAdapter
+from nucleo.context_processors import datos_empresa_contexto
+from nucleo.models import Empresa
 import logging
 
 logger = logging.getLogger(__name__)
@@ -79,9 +81,7 @@ def _construir_html_correo(comprobante):
     """Genera el HTML del correo usando el template de Django."""
     venta = comprobante.venta
     contexto = {
-        'nombre_empresa': getattr(settings, 'NOMBRE_EMPRESA', 'Empresa'),
-        'ruc_empresa': getattr(settings, 'RUC_EMPRESA', ''),
-        'direccion_empresa': getattr(settings, 'DIRECCION_EMPRESA', ''),
+        **datos_empresa_contexto(),
         'cliente_nombre': venta.cliente_nombre or 'Cliente',
         'cliente_documento': venta.cliente_documento or '',
         'fecha_venta': venta.fecha_creacion.strftime('%d/%m/%Y %H:%M'),
@@ -127,8 +127,8 @@ def enviar_correo_comprobante(comprobante, forzar_reenvio=False):
         return {'exito': False, 'mensaje': 'La API Key de Brevo no está configurada.'}
     
     # Construir el payload para Brevo
-    sender_email = getattr(settings, 'BREVO_SENDER_EMAIL', 'facturacion@uriol.com')
-    sender_name = getattr(settings, 'BREVO_SENDER_NAME', 'Uriol Distribuciones SAC')
+    sender_email = getattr(settings, 'BREVO_SENDER_EMAIL', '')
+    sender_name = getattr(settings, 'BREVO_SENDER_NAME', '') or Empresa.actual().nombre_mostrado
     
     payload = {
         'sender': {

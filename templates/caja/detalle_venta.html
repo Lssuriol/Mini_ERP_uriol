@@ -66,8 +66,9 @@
 
 <div class="comprobante" id="ticket-impresion">
     <div class="ticket-encabezado">
-        <strong>{{ nombre_empresa }}</strong><br>
+        <strong>{{ razon_social_empresa }}</strong><br>
         RUC: {{ ruc_empresa }}<br>
+        {% if direccion_empresa %}{{ direccion_empresa }}<br>{% endif %}
         <span style="text-transform: uppercase;">{{ venta.get_tipo_comprobante_display }}</span> N° {{ venta.numero_comprobante }}<br>
         {{ venta.fecha_creacion|date:'d/m/Y H:i' }}
     </div>

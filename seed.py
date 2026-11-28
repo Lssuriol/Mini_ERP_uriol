@@ -145,7 +145,7 @@ def crear_productos(categorias, usuario_responsable):
 
 
 def ejecutar_seed():
-    print('Sembrando datos iniciales del Mini ERP - Uriol Distribuciones S.A.C.\n')
+    print('Sembrando datos iniciales del Mini ERP\n')
 
     print('1. Usuarios principales:')
     usuario_admin = crear_usuarios_principales()

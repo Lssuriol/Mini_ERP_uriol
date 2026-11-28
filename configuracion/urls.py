@@ -1,5 +1,5 @@
 """
-URLs raíz del proyecto Mini ERP - Uriol Distribuciones S.A.C.
+URLs raíz del proyecto Mini ERP.
 
 Cada módulo de negocio expone sus propias URLs bajo un prefijo dedicado.
 """
@@ -20,6 +20,7 @@ urlpatterns = [
     path('caja/', include('caja.urls')),
     path('facturacion/', include('facturacion.urls')),
     path('reportes/', include('reportes.urls')),
+    path('configuracion/', include('nucleo.urls')),
 ]
 
 if settings.DEBUG:

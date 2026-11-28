@@ -14,8 +14,9 @@
     <div class="pagina-login">
         <div class="tarjeta-login">
             <div class="tarjeta-login__marca">
+                {% if empresa.logo %}<img src="{{ empresa.logo.url }}" alt="{{ nombre_empresa }}" style="max-height: 64px; max-width: 100%; margin-bottom: 8px;">{% endif %}
                 <h1>{{ nombre_empresa }}</h1>
-                <span>Control de Inventario y Ventas</span>
+                <span>{{ empresa.eslogan }}</span>
             </div>
 
             {% include 'layouts/mensajes.html' %}
