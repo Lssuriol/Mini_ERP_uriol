@@ -1,0 +1,10 @@
+[    3579ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8020/no-existe/:1
+[    4597ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8020/favicon.ico:1
+[    5080ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:8020/prueba/falla/:1
+[    5238ms] [ERROR] Failed to load resource: the server responded with a status of 503 (Service Unavailable) @ http://127.0.0.1:8020/prueba/sin-bd/:1
+[    5405ms] [ERROR] Failed to load resource: the server responded with a status of 405 (Method Not Allowed) @ http://127.0.0.1:8020/almacen/categorias/sugeridas/:1
+[    5565ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:8020/prueba/falla/:1
+[   26516ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:8020/prueba/falla/?r=1795987193797:1
+[   26667ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:8020/prueba/falla/?r=1795987193797:1
+[   27061ms] [ERROR] Failed to load resource: the server responded with a status of 405 (Method Not Allowed) @ http://127.0.0.1:8020/almacen/categorias/sugeridas/:1
+[   27290ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:8020/caja/api/falla/:1

@@ -69,8 +69,9 @@ document.addEventListener('DOMContentLoaded', function () {
             mensajeEstado.className = 'alerta alerta--info';
             
             fetch('/caja/api/consultar-documento/?numero=' + encodeURIComponent(documento))
-                .then(function(respuesta) { return respuesta.json(); })
-                .then(function(datos) {
+                .then(leerRespuesta)
+                .then(function(resultado) {
+                    var datos = resultado.datos;
                     botonBuscarRuc.disabled = false;
                     botonBuscarRuc.innerHTML = '<i class="fi fi-rs-search"></i>';
                     if (datos.exito) {
@@ -84,13 +85,28 @@ document.addEventListener('DOMContentLoaded', function () {
                 })
                 .catch(function() {
                     botonBuscarRuc.disabled = false;
-                    botonBuscarRuc.textContent = '🔍';
+                    botonBuscarRuc.innerHTML = '<i class="fi fi-rs-search"></i>';
                     mensajeEstado.textContent = 'No se pudo buscar el documento.';
                     mensajeEstado.className = 'alerta alerta--error';
                 });
         });
     }
 });
+
+// Lee la respuesta del servidor aunque no sea JSON (sesión cerrada, error del sistema, etc.)
+function leerRespuesta(respuesta) {
+    if (respuesta.redirected && respuesta.url.indexOf('/usuarios/ingresar') !== -1) {
+        return Promise.resolve({ ok: false, datos: { exito: false, mensaje: 'Tu sesión se cerró. Recarga la página e ingresa de nuevo.' } });
+    }
+    return respuesta.json()
+        .catch(function () {
+            var mensaje = respuesta.status >= 500
+                ? 'Ocurrió un error en el sistema. Inténtalo de nuevo en unos minutos.'
+                : 'No se pudo completar la operación. Recarga la página e inténtalo de nuevo.';
+            return { exito: false, mensaje: mensaje };
+        })
+        .then(function (datos) { return { ok: respuesta.ok, datos: datos }; });
+}
 
 function agregarProductoAlCarrito(producto) {
     var lineaExistente = carritoVenta.find(function (linea) { return linea.producto_id === producto.id; });
@@ -301,7 +317,7 @@ function procesarEnvioVenta(datosPOS) {
         },
         body: JSON.stringify(cuerpoPeticion),
     })
-        .then(function (respuesta) { return respuesta.json().then(function (datos) { return { ok: respuesta.ok, datos: datos }; }); })
+        .then(leerRespuesta)
         .then(function (resultado) {
             if (resultado.ok && resultado.datos.exito) {
                 if (resultado.datos.estado_fe === 'ACEPTADA') {

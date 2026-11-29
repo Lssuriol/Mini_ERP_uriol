@@ -36,7 +36,6 @@ def rol_requerido(*roles_permitidos):
             if usuario.es_administrador or usuario.rol in roles_permitidos:
                 return vista_func(request, *args, **kwargs)
 
-            messages.warning(request, 'No tienes acceso a esa sección.')
             raise PermissionDenied('No tienes permisos suficientes para acceder a este módulo.')
 
         return vista_envuelta

@@ -60,3 +60,16 @@ def guia_facturacion(request):
         open(ruta, 'rb'), content_type='application/pdf',
         filename='guia_facturacion_electronica.pdf', as_attachment=False,
     )
+
+
+@solo_administrador
+def vista_previa_errores(request, clave=None):
+    """Permite al administrador ver cómo se ven las páginas de error, aun con DEBUG=True."""
+    from .errores import ERRORES, pagina_error
+
+    if clave is None:
+        errores = [{'clave': c, 'codigo': e['codigo'], 'titulo': e['titulo']} for c, e in ERRORES.items()]
+        return render(request, 'errores/vista_previa.html', {'errores': errores})
+    if clave not in ERRORES:
+        raise Http404('Ese error no existe.')
+    return pagina_error(request, clave)

@@ -69,6 +69,7 @@ URL_SITIO = config('URL_SITIO', default='')
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',  # Sirve archivos estáticos en producción
+    'nucleo.errores.PaginasDeError',  # Modo mantenimiento y página para el error 405
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -78,6 +79,11 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'configuracion.urls'
+
+# Página propia cuando un formulario caduca (protección CSRF)
+CSRF_FAILURE_VIEW = 'nucleo.errores.error_csrf'
+# True mientras se actualiza el sistema: todos ven la página de mantenimiento
+MODO_MANTENIMIENTO = config('MODO_MANTENIMIENTO', default=False, cast=bool)
 
 TEMPLATES = [
     {
@@ -195,7 +201,7 @@ NOMBRE_EMPRESA = config('NOMBRE_EMPRESA', default='Mi Empresa S.A.C.')
 RUC_EMPRESA = config('RUC_EMPRESA', default='00000000000')
 DIRECCION_EMPRESA = config('DIRECCION_EMPRESA', default='')
 # Súbelo cada vez que cambien los CSS/JS para que los navegadores carguen la versión nueva
-VERSION_ESTATICOS = '25'
+VERSION_ESTATICOS = '26'
 
 # ---------------------------------------------------------------------------
 # Soporte técnico: datos de quien instala y mantiene el sistema.

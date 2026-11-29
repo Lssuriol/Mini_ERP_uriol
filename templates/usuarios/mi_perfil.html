@@ -3,28 +3,29 @@
 {% block titulo_pagina %}Mi perfil{% endblock %}
 
 {% block contenido %}
-<div class="tarjeta" style="max-width: 480px;">
-    <h3 class="tarjeta__titulo">Datos de la cuenta</h3>
-    <p><strong>Usuario:</strong> {{ usuario.username }}</p>
-    <p><strong>Nombre completo:</strong> {{ usuario.get_full_name|default:'—' }}</p>
-    <p><strong>Correo:</strong> {{ usuario.email|default:'—' }}</p>
-    <p><strong>Rol:</strong> <span class="etiqueta etiqueta--info">{{ usuario.get_rol_display }}</span></p>
-    <p><strong>DNI:</strong> {{ usuario.dni|default:'—' }}</p>
-    <p><strong>Teléfono:</strong> {{ usuario.telefono|default:'—' }}</p>
-</div>
-
-<div class="tarjeta" style="max-width: 480px;">
-    <h3 class="tarjeta__titulo">Ayuda</h3>
-    <p class="texto-ayuda" style="margin-bottom: var(--espacio-md);">¿Dudas sobre cómo hacer algo? Aquí tienes las guías del sistema.</p>
-    <div style="display: flex; flex-direction: column; gap: var(--espacio-sm);">
-        <a href="{% url 'nucleo:manual_uso' %}" class="boton boton--primario">Manual de uso del sistema</a>
-        {% if usuario.es_administrador %}
-        <a href="{% url 'nucleo:guia_facturacion' %}" target="_blank" rel="noopener" class="boton boton--secundario">Guía para activar boletas y facturas electrónicas (PDF)</a>
-        {% endif %}
+<div class="perfil-cuadricula">
+    <div class="tarjeta perfil-cuadricula__datos">
+        <h3 class="tarjeta__titulo">Datos de la cuenta</h3>
+        <p><strong>Usuario:</strong> {{ usuario.username }}</p>
+        <p><strong>Nombre completo:</strong> {{ usuario.get_full_name|default:'—' }}</p>
+        <p><strong>Correo:</strong> {{ usuario.email|default:'—' }}</p>
+        <p><strong>Rol:</strong> <span class="etiqueta etiqueta--info">{{ usuario.get_rol_display }}</span></p>
+        <p><strong>DNI:</strong> {{ usuario.dni|default:'—' }}</p>
+        <p><strong>Teléfono:</strong> {{ usuario.telefono|default:'—' }}</p>
     </div>
-</div>
 
-<div style="max-width: 480px;">
-    {% include 'nucleo/_soporte.html' %}
+    <div class="perfil-cuadricula__derecha">
+        <div class="tarjeta">
+            <h3 class="tarjeta__titulo">Ayuda</h3>
+            <p class="texto-ayuda" style="margin-bottom: var(--espacio-md);">¿Dudas sobre cómo hacer algo? Aquí tienes las guías del sistema.</p>
+            <div style="display: flex; flex-direction: column; gap: var(--espacio-sm);">
+                <a href="{% url 'nucleo:manual_uso' %}" class="boton boton--primario">Manual de uso del sistema</a>
+                {% if usuario.es_administrador %}
+                <a href="{% url 'nucleo:guia_facturacion' %}" target="_blank" rel="noopener" class="boton boton--secundario">Guía para activar boletas y facturas electrónicas (PDF)</a>
+                {% endif %}
+            </div>
+        </div>
+        {% include 'nucleo/_soporte.html' %}
+    </div>
 </div>
 {% endblock %}

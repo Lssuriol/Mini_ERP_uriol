@@ -235,6 +235,29 @@ a:hover {
 .cuadricula--3 { grid-template-columns: repeat(3, 1fr); }
 .cuadricula--4 { grid-template-columns: repeat(4, 1fr); }
 
+.perfil-cuadricula {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--espacio-lg);
+}
+
+.perfil-cuadricula > .tarjeta,
+.perfil-cuadricula__derecha {
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+.perfil-cuadricula__derecha {
+    display: grid;
+    gap: 0;
+}
+
+.perfil-cuadricula__derecha > .tarjeta,
+.perfil-cuadricula__derecha > .soporte {
+    width: 100%;
+}
+
 @media (max-width: 1023px) {
     .cuadricula--3, .cuadricula--4 {
         grid-template-columns: repeat(2, 1fr);
@@ -244,6 +267,14 @@ a:hover {
 @media (max-width: 767px) {
     .cuadricula--2, .cuadricula--3, .cuadricula--4 {
         grid-template-columns: 1fr;
+    }
+
+    .perfil-cuadricula {
+        grid-template-columns: 1fr;
+    }
+
+    .perfil-cuadricula__derecha {
+        width: 100%;
     }
 }
 

@@ -1,0 +1,128 @@
+/* Páginas de error (400, 403, 404, 405, 413, 500, 503) */
+
+.pagina-error {
+    display: flex;
+    height: auto;
+    min-height: 100vh;
+    padding: var(--espacio-lg) var(--espacio-md);
+    background: var(--color-fondo);
+}
+
+.error {
+    width: 100%;
+    max-width: 560px;
+    margin: auto; /* centrado, sin cortar el contenido si es más alto que la pantalla */
+    padding: var(--espacio-xl);
+    background: var(--color-fondo-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-top: 4px solid var(--color-primario);
+    border-radius: var(--radio-borde);
+    box-shadow: var(--sombra-flotante);
+}
+
+.error__empresa {
+    margin: 0 0 var(--espacio-lg);
+    font-size: var(--tamano-fuente-pequena);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-texto-secundario);
+}
+
+.error__icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--espacio-md);
+    border-radius: 16px;
+    background: var(--color-primario-claro);
+    color: var(--color-marca-texto);
+}
+
+/* Errores del servidor: tono de alerta */
+.pagina-error--servidor .error__icono,
+.pagina-error--base_datos .error__icono {
+    background: var(--color-error-fondo);
+    color: var(--color-error);
+}
+
+.pagina-error--caducada .error__icono,
+.pagina-error--mantenimiento .error__icono,
+.pagina-error--muy_grande .error__icono {
+    background: var(--color-advertencia-fondo);
+    color: var(--color-advertencia);
+}
+
+.error__codigo {
+    margin: 0 0 4px;
+    font-size: var(--tamano-fuente-pequena);
+    font-weight: 600;
+    color: var(--color-texto-secundario);
+}
+
+.error__titulo {
+    margin: 0 0 var(--espacio-sm);
+    font-size: 24px;
+    line-height: 1.25;
+    color: var(--color-texto);
+}
+
+.error__mensaje {
+    margin: 0 0 var(--espacio-lg);
+    font-size: 15px;
+    color: var(--color-texto-secundario);
+}
+
+.error__sugerencias {
+    margin-bottom: var(--espacio-lg);
+    padding: var(--espacio-md);
+    background: var(--color-fondo-encabezado-tabla);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-pequeno);
+}
+
+.error__subtitulo {
+    margin: 0 0 var(--espacio-xs);
+    font-weight: 700;
+}
+
+.error__sugerencias ul {
+    margin: 0;
+    padding-left: 1.2em;
+}
+
+.error__sugerencias li + li {
+    margin-top: 4px;
+}
+
+.error__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-sm);
+}
+
+.error__referencia {
+    margin: var(--espacio-md) 0 0;
+    font-size: var(--tamano-fuente-pequena);
+    color: var(--color-texto-secundario);
+}
+
+.error__soporte {
+    margin-top: var(--espacio-lg);
+}
+
+@media (max-width: 480px) {
+    .error {
+        padding: var(--espacio-lg) var(--espacio-md);
+    }
+
+    .error__titulo {
+        font-size: 20px;
+    }
+
+    .error__acciones .boton {
+        flex: 1 1 100%;
+    }
+}

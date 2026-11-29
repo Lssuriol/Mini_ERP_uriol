@@ -68,9 +68,13 @@ function crearBuscadorProductos(opciones) {
 
         var separador = opciones.url.indexOf('?') === -1 ? '?' : '&';
         return fetch(opciones.url + separador + 'q=' + encodeURIComponent(termino), { signal: controlador.signal })
-            .then(function (respuesta) { return respuesta.json(); })
+            .then(function (respuesta) {
+                if (!respuesta.ok) throw new Error('Respuesta ' + respuesta.status);
+                return respuesta.json();
+            })
             .then(function (datos) {
                 if (peticionEnCurso === controlador) peticionEnCurso = null;
+                if (!datos || !Array.isArray(datos.resultados)) throw new Error('Respuesta inesperada');
                 cache[clave] = datos.resultados;
                 return datos.resultados;
             })

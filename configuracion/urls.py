@@ -31,5 +31,11 @@ urlpatterns = [
     path('configuracion/', include('nucleo.urls')),
 ]
 
+# Páginas de error propias (ver nucleo/errores.py)
+handler400 = 'nucleo.errores.error_400'
+handler403 = 'nucleo.errores.error_403'
+handler404 = 'nucleo.errores.error_404'
+handler500 = 'nucleo.errores.error_500'
+
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block titulo %}Páginas de error{% endblock %}
+{% block titulo_pagina %}Páginas de error{% endblock %}
+
+{% block contenido %}
+<div class="tarjeta">
+    <h3 class="tarjeta__titulo">Vista previa de las páginas de error</h3>
+    <p class="texto-ayuda" style="margin-bottom: var(--espacio-md);">
+        Así ven los usuarios cada error del sistema. Mientras el sistema esté en modo de desarrollo (DJANGO_DEBUG=True),
+        al entrar a una dirección que no existe se muestra la página técnica de Django; en el sistema publicado se muestran estas.
+    </p>
+    <div class="tabla-envoltorio">
+        <table class="tabla-datos">
+            <thead><tr><th>Código</th><th>Página</th><th></th></tr></thead>
+            <tbody>
+                {% for error in errores %}
+                <tr>
+                    <td>{{ error.codigo }}</td>
+                    <td>{{ error.titulo }}</td>
+                    <td><a href="{% url 'nucleo:vista_previa_error' error.clave %}" target="_blank" rel="noopener" class="boton boton--secundario boton--pequeno">Ver</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
