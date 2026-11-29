@@ -5,10 +5,13 @@ Cada venta agrupa uno o más productos vendidos (DetalleVenta). El total
 de la venta se calcula a partir de la suma de sus detalles más el IGV.
 """
 
+from decimal import Decimal
+
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 
+from almacen.models import AfectacionIGV
 from nucleo.models import ModeloBase
 
 
@@ -58,6 +61,9 @@ class Venta(ModeloBase):
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     igv = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     total = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
+    # Tasa de IGV vigente al momento de la venta (en %). Se guarda para que una
+    # anulación o un reenvío posterior use la misma tasa, aunque luego cambie.
+    tasa_igv = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal('18.00'), verbose_name='Tasa de IGV (%)')
 
     estado = models.CharField(max_length=15, choices=Estado.choices, default=Estado.COMPLETADA)
     motivo_anulacion = models.CharField(max_length=255, blank=True)
@@ -71,6 +77,12 @@ class Venta(ModeloBase):
     def __str__(self):
         return f'{self.get_tipo_comprobante_display()} {self.numero_comprobante}'
 
+    @property
+    def tasa_igv_texto(self):
+        """La tasa para mostrar: "18" o "10.5"."""
+        from .impuestos import tasa_texto
+        return tasa_texto(self.tasa_igv)
+
 
 class DetalleVenta(models.Model):
     """Línea de detalle de una venta: un producto, su cantidad y su subtotal."""
@@ -82,6 +94,10 @@ class DetalleVenta(models.Model):
     cantidad = models.PositiveIntegerField(verbose_name='Cantidad')
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='Precio unitario')
     subtotal_linea = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='Subtotal')
+    # Copia de la afectación del producto al momento de vender
+    afectacion_igv = models.CharField(
+        max_length=10, choices=AfectacionIGV.choices, default=AfectacionIGV.GRAVADO, verbose_name='IGV',
+    )
 
     class Meta:
         verbose_name = 'Detalle de venta'

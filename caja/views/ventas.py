@@ -13,6 +13,9 @@ from django.views.decorators.http import require_GET, require_POST
 from almacen.busqueda import buscar_productos
 from almacen.models import Producto
 from nucleo.decoradores import rol_requerido
+from nucleo.models import Empresa
+
+from ..impuestos import desglosar_venta, tasa_texto
 
 from ..forms import FormularioDatosVenta
 from ..models import Venta
@@ -25,7 +28,12 @@ ROLES_CAJA = ('ADMINISTRADOR', 'CAJERO')
 def punto_venta(request):
     """Pantalla principal del POS, donde el cajero arma el carrito de venta."""
     formulario = FormularioDatosVenta()
-    return render(request, 'caja/punto_venta.html', {'formulario': formulario, 'tasa_igv': settings.IGV_PORCENTAJE})
+    empresa = Empresa.actual()
+    return render(request, 'caja/punto_venta.html', {
+        'formulario': formulario,
+        'tasa_igv': empresa.factor_igv,
+        'tasa_igv_texto': tasa_texto(empresa.tasa_igv),
+    })
 
 
 @rol_requerido(*ROLES_CAJA)
@@ -48,6 +56,7 @@ def buscar_productos_json(request):
             'codigo': producto.codigo,
             'nombre': producto.nombre_completo,
             'precio_venta': str(producto.precio_venta),
+            'afectacion_igv': producto.afectacion_igv,
             'stock_actual': producto.stock_actual,
             'categoria': producto.categoria.nombre if producto.categoria else 'Sin categoría',
             'imagen': producto.imagen.url if producto.imagen else None,
@@ -230,4 +239,4 @@ def detalle_venta(request, venta_id):
         Venta.objects.select_related('cajero').prefetch_related('detalles__producto'),
         pk=venta_id,
     )
-    return render(request, 'caja/detalle_venta.html', {'venta': venta})
+    return render(request, 'caja/detalle_venta.html', {'venta': venta, 'desglose': desglosar_venta(venta)})

@@ -64,6 +64,28 @@
 </div>
 {% endif %}
 
+{% if venta.nota_credito %}
+{% with nota=venta.nota_credito %}
+<div class="tarjeta no-imprimir" style="margin-bottom: var(--espacio-md); padding: var(--espacio-md);">
+    <h4>Anulación en SUNAT (nota de crédito {{ nota.numero_completo }}): <span class="etiqueta">{{ nota.get_estado_emision_display }}</span></h4>
+    {% if nota.aceptada %}
+        <div style="margin-top: var(--espacio-sm); display: flex; gap: var(--espacio-sm); flex-wrap: wrap;">
+            {% if nota.enlace_pdf %}<a href="{{ nota.enlace_pdf }}" target="_blank" class="boton boton--secundario boton--pequeno">Descargar PDF de la nota</a>{% endif %}
+            {% if nota.enlace_xml %}<a href="{{ nota.enlace_xml }}" target="_blank" class="boton boton--secundario boton--pequeno">Descargar XML de la nota</a>{% endif %}
+        </div>
+    {% else %}
+        <div class="alerta alerta--error" style="margin-top: var(--espacio-sm);">
+            La venta ya está anulada en el sistema, pero SUNAT todavía no recibió la anulación.
+            {% if nota.motivo_rechazo %}<br>{{ nota.motivo_rechazo }}{% endif %}
+        </div>
+        <button type="button" onclick="reintentarNotaCredito({{ venta.id }})" id="btn-reintentar-nota" class="boton boton--acento boton--pequeno" style="margin-top: var(--espacio-sm);">
+            🔄 Reintentar anulación en SUNAT
+        </button>
+    {% endif %}
+</div>
+{% endwith %}
+{% endif %}
+
 {% if venta.comentario %}
 <div class="tarjeta no-imprimir nota-venta">
     <strong>Comentario de la venta</strong>
@@ -106,28 +128,42 @@
             </tr>
         </thead>
         <tbody>
-            {% for detalle in venta.detalles.all %}
+            {% for linea in desglose.lineas %}
             <tr>
-                <td>{{ detalle.cantidad }}</td>
-                <td class="td-producto">{{ detalle.producto.nombre_completo }}</td>
-                <td class="td-num">S/ {{ detalle.subtotal_linea }}</td>
+                <td>{{ linea.detalle.cantidad }}</td>
+                <td class="td-producto">{{ linea.detalle.producto.nombre_completo }}{% if linea.afectacion == 'EXONERADO' %} (Exon.){% elif linea.afectacion == 'INAFECTO' %} (Inaf.){% endif %}</td>
+                <td class="td-num">S/ {{ linea.total }}</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 
     <div class="ticket-resumen">
+        {% if desglose.gravada %}
         <div class="ticket-resumen-linea">
-            <span>Subtotal:</span>
-            <span>S/ {{ venta.subtotal }}</span>
+            <span>Op. gravada:</span>
+            <span>S/ {{ desglose.gravada }}</span>
         </div>
+        {% endif %}
+        {% if desglose.exonerada %}
         <div class="ticket-resumen-linea">
-            <span>IGV (18%):</span>
-            <span>S/ {{ venta.igv }}</span>
+            <span>Op. exonerada:</span>
+            <span>S/ {{ desglose.exonerada }}</span>
+        </div>
+        {% endif %}
+        {% if desglose.inafecta %}
+        <div class="ticket-resumen-linea">
+            <span>Op. inafecta:</span>
+            <span>S/ {{ desglose.inafecta }}</span>
+        </div>
+        {% endif %}
+        <div class="ticket-resumen-linea">
+            <span>IGV ({{ venta.tasa_igv_texto }}%):</span>
+            <span>S/ {{ desglose.igv }}</span>
         </div>
         <div class="ticket-resumen-linea ticket-total">
             <span>TOTAL:</span>
-            <span>S/ {{ venta.total }}</span>
+            <span>S/ {{ desglose.total }}</span>
         </div>
     </div>
     
@@ -183,6 +219,31 @@
                 btn.disabled = false;
                 btn.textContent = '🔄 Reintentar envío a SUNAT';
             }
+        });
+    }
+
+    function reintentarNotaCredito(ventaId) {
+        var btn = document.getElementById('btn-reintentar-nota');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Enviando...';
+        }
+        fetch('/facturacion/api/reintentar-nota-credito/' + ventaId + '/', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json' }
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data.exito) {
+                location.reload();
+            } else {
+                alert('No se pudo enviar: ' + data.mensaje);
+                if (btn) { btn.disabled = false; btn.textContent = '🔄 Reintentar anulación en SUNAT'; }
+            }
+        })
+        .catch(function () {
+            alert('Error de conexión');
+            if (btn) { btn.disabled = false; btn.textContent = '🔄 Reintentar anulación en SUNAT'; }
         });
     }
 

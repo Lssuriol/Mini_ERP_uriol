@@ -52,7 +52,8 @@ class FormularioProducto(forms.ModelForm):
         model = Producto
         fields = [
             'codigo', 'nombre', 'variante', 'marca', 'descripcion', 'categoria', 'imagen',
-            'precio_compra', 'precio_venta', 'stock_minimo', 'unidad_medida', 'activo', 'es_perecedero'
+            'precio_compra', 'precio_venta', 'afectacion_igv', 'stock_minimo', 'unidad_medida', 'activo',
+            'es_perecedero',
         ]
         widgets = {
             'codigo': forms.TextInput(attrs={'class': 'campo-formulario', 'placeholder': 'Vacío = se genera automáticamente'}),
@@ -64,6 +65,7 @@ class FormularioProducto(forms.ModelForm):
             'imagen': forms.ClearableFileInput(attrs={'class': 'campo-formulario', 'accept': 'image/*'}),
             'precio_compra': forms.NumberInput(attrs={'class': 'campo-formulario', 'step': '0.01'}),
             'precio_venta': forms.NumberInput(attrs={'class': 'campo-formulario', 'step': '0.01'}),
+            'afectacion_igv': forms.Select(attrs={'class': 'campo-formulario'}),
             'stock_minimo': forms.NumberInput(attrs={'class': 'campo-formulario'}),
             'unidad_medida': forms.TextInput(attrs={'class': 'campo-formulario', 'list': 'unidades-sugeridas'}),
             'es_perecedero': forms.CheckboxInput(attrs={'class': 'campo-formulario-checkbox'}),

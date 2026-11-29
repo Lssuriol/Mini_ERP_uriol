@@ -81,6 +81,14 @@
 
         <div class="fila-formulario">
             <div class="grupo-formulario">
+                <label for="{{ formulario.afectacion_igv.id_for_label }}">IGV del producto</label>
+                {{ formulario.afectacion_igv }}
+                <div class="texto-ayuda">{{ formulario.afectacion_igv.help_text }}</div>
+            </div>
+        </div>
+
+        <div class="fila-formulario">
+            <div class="grupo-formulario">
                 <label for="{{ formulario.stock_minimo.id_for_label }}">Stock mínimo (alerta)</label>
                 {{ formulario.stock_minimo }}
                 <div class="texto-ayuda">Avisa cuando queden estas unidades.</div>

@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 
+from facturacion.models import ComprobanteElectronico, NotaCreditoElectronica
 from nucleo.decoradores import rol_requerido
 
 from ..forms import FormularioAnulacionVenta
@@ -31,11 +32,29 @@ def anular_venta(request, venta_id):
                     usuario=request.user,
                     motivo=formulario.cleaned_data['motivo_anulacion'],
                 )
-                messages.success(request, f'Venta {venta.numero_comprobante} anulada.')
+                nota = NotaCreditoElectronica.objects.filter(venta=venta).first()
+                if nota is None:
+                    messages.success(request, f'Venta {venta.numero_comprobante} anulada.')
+                elif nota.aceptada:
+                    messages.success(
+                        request,
+                        f'Venta {venta.numero_comprobante} anulada. SUNAT recibió la nota de crédito {nota.numero_completo}.',
+                    )
+                else:
+                    messages.warning(
+                        request,
+                        f'Venta {venta.numero_comprobante} anulada, pero la nota de crédito no llegó a SUNAT. '
+                        'Pulsa «Reintentar anulación en SUNAT» cuando vuelva la conexión.',
+                    )
                 return redirect('caja:detalle_venta', venta_id=venta.id)
             except ValidationError as error:
                 messages.error(request, str(error))
     else:
         formulario = FormularioAnulacionVenta()
 
-    return render(request, 'caja/formulario_anulacion.html', {'formulario': formulario, 'venta': venta})
+    comprobante = ComprobanteElectronico.objects.filter(venta=venta).first()
+    return render(request, 'caja/formulario_anulacion.html', {
+        'formulario': formulario,
+        'venta': venta,
+        'enviada_a_sunat': bool(comprobante and comprobante.aceptada),
+    })

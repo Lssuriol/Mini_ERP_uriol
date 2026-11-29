@@ -105,6 +105,7 @@ function agregarProductoAlCarrito(producto) {
             nombre: producto.nombre,
             precio_venta: parseFloat(producto.precio_venta),
             stock_actual: producto.stock_actual,
+            afectacion_igv: producto.afectacion_igv || 'GRAVADO',
             cantidad: 1,
             imagen: producto.imagen,
         });
@@ -194,9 +195,13 @@ function renderizarCarrito() {
         });
     }
 
+    // Solo los productos gravados llevan IGV; los exonerados e inafectos no.
     var tasaIgv = parseFloat(document.getElementById('pos-tasa-igv').value);
-    var valorVenta = totalVenta / (1 + tasaIgv);
-    var igv = totalVenta - valorVenta;
+    var totalGravado = carritoVenta.reduce(function (suma, l) {
+        return l.afectacion_igv === 'GRAVADO' ? suma + l.precio_venta * l.cantidad : suma;
+    }, 0);
+    var igv = totalGravado - totalGravado / (1 + tasaIgv);
+    var valorVenta = totalVenta - igv;
 
     document.getElementById('pos-resumen-subtotal').textContent = formatearMoneda(valorVenta);
     document.getElementById('pos-resumen-igv').textContent = formatearMoneda(igv);

@@ -159,6 +159,7 @@
       <tr><td><code>NUBEFACT_TOKEN</code></td><td>El TOKEN de producción. Sin token, el sistema solo simula el envío.</td></tr>
       <tr><td><code>SERIE_BOLETA</code></td><td><code>B001</code>, o la siguiente libre si ya usaste esa serie en otro sistema. Debe empezar con <b>B</b> y tener 4 caracteres.</td></tr>
       <tr><td><code>SERIE_FACTURA</code></td><td><code>F001</code>, o la siguiente libre. Debe empezar con <b>F</b> y tener 4 caracteres.</td></tr>
+      <tr><td><code>SERIE_NOTA_CREDITO_BOLETA</code><br><code>SERIE_NOTA_CREDITO_FACTURA</code></td><td><i>Opcional.</i> Series de las notas de crédito (anulaciones). Si se dejan vacías, se usa la misma serie del comprobante. Si Nubefact te pide una serie propia, usa por ejemplo <code>BC01</code> (empieza con <b>B</b>) y <code>FC01</code> (empieza con <b>F</b>), y créalas también en el panel de Nubefact.</td></tr>
     </tbody>
   </table>
   <p>Reinicia la aplicación. Con una serie nueva, la numeración empieza en <code>000001</code>.</p>
@@ -166,6 +167,7 @@
   <ul>
     <li>Revisa que la razón social, el RUC y la dirección sean <b>idénticos</b> a la ficha RUC.</li>
     <li>En «Comprobantes que entregas», activa <b>boleta</b>, y <b>factura</b> solo si tu régimen lo permite.</li>
+    <li>Revisa la <b>tasa de IGV</b>: 18 % para casi todos los negocios.</li>
     <li>Activa <b>«Enviar boletas y facturas a SUNAT automáticamente»</b>.</li>
   </ul>
   <div class="caja caja--aviso">
@@ -218,14 +220,26 @@
 <div class="caso">
   <h3>Vendes productos exonerados o inafectos, o pagas IGV con tasa reducida</h3>
   <p>Por ejemplo: negocios en la Amazonía, venta de libros, productos agrícolas sin procesar, o restaurantes y hoteles con tasa reducida.</p>
-  <div class="caja caja--peligro">
-    <p><b>Importante:</b> hoy el sistema envía todos los productos como <b>gravados con IGV del 18 %</b>. Si tu negocio tiene otro tratamiento, <b>no actives el envío a SUNAT</b> hasta que quien instala ajuste el sistema. Si no, tus comprobantes tendrían un IGV que no corresponde.</p>
+  <p><b>Antes de activar, pregúntale a tu contador</b> qué productos no llevan IGV y qué tasa te corresponde. Luego:</p>
+  <ul>
+    <li><b>Productos sin IGV:</b> en <b>Almacén → Productos</b>, edita cada uno y en «IGV del producto» elige <b>Exonerado</b> o <b>Inafecto</b>, según te diga tu contador. Los demás se quedan en «Con IGV».</li>
+    <li><b>Tasa reducida:</b> en <b>Configuración → Datos de la empresa</b>, cambia la «Tasa de IGV» a <b>10 %</b>. Solo es para restaurantes, hoteles y alojamientos que son micro o pequeña empresa y cumplen los requisitos de la Ley 31556.</li>
+  </ul>
+  <p>El ticket y el comprobante mostrarán por separado lo gravado, lo exonerado y lo inafecto. Cada venta guarda la tasa y el tipo de IGV del momento: si luego corriges un producto, las ventas anteriores no cambian.</p>
+  <div class="caja caja--aviso">
+    <p><b>Revisa la primera venta real:</b> abre el PDF y confirma con tu contador que el IGV salga bien. Si un producto estaba mal configurado, anula esa venta (ver el caso siguiente), corrige el producto y vuelve a venderlo.</p>
   </div>
 </div>
 
 <div class="caso">
   <h3>Anulas una venta que ya se envió a SUNAT</h3>
-  <p>Al anular en el sistema se devuelve el stock y la venta deja de contar en los reportes, pero <b>SUNAT no se entera automáticamente</b>. Para anular el comprobante ante SUNAT, entra al panel de Nubefact y emite una <b>nota de crédito</b> (motivo «anulación de la operación») o una <b>comunicación de baja</b>, según lo que te indique Nubefact. Hazlo el mismo día: estas opciones tienen plazos.</p>
+  <p>Anula desde <b>Ventas realizadas → la venta → Anular venta</b> y escribe el motivo. El sistema devuelve el stock, saca la venta de los reportes y <b>envía a SUNAT una nota de crédito</b> (motivo «anulación de la operación») por el total. No tienes que entrar a Nubefact.</p>
+  <ul>
+    <li>En el detalle de la venta verás la nota (por ejemplo, <code>B001-000003</code>) con su estado y los botones para descargar su PDF y XML.</li>
+    <li>Si no había internet, la venta queda anulada igual y aparece el botón <b>«Reintentar anulación en SUNAT»</b>. Púlsalo cuando vuelva la conexión; no se crea una nota repetida.</li>
+    <li>Si la boleta o factura <b>nunca llegó a SUNAT</b> (quedó rechazada o con error), no hace falta nota de crédito: basta con anularla en el sistema, y ya no se enviará.</li>
+    <li>La nota siempre anula la venta completa. Para devolver solo algunos productos, anula la venta y registra de nuevo lo que el cliente se lleva.</li>
+  </ul>
 </div>
 
 <div class="caso">
