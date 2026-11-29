@@ -21,7 +21,30 @@ SECRET_KEY = config('DJANGO_SECRET_KEY', default='django-insecure-cambiar-esta-c
 
 DEBUG = config('DJANGO_DEBUG', default=True, cast=bool)
 
-ALLOWED_HOSTS = config('DJANGO_ALLOWED_HOSTS', default='127.0.0.1,localhost', cast=Csv())
+def _solo_dominio(valor):
+    """Acepta 'https://midominio.com/' por error y lo deja como 'midominio.com'."""
+    valor = valor.strip()
+    for prefijo in ('https://', 'http://'):
+        if valor.lower().startswith(prefijo):
+            valor = valor[len(prefijo):]
+    return valor.split('/')[0]
+
+
+ALLOWED_HOSTS = [_solo_dominio(h) for h in config('DJANGO_ALLOWED_HOSTS', default='127.0.0.1,localhost', cast=Csv()) if h.strip()]
+
+# Render informa el dominio del servicio (ej. caluerp.onrender.com): se acepta siempre
+RENDER_EXTERNAL_HOSTNAME = config('RENDER_EXTERNAL_HOSTNAME', default='')
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+# Detrás de Render (u otro proxy) la conexión llega como http aunque el usuario use https
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# Formularios enviados desde https://<dominio>: sin esto, el ingreso al sistema falla con "La página caducó"
+CSRF_TRUSTED_ORIGINS = [
+    f'https://{h.lstrip(".")}' for h in ALLOWED_HOSTS
+    if h not in ('*', 'localhost', '127.0.0.1') and not h.startswith('*')
+]
 
 # ---------------------------------------------------------------------------
 # Aplicaciones instaladas
