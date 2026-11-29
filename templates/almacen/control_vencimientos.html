@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
-{% block titulo %}Control de Vencimientos{% endblock %}
-{% block titulo_pagina %}Control de Fechas de Vencimiento{% endblock %}
+{% block titulo %}Vencimientos{% endblock %}
+{% block titulo_pagina %}Productos por vencer{% endblock %}
 
 {% block contenido %}
 <div class="tarjeta">
@@ -17,14 +17,14 @@
                     <th>Lote</th>
                     <th>Producto</th>
                     <th>Vencimiento</th>
-                    <th class="celda-numerica">Stock Disponible</th>
+                    <th class="celda-numerica">Stock</th>
                 </tr>
             </thead>
             <tbody>
                 {% for lote in vencidos %}
                 <tr style="background-color: #fef2f2;">
                     <td>{{ lote.numero_lote|default:'S/N' }}</td>
-                    <td>{{ lote.producto.nombre }}</td>
+                    <td>{{ lote.producto.nombre_completo }}</td>
                     <td style="color: #ef4444; font-weight: bold;">{{ lote.fecha_vencimiento|date:'d/m/Y' }}</td>
                     <td class="celda-numerica">{{ lote.stock_actual }}</td>
                 </tr>
@@ -46,14 +46,14 @@
                     <th>Lote</th>
                     <th>Producto</th>
                     <th>Vencimiento</th>
-                    <th class="celda-numerica">Stock Disponible</th>
+                    <th class="celda-numerica">Stock</th>
                 </tr>
             </thead>
             <tbody>
                 {% for lote in proximos %}
                 <tr style="background-color: #fffbeb;">
                     <td>{{ lote.numero_lote|default:'S/N' }}</td>
-                    <td>{{ lote.producto.nombre }}</td>
+                    <td>{{ lote.producto.nombre_completo }}</td>
                     <td style="color: #d97706; font-weight: bold;">{{ lote.fecha_vencimiento|date:'d/m/Y' }}</td>
                     <td class="celda-numerica">{{ lote.stock_actual }}</td>
                 </tr>
@@ -75,14 +75,14 @@
                     <th>Lote</th>
                     <th>Producto</th>
                     <th>Vencimiento</th>
-                    <th class="celda-numerica">Stock Disponible</th>
+                    <th class="celda-numerica">Stock</th>
                 </tr>
             </thead>
             <tbody>
                 {% for lote in vigentes %}
                 <tr style="background-color: #ecfdf5;">
                     <td>{{ lote.numero_lote|default:'S/N' }}</td>
-                    <td>{{ lote.producto.nombre }}</td>
+                    <td>{{ lote.producto.nombre_completo }}</td>
                     <td style="color: #059669;">{{ lote.fecha_vencimiento|date:'d/m/Y' }}</td>
                     <td class="celda-numerica">{{ lote.stock_actual }}</td>
                 </tr>

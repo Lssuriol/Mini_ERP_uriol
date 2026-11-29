@@ -10,12 +10,13 @@
 
         <div class="fila-formulario">
             <div class="grupo-formulario">
-                <label for="{{ formulario.codigo.id_for_label }}">Código / SKU</label>
+                <label for="{{ formulario.codigo.id_for_label }}">Código</label>
                 <div style="display: flex; gap: 8px;">
                     {{ formulario.codigo }}
                     <button type="button" id="pos-btn-escanear-camara" class="boton boton--secundario" style="padding: 0 1rem;" title="Escanear Código de Barras">Escanear</button>
                 </div>
                 {% if formulario.codigo.errors %}<div class="texto-error">{{ formulario.codigo.errors.0 }}</div>{% endif %}
+                <div class="texto-ayuda">Escanea el código de barras o déjalo vacío para generar un código interno.</div>
             </div>
             <div class="grupo-formulario">
                 <label for="{{ formulario.nombre.id_for_label }}">Nombre</label>
@@ -23,6 +24,29 @@
                 {% if formulario.nombre.errors %}<div class="texto-error">{{ formulario.nombre.errors.0 }}</div>{% endif %}
             </div>
         </div>
+
+        <div class="fila-formulario">
+            {% if formulario.variante %}
+            <div class="grupo-formulario">
+                <label for="{{ formulario.variante.id_for_label }}">{{ formulario.variante.label }}</label>
+                {{ formulario.variante }}
+                {% if formulario.variante.errors %}<div class="texto-error">{{ formulario.variante.errors.0 }}</div>{% endif %}
+            </div>
+            {% endif %}
+            <div class="grupo-formulario">
+                <label for="{{ formulario.marca.id_for_label }}">Marca</label>
+                {{ formulario.marca }}
+            </div>
+        </div>
+
+        {% if formulario.variantes_multiples %}
+        <div class="grupo-formulario" style="background: #f8fafc; padding: 15px; border-radius: 4px; border: 1px dashed #cbd5e1;">
+            <label for="{{ formulario.variantes_multiples.id_for_label }}">{{ formulario.variantes_multiples.label }} ({{ empresa.etiqueta_variante|lower }})</label>
+            {{ formulario.variantes_multiples }}
+            {% if formulario.variantes_multiples.errors %}<div class="texto-error">{{ formulario.variantes_multiples.errors.0 }}</div>{% endif %}
+            <div class="texto-ayuda">{{ formulario.variantes_multiples.help_text }} Si lo dejas vacío se crea un solo producto.</div>
+        </div>
+        {% endif %}
 
         <div class="grupo-formulario">
             <label for="{{ formulario.descripcion.id_for_label }}">Descripción</label>
@@ -37,6 +61,9 @@
             <div class="grupo-formulario">
                 <label for="{{ formulario.unidad_medida.id_for_label }}">Unidad de medida</label>
                 {{ formulario.unidad_medida }}
+                <datalist id="unidades-sugeridas">
+                    {% for unidad in empresa.unidades_sugeridas %}<option value="{{ unidad }}">{% endfor %}
+                </datalist>
             </div>
         </div>
 
@@ -56,7 +83,7 @@
             <div class="grupo-formulario">
                 <label for="{{ formulario.stock_minimo.id_for_label }}">Stock mínimo (alerta)</label>
                 {{ formulario.stock_minimo }}
-                <div class="texto-ayuda">El stock actual solo se modifica mediante Movimientos de inventario.</div>
+                <div class="texto-ayuda">Avisa cuando queden estas unidades.</div>
             </div>
             <div class="grupo-formulario">
                 <label for="{{ formulario.imagen.id_for_label }}">Subir imagen</label>
@@ -90,12 +117,14 @@
                     {{ formulario.activo }} Producto activo
                 </label>
             </div>
+            {% if formulario.es_perecedero %}
             <div class="grupo-formulario">
                 <label style="display: flex; align-items: center; gap: 8px;">
                     {{ formulario.es_perecedero }} ¿Es perecedero?
                 </label>
                 <div class="texto-ayuda" style="margin-top: 5px;">Si es perecedero, el sistema obligará a registrar la fecha de vencimiento en cada lote.</div>
             </div>
+            {% endif %}
         </div>
 
         <div class="acciones-formulario">
@@ -185,7 +214,7 @@
 
 {% block scripts_extra %}
 <script src="https://unpkg.com/@zxing/library@latest/umd/index.min.js" type="text/javascript"></script>
-<script src="{% static 'js/scanner.js' %}"></script>
+<script src="{% static 'js/scanner.js' %}?v={{ v }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const inputCodigo = document.querySelector('input[name="codigo"]');
@@ -193,8 +222,10 @@
         const inputImagenUrl = document.querySelector('input[name="imagen_url"]');
 
         // Función para buscar en Open Food Facts
+        const BUSCAR_ALIMENTOS = {{ empresa.usa_busqueda_alimentos|yesno:"true,false" }};
+
         async function buscarEnOpenFoodFacts(codigo) {
-            if (!codigo) return;
+            if (!codigo || !BUSCAR_ALIMENTOS) return;
             
             try {
                 // Notificar visualmente que estamos buscando

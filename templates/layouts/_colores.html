@@ -1,0 +1,13 @@
+{# Colores de la empresa (Configuración > Apariencia). Se cargan después de variables.css #}
+<meta name="theme-color" content="{{ empresa.color_principal }}">
+<style>
+    :root {
+        --color-primario: {{ empresa.color_principal }};
+        --color-acento: {{ empresa.color_acento }};
+        --texto-sobre-primario: {{ empresa.texto_sobre_principal }};
+        --texto-sobre-acento: {{ empresa.texto_sobre_acento }};
+        /* Texto con el color de la marca: si la marca es muy clara (ej. amarillo) se oscurece para que se lea */
+        --color-marca-texto: {% if empresa.texto_sobre_principal == '#ffffff' %}var(--color-primario){% else %}color-mix(in srgb, var(--color-primario) 35%, #101828){% endif %};
+        --color-acento-texto: {% if empresa.texto_sobre_acento == '#ffffff' %}var(--color-acento){% else %}color-mix(in srgb, var(--color-acento) 40%, #101828){% endif %};
+    }
+</style>

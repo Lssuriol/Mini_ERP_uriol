@@ -31,7 +31,7 @@ def anular_venta(request, venta_id):
                     usuario=request.user,
                     motivo=formulario.cleaned_data['motivo_anulacion'],
                 )
-                messages.success(request, f'Venta {venta.numero_comprobante} anulada. El stock fue repuesto.')
+                messages.success(request, f'Venta {venta.numero_comprobante} anulada.')
                 return redirect('caja:detalle_venta', venta_id=venta.id)
             except ValidationError as error:
                 messages.error(request, str(error))

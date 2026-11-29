@@ -1,8 +1,21 @@
 {% extends 'base.html' %}
 {% block titulo %}Categorías{% endblock %}
-{% block titulo_pagina %}Categorías de productos{% endblock %}
+{% block titulo_pagina %}Categorías{% endblock %}
 
 {% block contenido %}
+{% if categorias_sugeridas %}
+<div class="tarjeta" style="margin-bottom: var(--espacio-md);">
+    <p style="margin-bottom: var(--espacio-sm);">
+        <strong>Categorías sugeridas para {{ empresa.datos_rubro.nombre|lower }}:</strong>
+        {{ categorias_sugeridas|join:", " }}
+    </p>
+    <form method="post" action="{% url 'almacen:crear_categorias_sugeridas' %}">
+        {% csrf_token %}
+        <button type="submit" class="boton boton--secundario">Crear categorías sugeridas</button>
+    </form>
+</div>
+{% endif %}
+
 <div class="tarjeta">
     <div class="barra-herramientas-tabla">
         <div></div>

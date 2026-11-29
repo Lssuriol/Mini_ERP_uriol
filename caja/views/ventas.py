@@ -6,11 +6,11 @@ import urllib.error
 from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
+from almacen.busqueda import buscar_productos
 from almacen.models import Producto
 from nucleo.decoradores import rol_requerido
 
@@ -24,8 +24,8 @@ ROLES_CAJA = ('ADMINISTRADOR', 'CAJERO')
 @rol_requerido(*ROLES_CAJA)
 def punto_venta(request):
     """Pantalla principal del POS, donde el cajero arma el carrito de venta."""
-    formulario = FormularioDatosVenta(initial={'tipo_comprobante': 'BOLETA', 'metodo_pago': 'EFECTIVO'})
-    return render(request, 'caja/punto_venta.html', {'formulario': formulario})
+    formulario = FormularioDatosVenta()
+    return render(request, 'caja/punto_venta.html', {'formulario': formulario, 'tasa_igv': settings.IGV_PORCENTAJE})
 
 
 @rol_requerido(*ROLES_CAJA)
@@ -40,19 +40,16 @@ def buscar_productos_json(request):
     termino = request.GET.get('q', '').strip()
     productos = Producto.objects.select_related('categoria').filter(activo=True, stock_actual__gt=0)
 
-    if termino:
-        productos = productos.filter(Q(nombre__icontains=termino) | Q(codigo__icontains=termino))
-
-    productos = productos.order_by('nombre')[:20]
+    productos = buscar_productos(productos, termino)
 
     resultados = [
         {
             'id': producto.id,
             'codigo': producto.codigo,
-            'nombre': producto.nombre,
+            'nombre': producto.nombre_completo,
             'precio_venta': str(producto.precio_venta),
             'stock_actual': producto.stock_actual,
-            'categoria': producto.categoria.nombre,
+            'categoria': producto.categoria.nombre if producto.categoria else 'Sin categoría',
             'imagen': producto.imagen.url if producto.imagen else None,
         }
         for producto in productos
@@ -82,6 +79,7 @@ def registrar_venta(request):
             cliente_nombre=cuerpo.get('cliente_nombre', ''),
             cliente_documento=cuerpo.get('cliente_documento', ''),
             cliente_email=cuerpo.get('cliente_email', ''),
+            comentario=cuerpo.get('comentario', ''),
             pos_operador=cuerpo.get('pos_operador', ''),
             pos_tipo_tarjeta=cuerpo.get('pos_tipo_tarjeta', ''),
             pos_numero_autorizacion=cuerpo.get('pos_numero_autorizacion', ''),
@@ -95,7 +93,7 @@ def registrar_venta(request):
             
         return JsonResponse({
             'exito': True,
-            'mensaje': f'Venta {venta.numero_comprobante} registrada correctamente.',
+            'mensaje': f'Venta registrada: {venta.get_tipo_comprobante_display()} {venta.numero_comprobante}.',
             'url_comprobante': f'/caja/ventas/{venta.id}/',
             'estado_fe': estado_fe
         })
@@ -104,9 +102,9 @@ def registrar_venta(request):
         mensaje = error.message if hasattr(error, 'message') else '; '.join(error.messages)
         return JsonResponse({'exito': False, 'mensaje': mensaje}, status=400)
     except (KeyError, Producto.DoesNotExist):
-        return JsonResponse({'exito': False, 'mensaje': 'Uno de los productos del carrito ya no existe.'}, status=400)
+        return JsonResponse({'exito': False, 'mensaje': 'Un producto ya no existe. Quítalo de la lista.'}, status=400)
     except (json.JSONDecodeError, TypeError, ValueError):
-        return JsonResponse({'exito': False, 'mensaje': 'Los datos de la venta son inválidos.'}, status=400)
+        return JsonResponse({'exito': False, 'mensaje': 'No se pudo registrar. Recarga la página.'}, status=400)
 
 
 @require_GET

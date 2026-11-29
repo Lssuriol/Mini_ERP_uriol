@@ -20,6 +20,8 @@ from django.conf import settings
 from almacen.models import MovimientoInventario, Producto
 from almacen.servicios import registrar_movimiento
 
+from nucleo.models import Empresa
+
 from .models import DetalleVenta, Venta
 
 PREFIJOS_COMPROBANTE = {
@@ -39,7 +41,7 @@ def _generar_numero_comprobante(tipo_comprobante: str) -> str:
 from facturacion.servicios import procesar_emision_electronica
 
 @transaction.atomic
-def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_nombre='', cliente_documento='', cliente_email='', pos_operador='', pos_tipo_tarjeta='', pos_numero_autorizacion='', pos_ultimos_digitos=''):
+def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_nombre='', cliente_documento='', cliente_email='', comentario='', pos_operador='', pos_tipo_tarjeta='', pos_numero_autorizacion='', pos_ultimos_digitos=''):
     """
     Procesa una venta completa de forma atómica.
 
@@ -51,11 +53,17 @@ def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_no
     ya aplicado), evitando que el stock disminuya para una venta fallida.
     """
     if not carrito:
-        raise ValidationError('El carrito de venta está vacío.')
+        raise ValidationError('Agrega al menos un producto.')
+
+    empresa = Empresa.actual()
+    if tipo_comprobante not in dict(empresa.comprobantes_habilitados()):
+        raise ValidationError('Ese comprobante no está activado.')
+    if metodo_pago not in dict(empresa.metodos_pago_habilitados()):
+        raise ValidationError('Esa forma de pago no está activada.')
 
     if tipo_comprobante == Venta.TipoComprobante.FACTURA:
-        if not cliente_documento or not cliente_nombre or cliente_nombre.strip().lower() == 'cliente varios':
-            raise ValidationError('Para emitir una Factura es obligatorio ingresar el RUC y Razón Social del cliente.')
+        if len(cliente_documento or '') != 11 or not cliente_nombre or cliente_nombre.strip().lower() == 'cliente varios':
+            raise ValidationError('La factura necesita RUC y razón social.')
 
     venta = Venta.objects.create(
         numero_comprobante=_generar_numero_comprobante(tipo_comprobante),
@@ -64,6 +72,7 @@ def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_no
         cliente_nombre=cliente_nombre or 'Cliente varios',
         cliente_documento=cliente_documento,
         cliente_email=cliente_email,
+        comentario=(comentario or '').strip()[:255],
         pos_operador=pos_operador,
         pos_tipo_tarjeta=pos_tipo_tarjeta,
         pos_numero_autorizacion=pos_numero_autorizacion,
@@ -81,7 +90,7 @@ def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_no
         cantidad = int(linea['cantidad'])
 
         if cantidad <= 0:
-            raise ValidationError(f'La cantidad de "{producto.nombre}" debe ser mayor a cero.')
+            raise ValidationError(f'La cantidad de "{producto.nombre_completo}" debe ser mayor a cero.')
 
         # Descuenta el stock; si no alcanza, lanza ValidationError y
         # transaction.atomic revierte toda la venta.
@@ -116,7 +125,7 @@ def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_no
     venta.save(update_fields=['subtotal', 'igv', 'total'])
 
     # Intentar emitir comprobante electrónico (se hace dentro de la misma petición)
-    if tipo_comprobante in [Venta.TipoComprobante.BOLETA, Venta.TipoComprobante.FACTURA]:
+    if empresa.envia_sunat and tipo_comprobante in [Venta.TipoComprobante.BOLETA, Venta.TipoComprobante.FACTURA]:
         try:
             procesar_emision_electronica(venta)
         except Exception as e:

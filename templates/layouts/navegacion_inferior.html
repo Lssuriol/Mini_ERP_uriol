@@ -1,0 +1,44 @@
+{% comment %}
+Barra de pestañas inferior para celulares y tablets (como en las apps instaladas).
+Muestra las secciones más usadas según el rol; "Más" abre el menú completo.
+{% endcomment %}
+{% with actual=request.resolver_match.url_name %}
+<nav class="navegacion-inferior" aria-label="Navegación principal">
+    <a href="{% url 'reportes:panel_principal' %}" class="navegacion-inferior__item{% if actual == 'panel_principal' %} navegacion-inferior__item--activo{% endif %}"{% if actual == 'panel_principal' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+        <span>Inicio</span>
+    </a>
+
+    {% if user.es_administrador or user.es_cajero %}
+    <a href="{% url 'caja:punto_venta' %}" class="navegacion-inferior__item{% if actual == 'punto_venta' %} navegacion-inferior__item--activo{% endif %}"{% if actual == 'punto_venta' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        <span>Vender</span>
+    </a>
+    {% endif %}
+
+    {% if user.es_administrador or user.es_inventario %}
+    <a href="{% url 'almacen:lista_productos' %}" class="navegacion-inferior__item{% if actual == 'lista_productos' or actual == 'crear_producto' or actual == 'editar_producto' %} navegacion-inferior__item--activo{% endif %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg>
+        <span>Productos</span>
+        {% if total_alertas_stock %}<span class="navegacion-inferior__punto" aria-label="{{ total_alertas_stock }} por reponer"></span>{% endif %}
+    </a>
+    {% endif %}
+
+    {% if user.es_administrador or user.es_cajero %}
+    <a href="{% url 'caja:lista_ventas' %}" class="navegacion-inferior__item{% if actual == 'lista_ventas' or actual == 'detalle_venta' %} navegacion-inferior__item--activo{% endif %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        <span>Ventas</span>
+    </a>
+    {% elif user.es_inventario %}
+    <a href="{% url 'almacen:lista_movimientos' %}" class="navegacion-inferior__item{% if actual == 'lista_movimientos' or actual == 'registrar_movimiento_manual' %} navegacion-inferior__item--activo{% endif %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16V4M3 8l4-4 4 4"/><path d="M17 8v12M21 16l-4 4-4-4"/></svg>
+        <span>Ingresos</span>
+    </a>
+    {% endif %}
+
+    <button type="button" class="navegacion-inferior__item" data-abrir-menu aria-label="Abrir el menú completo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+        <span>Más</span>
+    </button>
+</nav>
+{% endwith %}

@@ -1,3 +1,4 @@
+from django.core.paginator import Paginator
 from django.shortcuts import render
 from django.db.models import Sum, Q
 from django.db.models.functions import Coalesce
@@ -52,7 +53,7 @@ def reporte_bajo_movimiento(request):
     )
     
     contexto = {
-        "productos": productos,
+        "page_obj": Paginator(productos, 20).get_page(request.GET.get("page")),
         "fecha_inicio": fecha_inicio_str,
         "fecha_fin": fecha_fin_str,
         "umbral": umbral,

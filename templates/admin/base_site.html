@@ -9,7 +9,7 @@
 
 {% block extrastyle %}
     {{ block.super }}
-    <link rel="stylesheet" type="text/css" href="{% static 'css/admin_custom.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/admin_custom.css' %}?v={{ v }}">
 {% endblock %}
 
 {% block nav-global %}{% endblock %}

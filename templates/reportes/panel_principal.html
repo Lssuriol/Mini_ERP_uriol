@@ -1,52 +1,68 @@
 {% extends 'base.html' %}
-{% block titulo %}Panel principal{% endblock %}
-{% block titulo_pagina %}Panel principal{% endblock %}
+{% load static %}
+{% block titulo %}Inicio{% endblock %}
+{% block titulo_pagina %}Inicio{% endblock %}
 
 {% block contenido %}
 <div class="cuadricula cuadricula--4">
-    <div class="tarjeta-kpi tarjeta-kpi--acento" title="Suma de todas las ventas completadas en el día de hoy">
+    <div class="tarjeta-kpi tarjeta-kpi--acento" title="Sin contar ventas anuladas">
         <p class="tarjeta-kpi__etiqueta">Vendido hoy</p>
-        <p class="tarjeta-kpi__valor">S/ {{ total_vendido_hoy }}</p>
+        <p class="tarjeta-kpi__valor">S/ {{ hoy.total|floatformat:"2g" }}</p>
+        {% include 'reportes/_variacion.html' with var=variaciones.total texto=texto_comparacion %}
     </div>
-    <div class="tarjeta-kpi" title="Cantidad total de comprobantes (boletas, facturas, etc.) emitidos hoy">
+
+    <div class="tarjeta-kpi tarjeta-kpi--exito" title="Vendido menos costo de compra">
+        <p class="tarjeta-kpi__etiqueta">Ganancia estimada hoy</p>
+        <p class="tarjeta-kpi__valor">S/ {{ hoy.ganancia|floatformat:"2g" }}</p>
+        <p class="tarjeta-kpi__comparacion">
+            {% if hoy.margen is not None %}Margen {{ hoy.margen|floatformat:"-1" }}%{% endif %}
+        </p>
+    </div>
+
+    <div class="tarjeta-kpi" >
         <p class="tarjeta-kpi__etiqueta">Ventas hoy</p>
-        <p class="tarjeta-kpi__valor">{{ cantidad_ventas_hoy }}</p>
+        <p class="tarjeta-kpi__valor">{{ hoy.cantidad }}</p>
+        <p class="tarjeta-kpi__comparacion">Promedio S/ {{ hoy.promedio|floatformat:"2g" }}</p>
+        {% include 'reportes/_variacion.html' with var=variaciones.cantidad texto=texto_comparacion %}
     </div>
-    <div class="tarjeta-kpi tarjeta-kpi--exito" title="Promedio de dinero gastado por cada venta hoy (Vendido hoy ÷ Ventas hoy)">
-        <p class="tarjeta-kpi__etiqueta">Ticket promedio</p>
-        <p class="tarjeta-kpi__valor">S/ {{ ticket_promedio }}</p>
-    </div>
-    <div class="tarjeta-kpi tarjeta-kpi--advertencia" title="Productos cuyo stock actual es igual o menor a su stock mínimo de seguridad">
-        <p class="tarjeta-kpi__etiqueta">Alertas de stock bajo</p>
-        <p class="tarjeta-kpi__valor">{{ productos_stock_bajo|length }}</p>
-    </div>
+
+    <a href="{% url 'almacen:lista_productos' %}" class="tarjeta-kpi tarjeta-kpi--advertencia tarjeta-kpi--enlace" title="Llegaron a su stock mínimo">
+        <p class="tarjeta-kpi__etiqueta">Productos por reponer</p>
+        <p class="tarjeta-kpi__valor">{{ cantidad_por_reponer }}</p>
+        <p class="tarjeta-kpi__comparacion">
+            {% if cantidad_agotados %}<span class="variacion variacion--mala">{{ cantidad_agotados }} agotado{{ cantidad_agotados|pluralize }}</span>{% endif %}
+        </p>
+    </a>
 </div>
 
-<!-- Gráfico de ventas últimos 7 días -->
-<div class="tarjeta" style="margin-bottom: var(--espacio-lg);">
+<div class="tarjeta">
     <h3 class="tarjeta__titulo">Ventas de los últimos 7 días</h3>
     <div style="position: relative; height: 280px; width: 100%;">
-        <canvas id="grafico-7-dias"></canvas>
+        <canvas id="grafico-7-dias" aria-label="Gráfico de ventas de los últimos 7 días" role="img"></canvas>
     </div>
 </div>
 
 <div class="cuadricula cuadricula--2">
     <div class="tarjeta">
-        <h3 class="tarjeta__titulo">Productos con stock bajo</h3>
+        <h3 class="tarjeta__titulo">Productos por reponer</h3>
         <div class="tabla-envoltorio">
             <table class="tabla-datos">
                 <thead>
-                    <tr><th>Producto</th><th class="celda-numerica">Stock</th><th class="celda-numerica">Mínimo</th></tr>
+                    <tr><th>Producto</th><th class="celda-numerica">Quedan</th><th class="celda-numerica">Mínimo</th><th class="celda-acciones"></th></tr>
                 </thead>
                 <tbody>
                     {% for producto in productos_stock_bajo %}
                     <tr>
-                        <td>{{ producto.nombre }}</td>
+                        <td>
+                            {{ producto.nombre_completo }}
+                            {% if producto.stock_actual == 0 %}<span class="etiqueta etiqueta--error">Agotado</span>{% endif %}
+                        </td>
                         <td class="celda-numerica">{{ producto.stock_actual }}</td>
                         <td class="celda-numerica">{{ producto.stock_minimo }}</td>
+                        <td class="celda-acciones"><a href="{% url 'almacen:registrar_movimiento_manual' %}?producto={{ producto.id }}" class="boton boton--secundario boton--pequeno">+ Stock</a></td>
                     </tr>
                     {% empty %}
-                    <tr><td colspan="3" class="tabla-vacia">Sin alertas de stock por el momento.</td></tr>
+                    <tr><td colspan="4" class="tabla-vacia">Todos tus productos tienen stock suficiente.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -54,20 +70,21 @@
     </div>
 
     <div class="tarjeta">
-        <h3 class="tarjeta__titulo">Productos más vendidos</h3>
+        <h3 class="tarjeta__titulo">Lo más vendido (últimos 30 días)</h3>
         <div class="tabla-envoltorio">
             <table class="tabla-datos">
                 <thead>
-                    <tr><th>Producto</th><th class="celda-numerica">Unidades vendidas</th></tr>
+                    <tr><th>Producto</th><th class="celda-numerica">Unidades</th><th class="celda-numerica">Vendido</th></tr>
                 </thead>
                 <tbody>
                     {% for producto in productos_mas_vendidos %}
                     <tr>
-                        <td>{{ producto.producto__nombre }}</td>
+                        <td>{{ producto.producto__nombre }}{% if producto.producto__variante %} ({{ producto.producto__variante }}){% endif %}</td>
                         <td class="celda-numerica">{{ producto.unidades_vendidas }}</td>
+                        <td class="celda-numerica">S/ {{ producto.monto|floatformat:"2g" }}</td>
                     </tr>
                     {% empty %}
-                    <tr><td colspan="2" class="tabla-vacia">Aún no hay ventas registradas.</td></tr>
+                    <tr><td colspan="3" class="tabla-vacia">Aún no hay ventas en los últimos 30 días.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -85,9 +102,9 @@
             <tbody>
                 {% for venta in ultimas_ventas %}
                 <tr>
-                    <td><a href="{% url 'caja:detalle_venta' venta.id %}">{{ venta.numero_comprobante }}</a></td>
+                    <td><a href="{% url 'caja:detalle_venta' venta.id %}">{{ venta.numero_comprobante }}</a>{% if venta.estado == 'ANULADA' %} <span class="etiqueta etiqueta--error">Anulada</span>{% endif %}</td>
                     <td>{{ venta.cajero.get_full_name|default:venta.cajero.username }}</td>
-                    <td class="celda-numerica">S/ {{ venta.total }}</td>
+                    <td class="celda-numerica">S/ {{ venta.total|floatformat:"2g" }}</td>
                     <td>{{ venta.fecha_creacion|date:'d/m/Y H:i' }}</td>
                 </tr>
                 {% empty %}
@@ -100,45 +117,36 @@
 {% endblock %}
 
 {% block scripts_extra %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/graficos.js' %}?v={{ v }}"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    var etiquetas = {{ grafico_7d_etiquetas|safe }};
-    var datos = {{ grafico_7d_datos|safe }};
-
+document.addEventListener('DOMContentLoaded', function () {
+    var cantidades = {{ grafico_7d_cantidades|safe }};
     new Chart(document.getElementById('grafico-7-dias'), {
         type: 'bar',
         data: {
-            labels: etiquetas,
+            labels: {{ grafico_7d_etiquetas|safe }},
             datasets: [{
-                label: 'Ventas (S/)',
-                data: datos,
-                backgroundColor: 'rgba(16, 36, 62, 0.75)',
-                borderColor: '#10243e',
-                borderWidth: 1,
+                label: 'Vendido',
+                data: {{ grafico_7d_datos|safe }},
+                backgroundColor: '{{ empresa.color_principal }}',
                 borderRadius: 4,
-            }]
+                maxBarThickness: 56,
+            }],
         },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
+        options: opcionesEjeSoles({
             plugins: {
                 legend: { display: false },
                 tooltip: {
                     callbacks: {
-                        label: function(ctx) { return 'S/ ' + ctx.parsed.y.toFixed(2); }
-                    }
-                }
+                        label: function (ctx) {
+                            var n = cantidades[ctx.dataIndex];
+                            return ' ' + formatoSoles(ctx.parsed.y) + ' en ' + n + (n === 1 ? ' venta' : ' ventas');
+                        },
+                    },
+                },
             },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(v) { return 'S/ ' + v; }
-                    }
-                }
-            }
-        }
+        }),
     });
 });
 </script>

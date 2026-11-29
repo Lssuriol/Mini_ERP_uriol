@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block titulo %}Error interno del servidor{% endblock %}
-{% block titulo_pagina %}Error 500 - Error del Servidor{% endblock %}
+{% block titulo_pagina %}Algo salió mal{% endblock %}
 
 {% block contenido %}
 <div class="tarjeta" style="text-align: center; padding: 40px 20px; max-width: 600px; margin: 0 auto; margin-top: 40px;">
@@ -23,7 +23,7 @@
     </p>
     
     <div>
-        <a href="{% url 'reportes:panel_principal' %}" class="boton boton--primario">Volver al Panel Principal</a>
+        <a href="{% url 'reportes:panel_principal' %}" class="boton boton--primario">Volver al inicio</a>
     </div>
 </div>
 {% endblock %}

@@ -4,7 +4,7 @@
 {% block titulo_pagina %}Detalle de venta{% endblock %}
 
 {% block estilos_extra %}
-<link rel="stylesheet" href="{% static 'css/impresion-pos.css' %}">
+<link rel="stylesheet" href="{% static 'css/impresion-pos.css' %}?v={{ v }}">
 {% endblock %}
 
 {% block contenido %}
@@ -13,21 +13,21 @@
     {% if venta.estado == 'COMPLETADA' %}
         <a href="{% url 'caja:anular_venta' venta.id %}" class="boton boton--peligro boton--pequeno">Anular venta</a>
     {% endif %}
-    <a href="{% url 'caja:punto_venta' %}" class="boton boton--primario boton--pequeno">Ir a punto de venta</a>
-    <a href="{% url 'caja:lista_ventas' %}" class="boton boton--secundario boton--pequeno">Ir al historial</a>
+    <a href="{% url 'caja:punto_venta' %}" class="boton boton--primario boton--pequeno">Ir a vender</a>
+    <a href="{% url 'caja:lista_ventas' %}" class="boton boton--secundario boton--pequeno">Ver ventas realizadas</a>
 </div>
 
 {% if venta.comprobante_electronico %}
 <div class="tarjeta no-imprimir" style="margin-bottom: var(--espacio-md); padding: var(--espacio-md);">
-    <h4>Estado SUNAT: <span class="etiqueta">{{ venta.comprobante_electronico.get_estado_emision_display }}</span></h4>
+    <h4>Estado en SUNAT: <span class="etiqueta">{{ venta.comprobante_electronico.get_estado_emision_display }}</span></h4>
     
     {% if venta.comprobante_electronico.estado_emision == 'ACEPTADA' %}
         <div style="margin-top: var(--espacio-sm); display: flex; gap: var(--espacio-sm); flex-wrap: wrap; align-items: center;">
             {% if venta.comprobante_electronico.enlace_pdf %}
-                <a href="{{ venta.comprobante_electronico.enlace_pdf }}" target="_blank" class="boton boton--secundario boton--pequeno">📄 Descargar PDF</a>
+                <a href="{{ venta.comprobante_electronico.enlace_pdf }}" target="_blank" class="boton boton--secundario boton--pequeno">Descargar PDF</a>
             {% endif %}
             {% if venta.comprobante_electronico.enlace_xml %}
-                <a href="{{ venta.comprobante_electronico.enlace_xml }}" target="_blank" class="boton boton--secundario boton--pequeno">⚙️ Descargar XML</a>
+                <a href="{{ venta.comprobante_electronico.enlace_xml }}" target="_blank" class="boton boton--secundario boton--pequeno">Descargar XML</a>
             {% endif %}
         </div>
 
@@ -61,6 +61,13 @@
             🔄 Reintentar envío a SUNAT
         </button>
     {% endif %}
+</div>
+{% endif %}
+
+{% if venta.comentario %}
+<div class="tarjeta no-imprimir nota-venta">
+    <strong>Comentario de la venta</strong>
+    <p>{{ venta.comentario|linebreaksbr }}</p>
 </div>
 {% endif %}
 
@@ -102,7 +109,7 @@
             {% for detalle in venta.detalles.all %}
             <tr>
                 <td>{{ detalle.cantidad }}</td>
-                <td class="td-producto">{{ detalle.producto.nombre }}</td>
+                <td class="td-producto">{{ detalle.producto.nombre_completo }}</td>
                 <td class="td-num">S/ {{ detalle.subtotal_linea }}</td>
             </tr>
             {% endfor %}
@@ -135,7 +142,8 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('imprimir') === 'auto') {
+        const impresionActivada = {{ empresa.imprime_automaticamente|yesno:"true,false" }};
+        if (impresionActivada && urlParams.get('imprimir') === 'auto') {
             // Dar un pequeñísimo retraso para asegurar que los estilos de impresión estén listos
             setTimeout(function() {
                 window.print();

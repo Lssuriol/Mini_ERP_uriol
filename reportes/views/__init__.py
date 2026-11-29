@@ -1,5 +1,6 @@
 from .dashboard import panel_principal
-from .ventas import estadisticas_ventas, ventas_por_fecha
+from .estadisticas import estadisticas_ventas
+from .ventas import ventas_por_fecha
 from .comprobantes import reporte_comprobantes
 from .cajeros import reporte_cajeros
 from .inventario import reporte_bajo_movimiento

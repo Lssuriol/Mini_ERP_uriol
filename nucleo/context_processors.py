@@ -1,5 +1,6 @@
 """Context processors: inyectan datos disponibles en todos los templates."""
 
+
 from django.conf import settings
 
 from .models import Empresa
@@ -21,12 +22,16 @@ def datos_empresa_contexto():
 def datos_globales(request):
     """Expone datos de la empresa y alertas de stock a todos los templates."""
     contexto = datos_empresa_contexto()
+    contexto['v'] = getattr(settings, 'VERSION_ESTATICOS', '1')
 
     if request.user.is_authenticated:
+        from django.db.models import F
+
         from almacen.models import Producto
+        # Misma regla que "Productos por reponer" en Inicio: el mínimo de cada producto
         contexto['total_alertas_stock'] = Producto.objects.filter(
             activo=True,
-            stock_actual__lte=settings.STOCK_MINIMO_ALERTA,
+            stock_actual__lte=F('stock_minimo'),
         ).count()
 
     return contexto

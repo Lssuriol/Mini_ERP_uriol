@@ -1,20 +1,20 @@
 {% extends 'base.html' %}
-{% block titulo %}Comprobantes Electrónicos{% endblock %}
-{% block titulo_pagina %}Reporte de Comprobantes Electrónicos{% endblock %}
+{% block titulo %}Boletas y facturas{% endblock %}
+{% block titulo_pagina %}Boletas y facturas{% endblock %}
 
 {% block contenido %}
 <div class="tarjeta" style="margin-bottom: var(--espacio-lg);">
-    <form method="get" class="fila-formulario" style="margin-bottom: var(--espacio-lg); align-items:flex-end;">
-        <div class="grupo-formulario" style="margin-bottom:0;">
-            <label class="campo__etiqueta">Filtrar por estado</label>
-            <select name="estado" class="campo__entrada">
+    <form method="get" class="fila-formulario" style="align-items:flex-end; justify-content:flex-start;">
+        <div class="grupo-formulario" style="margin-bottom:0; flex: 0 1 280px;">
+            <label>Filtrar por estado</label>
+            <select name="estado" class="campo-formulario">
                 <option value="">Todos los estados</option>
                 {% for key, valor in estados %}
                 <option value="{{ key }}" {% if key == estado_seleccionado %}selected{% endif %}>{{ valor }}</option>
                 {% endfor %}
             </select>
         </div>
-        <div class="grupo-formulario" style="margin-bottom:0;">
+        <div class="grupo-formulario" style="margin-bottom:0; flex: 0 0 auto;">
             <button type="submit" class="boton boton--primario">Filtrar</button>
             {% if estado_seleccionado %}
                 <a href="{% url 'reportes:reporte_comprobantes' %}" class="boton boton--fantasma" style="margin-left: 8px;">Limpiar</a>
@@ -25,20 +25,30 @@
 
 <div class="tarjeta">
     <div class="tabla-envoltorio">
-        <table class="tabla-datos">
+        <table class="tabla-datos tabla-compacta">
             <thead>
                 <tr>
+                    <th class="celda-resumen" aria-hidden="true"></th>
                     <th>Fecha</th>
                     <th>Comprobante</th>
                     <th>Cliente</th>
-                    <th class="celda-numerica">Monto Total</th>
-                    <th>Estado SUNAT</th>
+                    <th class="celda-numerica">Total</th>
+                    <th>Estado en SUNAT</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 {% for comp in page_obj %}
                 <tr>
+                    <td class="celda-resumen">
+                        <div class="fila-resumen">
+                            <span class="fila-resumen__texto">
+                                <span class="fila-resumen__titulo">{{ comp.venta.numero_comprobante }} · {{ comp.venta.cliente_nombre|default:"Cliente varios" }}</span>
+                                <span class="fila-resumen__datos">(S/ {{ comp.venta.total|floatformat:"2g" }} · {% if comp.estado_emision == 'ACEPTADA' %}Aceptada{% else %}<span class="fila-resumen__alerta">{{ comp.get_estado_emision_display }}</span>{% endif %})</span>
+                            </span>
+                            {% include 'layouts/_boton_abrir.html' with titulo=comp.venta.numero_comprobante %}
+                        </div>
+                    </td>
                     <td>{{ comp.fecha_creacion|date:"d/m/Y H:i" }}</td>
                     <td>{{ comp.venta.get_tipo_comprobante_display }}<br><b>{{ comp.venta.numero_comprobante }}</b></td>
                     <td>
@@ -72,39 +82,14 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="tabla-vacia">No se encontraron comprobantes electrónicos.</td>
+                    <td colspan="7" class="tabla-vacia">No se encontraron comprobantes electrónicos.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 
-    <!-- Paginación -->
-    {% if page_obj.paginator.count > 0 %}
-    <div style="margin-top: var(--espacio-lg); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--espacio-sm);">
-        <span style="color: var(--gris-600); font-size: 0.9em;">
-            Mostrando {{ page_obj.start_index }} - {{ page_obj.end_index }} de {{ page_obj.paginator.count }} comprobantes
-        </span>
-        
-        {% if page_obj.has_other_pages %}
-        <div style="display: flex; gap: 5px;">
-            {% if page_obj.has_previous %}
-                <a href="?page=1{% if estado_seleccionado %}&estado={{ estado_seleccionado }}{% endif %}" class="boton boton--secundario" style="padding: 5px 10px;">&laquo; Primero</a>
-                <a href="?page={{ page_obj.previous_page_number }}{% if estado_seleccionado %}&estado={{ estado_seleccionado }}{% endif %}" class="boton boton--secundario" style="padding: 5px 10px;">Anterior</a>
-            {% endif %}
-            
-            <span class="boton" style="background-color: var(--color-primario); color: white; padding: 5px 15px; cursor: default;">
-                {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
-            </span>
-
-            {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}{% if estado_seleccionado %}&estado={{ estado_seleccionado }}{% endif %}" class="boton boton--secundario" style="padding: 5px 10px;">Siguiente</a>
-                <a href="?page={{ page_obj.paginator.num_pages }}{% if estado_seleccionado %}&estado={{ estado_seleccionado }}{% endif %}" class="boton boton--secundario" style="padding: 5px 10px;">Último &raquo;</a>
-            {% endif %}
-        </div>
-        {% endif %}
-    </div>
-    {% endif %}
+    {% include 'layouts/_paginacion.html' with pagina=page_obj nombre='comprobantes' %}
 </div>
 {% endblock %}
 

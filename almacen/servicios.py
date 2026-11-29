@@ -51,7 +51,7 @@ def registrar_movimiento(
     else:  # SALIDA, AJUSTE (resta) o MERMA
         if producto_bloqueado.stock_actual < cantidad:
             raise ValidationError(
-                f'Stock insuficiente para "{producto_bloqueado.nombre}". '
+                f'Stock insuficiente para "{producto_bloqueado.nombre_completo}". '
                 f'Disponible: {producto_bloqueado.stock_actual}, solicitado: {cantidad}.'
             )
         producto_bloqueado.stock_actual -= cantidad

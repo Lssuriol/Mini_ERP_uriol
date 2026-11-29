@@ -1,0 +1,2 @@
+{% comment %}Cambio frente al periodo anterior. Parámetros: var, texto, invertido (True si bajar es bueno).{% endcomment %}
+{% if var %}<p class="tarjeta-kpi__comparacion"><span class="variacion {% if var.sube %}{% if invertido %}variacion--mala{% else %}variacion--buena{% endif %}{% elif var.baja %}{% if invertido %}variacion--buena{% else %}variacion--mala{% endif %}{% endif %}">{% if var.sube %}▲{% elif var.baja %}▼{% else %}={% endif %} {{ var.porcentaje|floatformat:"-1" }}%</span> {{ texto }}</p>{% endif %}

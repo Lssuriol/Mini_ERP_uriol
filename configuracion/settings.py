@@ -59,7 +59,9 @@ SERIE_FACTURA = config('SERIE_FACTURA', default='F001')
 # ---------------------------------------------------------------------------
 BREVO_API_KEY = config('BREVO_API_KEY', default='')
 BREVO_SENDER_EMAIL = config('BREVO_SENDER_EMAIL', default='facturacion@empresa.com')
-BREVO_SENDER_NAME = config('BREVO_SENDER_NAME', default='')
+BREVO_SENDER_NAME = config('BREVO_SENDER_NAME', default='')  # ya no se usa: el remitente es el nombre de la empresa
+# Dirección pública del sistema (ej. https://ventas.miempresa.com). Se usa para mostrar el logo en los correos
+URL_SITIO = config('URL_SITIO', default='')
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -190,4 +192,6 @@ NOMBRE_EMPRESA = config('NOMBRE_EMPRESA', default='Mi Empresa S.A.C.')
 RUC_EMPRESA = config('RUC_EMPRESA', default='00000000000')
 DIRECCION_EMPRESA = config('DIRECCION_EMPRESA', default='')
 IGV_PORCENTAJE = config('IGV_PORCENTAJE', default=0.18, cast=float)
+# Súbelo cada vez que cambien los CSS/JS para que los navegadores carguen la versión nueva
+VERSION_ESTATICOS = '22'
 STOCK_MINIMO_ALERTA = config('STOCK_MINIMO_ALERTA', default=5, cast=int)

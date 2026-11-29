@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="{{ empresa.color_principal }}">
+    <title>Sin conexión · {{ nombre_empresa }}</title>
+    <style>
+        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+               font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f5f6f8; color: #101828; }
+        .caja { text-align: center; padding: 32px 24px; max-width: 360px; }
+        .icono { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 16px; display: flex; align-items: center;
+                 justify-content: center; background: {{ empresa.color_principal }}; color: {{ empresa.texto_sobre_principal }}; }
+        h1 { font-size: 20px; margin: 0 0 8px; }
+        p { color: #475467; margin: 0 0 24px; }
+        button { font: inherit; font-weight: 600; padding: 12px 24px; border: 0; border-radius: 10px; cursor: pointer;
+                 background: {{ empresa.color_acento }}; color: {{ empresa.texto_sobre_acento }}; min-height: 48px; }
+    </style>
+</head>
+<body>
+    <div class="caja">
+        <div class="icono" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="m2 2 20 20"/></svg>
+        </div>
+        <h1>Sin conexión</h1>
+        <p>Revisa tu internet e inténtalo de nuevo.</p>
+        <button type="button" onclick="location.reload()">Reintentar</button>
+    </div>
+</body>
+</html>

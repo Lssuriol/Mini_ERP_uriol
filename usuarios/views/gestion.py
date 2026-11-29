@@ -24,7 +24,7 @@ def crear_usuario(request):
         formulario = FormularioUsuario(request.POST)
         if formulario.is_valid():
             usuario = formulario.save()
-            messages.success(request, f'Usuario "{usuario.username}" creado correctamente.')
+            messages.success(request, f'Usuario "{usuario.username}" creado.')
             return redirect('usuarios:lista_usuarios')
     else:
         formulario = FormularioUsuario()
@@ -42,7 +42,7 @@ def editar_usuario(request, usuario_id):
         formulario = FormularioEdicionUsuario(request.POST, instance=usuario)
         if formulario.is_valid():
             formulario.save()
-            messages.success(request, f'Usuario "{usuario.username}" actualizado correctamente.')
+            messages.success(request, f'Usuario "{usuario.username}" actualizado.')
             return redirect('usuarios:lista_usuarios')
     else:
         formulario = FormularioEdicionUsuario(instance=usuario)
@@ -62,7 +62,7 @@ def alternar_estado_usuario(request, usuario_id):
         usuario.activo_en_sistema = not usuario.activo_en_sistema
         usuario.save(update_fields=['activo_en_sistema'])
         estado = 'habilitado' if usuario.activo_en_sistema else 'deshabilitado'
-        messages.success(request, f'Usuario "{usuario.username}" {estado} correctamente.')
+        messages.success(request, f'Usuario "{usuario.username}" {estado}.')
 
     return redirect('usuarios:lista_usuarios')
 
@@ -82,7 +82,7 @@ def cambiar_password_usuario(request, usuario_id):
         formulario = FormularioCambioPasswordAdmin(usuario, request.POST)
         if formulario.is_valid():
             formulario.save()
-            messages.success(request, f'La contraseña de "{usuario.username}" ha sido actualizada correctamente.')
+            messages.success(request, f'La contraseña de "{usuario.username}" ha sido actualizada.')
             return redirect('usuarios:lista_usuarios')
     else:
         formulario = FormularioCambioPasswordAdmin(usuario)

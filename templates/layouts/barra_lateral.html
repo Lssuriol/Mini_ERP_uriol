@@ -1,57 +1,62 @@
 {% load static %}
 <aside class="barra-lateral">
     <div class="barra-lateral__marca">
-        {% if empresa.logo %}<img src="{{ empresa.logo.url }}" alt="{{ nombre_empresa }}" style="max-height: 48px; max-width: 100%; margin-bottom: 6px;">{% endif %}
+        {% if empresa.logo %}<img src="{{ empresa.logo.url }}" alt="{{ nombre_empresa }}" class="barra-lateral__logo">{% endif %}
         <h1>{{ nombre_empresa }}</h1>
-        <span>{{ empresa.eslogan }}</span>
+        {% if empresa.eslogan %}<span>{{ empresa.eslogan }}</span>{% endif %}
     </div>
 
     {% if user.is_authenticated %}
     <nav class="barra-lateral__nav">
-        <div class="barra-lateral__seccion-titulo">Reportes</div>
-        <a href="{% url 'reportes:panel_principal' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'panel_principal' %}barra-lateral__enlace--activo{% endif %}">Panel principal</a>
-        <a href="{% url 'reportes:estadisticas_ventas' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'estadisticas_ventas' %}barra-lateral__enlace--activo{% endif %}">Estadísticas globales</a>
-        <a href="{% url 'reportes:ventas_diarias' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'ventas_diarias' %}barra-lateral__enlace--activo{% endif %}">Ventas por fechas</a>
-        <a href="{% url 'reportes:reporte_comprobantes' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'reporte_comprobantes' %}barra-lateral__enlace--activo{% endif %}">Comprobantes</a>
-        {% if user.es_administrador or user.es_cajero %}
-        <a href="{% url 'reportes:reporte_cajeros' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'reporte_cajeros' %}barra-lateral__enlace--activo{% endif %}">Desempeño de cajeros</a>
-        {% endif %}
-        
-        {% if user.es_administrador or user.es_inventario %}
-        <a href="{% url 'reportes:reporte_bajo_movimiento' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'reporte_bajo_movimiento' %}barra-lateral__enlace--activo{% endif %}">Bajo movimiento</a>
-        {% endif %}
+        <a href="{% url 'reportes:panel_principal' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'panel_principal' %}barra-lateral__enlace--activo{% endif %}" title="Resumen del día: ventas, alertas y lo más vendido">Inicio</a>
 
         {% if user.es_administrador or user.es_cajero %}
-        <div class="barra-lateral__seccion-titulo">Caja</div>
-        <a href="{% url 'caja:punto_venta' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'punto_venta' %}barra-lateral__enlace--activo{% endif %}">Punto de venta</a>
-        <a href="{% url 'caja:lista_ventas' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'lista_ventas' or request.resolver_match.url_name == 'detalle_venta' %}barra-lateral__enlace--activo{% endif %}">Historial de ventas</a>
+        <div class="barra-lateral__seccion-titulo">Ventas</div>
+        <a href="{% url 'caja:punto_venta' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'punto_venta' %}barra-lateral__enlace--activo{% endif %}" title="Registrar una venta nueva">Vender</a>
+        <a href="{% url 'caja:lista_ventas' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'lista_ventas' or request.resolver_match.url_name == 'detalle_venta' %}barra-lateral__enlace--activo{% endif %}" title="Ver, reimprimir o anular ventas">Ventas realizadas</a>
         {% endif %}
 
         {% if user.es_administrador or user.es_inventario %}
-        <div class="barra-lateral__seccion-titulo">Almacén</div>
-        <a href="{% url 'almacen:lista_productos' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'lista_productos' %}barra-lateral__enlace--activo{% endif %}">
-            Productos
-            {% if total_alertas_stock %}<span class="etiqueta etiqueta--advertencia" style="margin-left:auto;">{{ total_alertas_stock }}</span>{% endif %}
+        <div class="barra-lateral__seccion-titulo">Inventario</div>
+        <a href="{% url 'almacen:lista_productos' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'lista_productos' or request.resolver_match.url_name == 'crear_producto' or request.resolver_match.url_name == 'editar_producto' %}barra-lateral__enlace--activo{% endif %}" title="Tu catálogo de productos y su stock">Productos
+            {% if total_alertas_stock %}<span class="barra-lateral__contador" title="Productos con poco stock">{{ total_alertas_stock }}</span>{% endif %}
         </a>
-        <a href="{% url 'almacen:lista_categorias' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'lista_categorias' %}barra-lateral__enlace--activo{% endif %}">Categorías</a>
-        <a href="{% url 'almacen:lista_movimientos' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'lista_movimientos' %}barra-lateral__enlace--activo{% endif %}">Movimientos de stock</a>
-        <a href="{% url 'almacen:control_vencimientos' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'control_vencimientos' %}barra-lateral__enlace--activo{% endif %}">Control de Vencimientos</a>
+        <a href="{% url 'almacen:lista_movimientos' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'lista_movimientos' or request.resolver_match.url_name == 'registrar_movimiento_manual' %}barra-lateral__enlace--activo{% endif %}" title="Registrar mercadería que llega, productos dañados o correcciones de stock">Ingresos y salidas</a>
+        <a href="{% url 'almacen:lista_categorias' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'lista_categorias' or request.resolver_match.url_name == 'crear_categoria' or request.resolver_match.url_name == 'editar_categoria' %}barra-lateral__enlace--activo{% endif %}" title="Grupos para ordenar tus productos">Categorías</a>
+        {% if empresa.usa_vencimientos %}
+        <a href="{% url 'almacen:control_vencimientos' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'control_vencimientos' %}barra-lateral__enlace--activo{% endif %}" title="Productos por vencer o vencidos">Vencimientos</a>
+        {% endif %}
+        {% endif %}
+
+        <div class="barra-lateral__seccion-titulo">Reportes</div>
+        <a href="{% url 'reportes:ventas_diarias' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'ventas_diarias' %}barra-lateral__enlace--activo{% endif %}">Ventas por fechas</a>
+        <a href="{% url 'reportes:estadisticas_ventas' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'estadisticas_ventas' %}barra-lateral__enlace--activo{% endif %}" title="Gráficos de ventas, productos y formas de pago">Estadísticas</a>
+        {% if empresa.envia_sunat %}
+        <a href="{% url 'reportes:reporte_comprobantes' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'reporte_comprobantes' %}barra-lateral__enlace--activo{% endif %}" title="Estado de los comprobantes enviados a SUNAT">Boletas y facturas</a>
+        {% endif %}
+        {% if user.es_administrador or user.es_cajero %}
+        <a href="{% url 'reportes:reporte_cajeros' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'reporte_cajeros' %}barra-lateral__enlace--activo{% endif %}">Ventas por cajero</a>
+        {% endif %}
+        {% if user.es_administrador or user.es_inventario %}
+        <a href="{% url 'reportes:reporte_bajo_movimiento' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'reporte_bajo_movimiento' %}barra-lateral__enlace--activo{% endif %}" title="Productos con pocas o ninguna venta">Productos que no se venden</a>
         {% endif %}
 
         {% if user.es_administrador %}
         <div class="barra-lateral__seccion-titulo">Administración</div>
-        <a href="{% url 'usuarios:lista_usuarios' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'lista_usuarios' %}barra-lateral__enlace--activo{% endif %}">Usuarios del sistema</a>
-        <a href="{% url 'nucleo:datos_empresa' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'datos_empresa' %}barra-lateral__enlace--activo{% endif %}">Datos de la empresa</a>
-        <a href="/admin/" class="barra-lateral__enlace">Django Admin</a>
+        <a href="{% url 'nucleo:datos_empresa' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'datos_empresa' %}barra-lateral__enlace--activo{% endif %}" title="Datos de la empresa, comprobantes, formas de pago y colores">Configuración</a>
+        <a href="{% url 'usuarios:lista_usuarios' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'lista_usuarios' or request.resolver_match.url_name == 'crear_usuario' or request.resolver_match.url_name == 'editar_usuario' or request.resolver_match.url_name == 'cambiar_password_usuario' %}barra-lateral__enlace--activo{% endif %}" title="Personas que pueden entrar al sistema">Usuarios</a>
+        {% if user.is_superuser %}
+        <a href="/admin/" class="barra-lateral__enlace barra-lateral__enlace--secundario" title="Herramienta técnica para soporte">Opciones avanzadas</a>
+        {% endif %}
         {% endif %}
 
         <div class="barra-lateral__seccion-titulo">Mi cuenta</div>
         <a href="{% url 'usuarios:mi_perfil' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'mi_perfil' %}barra-lateral__enlace--activo{% endif %}">Mi perfil</a>
+        <a href="{% url 'usuarios:cerrar_sesion' %}" class="barra-lateral__enlace barra-lateral__enlace--salir">Cerrar sesión</a>
     </nav>
     {% endif %}
 
     <div class="barra-lateral__pie">
-        RUC {{ ruc_empresa }}<br>
-        &copy; {% now "Y" %} {{ nombre_empresa }}
+        RUC {{ ruc_empresa }}
     </div>
 </aside>

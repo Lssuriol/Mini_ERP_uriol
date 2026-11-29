@@ -14,29 +14,59 @@
 
 .grupo-formulario label {
     display: block;
-    font-size: var(--tamano-fuente-pequena);
+    font-size: 13px;
     font-weight: 600;
-    color: var(--color-texto-secundario);
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
+    color: var(--color-texto);
     margin-bottom: 6px;
 }
 
+/* Campos sin clase propia (ej. filtros) toman el mismo estilo */
+.zona-contenido select:not([class]),
+.zona-contenido input[type="text"]:not([class]),
+.zona-contenido input[type="date"]:not([class]),
+.zona-contenido input[type="number"]:not([class]),
+.zona-contenido input[type="search"]:not([class]),
 .campo-formulario {
     width: 100%;
-    padding: 9px 10px;
+    padding: 9px 12px;
     font-size: var(--tamano-fuente-base);
     font-family: var(--fuente-base);
     color: var(--color-texto);
     background-color: #ffffff;
     border: 1px solid var(--color-borde-oscuro);
-    border-radius: var(--radio-borde);
+    border-radius: var(--radio-pequeno);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+.zona-contenido select:not([class]) {
+    width: auto;
+    min-width: 200px;
+}
+
+.zona-contenido select:not([class]):focus,
+.zona-contenido input:not([class]):focus,
 .campo-formulario:focus {
     outline: none;
     border-color: var(--color-primario);
-    box-shadow: 0 0 0 2px rgba(16, 36, 62, 0.15);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primario) 18%, transparent);
+}
+
+input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-primario);
+    cursor: pointer;
+}
+
+input[type="color"] {
+    width: 64px;
+    height: 40px;
+    padding: 2px;
+    border: 1px solid var(--color-borde-oscuro);
+    border-radius: var(--radio-pequeno);
+    background: #fff;
+    cursor: pointer;
 }
 
 textarea.campo-formulario {
@@ -83,15 +113,25 @@ textarea.campo-formulario {
     font-weight: 600;
     font-family: var(--fuente-base);
     border: 1px solid transparent;
-    border-radius: var(--radio-borde);
+    border-radius: var(--radio-pequeno);
     cursor: pointer;
     text-decoration: none;
     line-height: 1.2;
+    transition: filter 0.15s ease, background-color 0.15s ease, transform 0.05s ease;
 }
 
 .boton:hover {
     text-decoration: none;
-    opacity: 0.92;
+    filter: brightness(0.94);
+}
+
+.boton:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.boton:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-primario) 35%, transparent);
+    outline-offset: 2px;
 }
 
 .boton:disabled {
@@ -101,12 +141,17 @@ textarea.campo-formulario {
 
 .boton--primario {
     background-color: var(--color-primario);
-    color: #ffffff;
+    color: var(--texto-sobre-primario);
 }
 
 .boton--acento {
     background-color: var(--color-acento);
-    color: #ffffff;
+    color: var(--texto-sobre-acento);
+}
+
+.boton--grande {
+    padding: 14px 20px;
+    font-size: var(--tamano-fuente-mediana);
 }
 
 .boton--peligro {
@@ -115,13 +160,15 @@ textarea.campo-formulario {
 }
 
 .boton--secundario {
-    background-color: transparent;
-    color: var(--color-primario);
+    background-color: #ffffff;
+    color: var(--color-texto);
     border-color: var(--color-borde-oscuro);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
 
 .boton--secundario:hover {
     background-color: var(--color-fondo);
+    filter: none;
 }
 
 .boton--pequeno {
@@ -131,7 +178,7 @@ textarea.campo-formulario {
 
 .boton--fantasma {
     background-color: transparent;
-    color: var(--color-primario);
+    color: var(--color-marca-texto);
     border-color: transparent;
 }
 
@@ -159,4 +206,117 @@ textarea.campo-formulario {
         width: 100%;
         margin-bottom: var(--espacio-sm);
     }
+}
+
+/* --- Casillas con explicación (página de configuración) --- */
+.casilla {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-pequeno);
+    cursor: pointer;
+    font-weight: 400 !important;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.casilla:hover {
+    border-color: var(--color-borde-oscuro);
+}
+
+.casilla:has(input:checked) {
+    border-color: color-mix(in srgb, var(--color-primario) 35%, white);
+    background-color: color-mix(in srgb, var(--color-primario) 4%, white);
+}
+
+.casilla input {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.casilla strong {
+    display: block;
+    font-weight: 600;
+}
+
+.casilla small {
+    display: block;
+    color: var(--color-texto-secundario);
+    font-size: var(--tamano-fuente-pequena);
+    margin-top: 2px;
+}
+
+.grupo-formulario--inactivo {
+    opacity: 0.45;
+}
+
+.grupo-formulario--error .campo-formulario,
+.grupo-formulario--error .casilla {
+    border-color: var(--color-error);
+}
+
+/* --- Botones para elegir una opción (comprobante, forma de pago) --- */
+.selector-opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.selector-opciones__opcion {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 12px;
+    font: inherit;
+    font-weight: 500;
+    color: var(--color-texto-secundario);
+    background: var(--color-fondo);
+    border: 2px solid transparent;
+    border-radius: var(--radio-pequeno);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.selector-opciones__opcion:hover {
+    color: var(--color-texto);
+    border-color: var(--color-borde-oscuro);
+}
+
+/* Opción elegida: rellena con el color principal y con un check */
+.selector-opciones__opcion--activa,
+.selector-opciones__opcion--activa:hover {
+    background-color: var(--color-primario);
+    border-color: var(--color-primario);
+    color: var(--texto-sobre-primario);
+    font-weight: 700;
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--color-primario) 30%, transparent);
+}
+
+.selector-opciones__opcion--activa::before {
+    content: "\2713";
+    font-weight: 700;
+}
+
+.selector-opciones__opcion:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-primario) 35%, transparent);
+    outline-offset: 2px;
+}
+
+.valor-fijo {
+    padding: 9px 12px;
+    background-color: var(--color-fondo);
+    border-radius: var(--radio-pequeno);
+    font-weight: 600;
+}
+
+.oculto-visualmente {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
 }

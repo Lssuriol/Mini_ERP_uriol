@@ -1,22 +1,23 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block titulo %}Punto de venta{% endblock %}
-{% block titulo_pagina %}Punto de venta{% endblock %}
+{% block titulo %}Vender{% endblock %}
+{% block titulo_pagina %}Vender{% endblock %}
 
 {% block contenido %}
-<input type="hidden" id="pos-tasa-igv" value="0.18">
+<input type="hidden" id="pos-imprimir-auto" value="{{ empresa.imprime_automaticamente|yesno:'1,0' }}">
+<input type="hidden" id="pos-tasa-igv" value="{{ tasa_igv|stringformat:'s' }}">
 <div id="pos-mensaje-estado"></div>
 
 <div class="pos-contenedor">
     <div class="tarjeta">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-            <h3 class="tarjeta__titulo" style="margin-bottom: 0;">Buscar productos</h3>
-            <button type="button" id="pos-btn-escanear-camara" class="boton boton--secundario boton--pequeno">
+            <h3 class="tarjeta__titulo" style="margin-bottom: 0;">1. Agrega los productos</h3>
+            <button type="button" id="pos-btn-escanear-camara" class="boton boton--secundario boton--pequeno" title="Usar la cámara para leer el código de barras">
                 Escanear
             </button>
         </div>
         <div class="pos-buscador" style="position: relative;">
-            <input type="text" id="pos-campo-busqueda" class="campo-formulario" placeholder="Buscar por nombre o código...">
+            <input type="text" id="pos-campo-busqueda" class="campo-formulario" placeholder="Nombre o código del producto">
             <div id="pos-resultados" class="pos-resultados" style="display:none; position:absolute; top: 100%; z-index:10; width:100%; background:#fff; border: 1px solid #ccc; box-shadow: 0 4px 6px rgba(0,0,0,0.1);"></div>
         </div>
         
@@ -33,16 +34,17 @@
             </div>
         </div>
 
-        <!-- Modal de Confirmación POS -->
+        {% if empresa.acepta_tarjeta and empresa.pide_datos_tarjeta %}
+        <!-- Ventana para anotar los datos del voucher de tarjeta -->
         <div id="pos-modal-tarjeta" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center;">
             <div style="background: white; padding: 24px; border-radius: 8px; width: 90%; max-width: 450px;">
-                <h3 style="margin-top: 0; margin-bottom: 10px; color: var(--color-primario);">Confirmación de Pago con Tarjeta</h3>
-                <p style="margin-bottom: 20px; color: #555; font-size: 0.95em;">
-                    Monto a cobrar en el terminal POS: <strong style="font-size: 1.2em; color: var(--color-texto);" id="pos-monto-cobrar">S/ 0.00</strong>
+                <h3 style="margin-top: 0; margin-bottom: 10px; color: var(--color-primario);">Pago con tarjeta</h3>
+                <p style="margin-bottom: 20px; color: var(--color-texto-secundario);">
+                    Cobra <strong style="font-size: 1.2em; color: var(--color-texto);" id="pos-monto-cobrar">S/ 0.00</strong> en la máquina de tarjetas y copia aquí los datos del voucher.
                 </p>
                 
                 <div class="grupo-formulario">
-                    <label>Operador POS</label>
+                    <label>Máquina de tarjetas</label>
                     <select id="pos-input-operador" class="campo-formulario">
                         <option value="">-- Seleccionar --</option>
                         <option value="Izipay">Izipay</option>
@@ -54,7 +56,7 @@
                 </div>
                 
                 <div class="grupo-formulario">
-                    <label>Tipo de Tarjeta</label>
+                    <label>Tipo de tarjeta</label>
                     <select id="pos-input-tipo-tarjeta" class="campo-formulario">
                         <option value="">-- Seleccionar --</option>
                         <option value="Débito">Débito</option>
@@ -64,7 +66,7 @@
                 
                 <div class="grupo-formulario" style="display: flex; gap: 15px;">
                     <div style="flex: 1;">
-                        <label>N° Autorización</label>
+                        <label>N° de operación</label>
                         <input type="text" id="pos-input-autorizacion" class="campo-formulario" placeholder="Ej. 123456">
                     </div>
                     <div style="flex: 1;">
@@ -75,10 +77,11 @@
 
                 <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px;">
                     <button type="button" id="pos-btn-cancelar-tarjeta" class="boton boton--secundario">Cancelar</button>
-                    <button type="button" id="pos-btn-confirmar-tarjeta" class="boton boton--acento">Confirmar Pago en POS</button>
+                    <button type="button" id="pos-btn-confirmar-tarjeta" class="boton boton--acento">Confirmar pago</button>
                 </div>
             </div>
         </div>
+        {% endif %}
 
         <div class="tabla-envoltorio">
             <table class="tabla-datos">
@@ -92,53 +95,96 @@
                     </tr>
                 </thead>
                 <tbody id="pos-carrito-cuerpo">
-                    <tr><td colspan="5" class="pos-carrito-vacio">Aún no has agregado productos.</td></tr>
+                    <tr><td colspan="5" class="pos-carrito-vacio">Busca un producto arriba o escanéalo para agregarlo.</td></tr>
                 </tbody>
             </table>
         </div>
     </div>
 
-    <div class="tarjeta">
-        <h3 class="tarjeta__titulo">Datos del comprobante</h3>
+    <div class="tarjeta pos-cobro" id="pos-cobro">
+        <h3 class="tarjeta__titulo">2. Cobra la venta</h3>
+
         <div class="grupo-formulario">
-            <label for="id_tipo_comprobante">Tipo de comprobante</label>
-            {{ formulario.tipo_comprobante }}
+            <label>{{ formulario.tipo_comprobante.label }}</label>
+            {% if formulario.comprobante_unico %}
+                {{ formulario.tipo_comprobante }}
+                <div class="valor-fijo">{{ formulario.comprobante_unico }}</div>
+            {% else %}
+                <div class="selector-opciones" data-select="id_tipo_comprobante">
+                    {% for valor, nombre in formulario.fields.tipo_comprobante.choices %}
+                    <button type="button" class="selector-opciones__opcion{% if valor == formulario.tipo_comprobante.value %} selector-opciones__opcion--activa{% endif %}" data-valor="{{ valor }}" aria-pressed="{% if valor == formulario.tipo_comprobante.value %}true{% else %}false{% endif %}">{{ nombre }}</button>
+                    {% endfor %}
+                </div>
+                <div class="oculto-visualmente">{{ formulario.tipo_comprobante }}</div>
+            {% endif %}
         </div>
+
         <div class="grupo-formulario">
-            <label for="id_metodo_pago">Método de pago</label>
-            {{ formulario.metodo_pago }}
+            <label>{{ formulario.metodo_pago.label }}</label>
+            {% if formulario.metodo_unico %}
+                {{ formulario.metodo_pago }}
+                <div class="valor-fijo">{{ formulario.metodo_unico }}</div>
+            {% else %}
+                <div class="selector-opciones" data-select="id_metodo_pago">
+                    {% for valor, nombre in formulario.fields.metodo_pago.choices %}
+                    <button type="button" class="selector-opciones__opcion{% if valor == formulario.metodo_pago.value %} selector-opciones__opcion--activa{% endif %}" data-valor="{{ valor }}" aria-pressed="{% if valor == formulario.metodo_pago.value %}true{% else %}false{% endif %}">{{ nombre }}</button>
+                    {% endfor %}
+                </div>
+                <div class="oculto-visualmente">{{ formulario.metodo_pago }}</div>
+            {% endif %}
         </div>
+
         <div class="grupo-formulario">
-            <label for="id_cliente_nombre">Cliente</label>
-            {{ formulario.cliente_nombre }}
+            <label for="id_comentario">{{ formulario.comentario.label }}</label>
+            {{ formulario.comentario }}
         </div>
-        <div class="grupo-formulario">
-            <label for="id_cliente_documento">DNI / RUC del cliente</label>
-            <div style="display: flex; gap: 8px;">
-                {{ formulario.cliente_documento }}
-                <button type="button" id="pos-btn-buscar-ruc" class="boton boton--secundario" style="padding: 0 1rem;" title="Buscar RUC en SUNAT"><i class="fi fi-rs-search"></i></button>
+
+        <details class="pos-cliente" id="pos-datos-cliente">
+            <summary>Datos del cliente <span class="texto-ayuda" id="pos-cliente-aviso">(opcional)</span></summary>
+            <div class="grupo-formulario">
+                <label for="id_cliente_documento">{{ formulario.cliente_documento.label }}</label>
+                <div style="display: flex; gap: 8px;">
+                    {{ formulario.cliente_documento }}
+                    <button type="button" id="pos-btn-buscar-ruc" class="boton boton--secundario" title="Completar el nombre buscando el DNI o RUC">Buscar</button>
+                </div>
             </div>
-        </div>
-        <div class="grupo-formulario">
-            <label for="id_cliente_email">Correo (Opcional)</label>
-            {{ formulario.cliente_email }}
-        </div>
+            <div class="grupo-formulario">
+                <label for="id_cliente_nombre">{{ formulario.cliente_nombre.label }}</label>
+                {{ formulario.cliente_nombre }}
+            </div>
+            {% if formulario.cliente_email %}
+            <div class="grupo-formulario">
+                <label for="id_cliente_email">{{ formulario.cliente_email.label }}</label>
+                {{ formulario.cliente_email }}
+            </div>
+            {% endif %}
+        </details>
 
         <div class="pos-resumen">
-            <div class="pos-resumen__linea"><span>Subtotal</span><span id="pos-resumen-subtotal">S/ 0.00</span></div>
-            <div class="pos-resumen__linea"><span>IGV (18%)</span><span id="pos-resumen-igv">S/ 0.00</span></div>
-            <div class="pos-resumen__linea pos-resumen__linea--total"><span>Total</span><span id="pos-resumen-total">S/ 0.00</span></div>
+            <div class="pos-resumen__linea"><span>Valor sin IGV</span><span id="pos-resumen-subtotal">S/ 0.00</span></div>
+            <div class="pos-resumen__linea"><span>IGV ({% widthratio tasa_igv 1 100 %}%)</span><span id="pos-resumen-igv">S/ 0.00</span></div>
+            <div class="pos-resumen__linea pos-resumen__linea--total"><span>Total a cobrar</span><span id="pos-resumen-total">S/ 0.00</span></div>
         </div>
 
-        <button type="button" id="pos-boton-registrar-venta" class="boton boton--acento" style="width: 100%; margin-top: var(--espacio-md);" disabled>
-            Registrar venta
+        <button type="button" id="pos-boton-registrar-venta" class="boton boton--acento boton--grande" style="width: 100%; margin-top: var(--espacio-md);" disabled>
+            Cobrar y registrar venta
         </button>
     </div>
+</div>
+
+<!-- Celulares: total y botón de cobrar siempre a mano -->
+<div class="pos-barra-movil" id="pos-barra-movil" hidden>
+    <div class="pos-barra-movil__resumen">
+        <span id="pos-barra-cantidad">0 productos</span>
+        <strong id="pos-barra-total">S/ 0.00</strong>
+    </div>
+    <a href="#pos-cobro" class="boton boton--acento" id="pos-barra-cobrar">Cobrar</a>
 </div>
 {% endblock %}
 
 {% block scripts_extra %}
 <script src="https://unpkg.com/@zxing/library@latest/umd/index.min.js" type="text/javascript"></script>
-<script src="{% static 'js/scanner.js' %}"></script>
-<script src="{% static 'js/ventas.js' %}"></script>
+<script src="{% static 'js/scanner.js' %}?v={{ v }}"></script>
+<script src="{% static 'js/buscador_productos.js' %}?v={{ v }}"></script>
+<script src="{% static 'js/ventas.js' %}?v={{ v }}"></script>
 {% endblock %}

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
-{% block titulo %}Movimientos de inventario{% endblock %}
-{% block titulo_pagina %}Movimientos de inventario{% endblock %}
+{% block titulo %}Ingresos y salidas{% endblock %}
+{% block titulo_pagina %}Ingresos y salidas de productos{% endblock %}
 
 {% block contenido %}
 <div class="tarjeta">
@@ -10,24 +10,35 @@
     </div>
 
     <div class="tabla-envoltorio">
-        <table class="tabla-datos">
+        <table class="tabla-datos tabla-compacta">
             <thead>
                 <tr>
+                    <th class="celda-resumen" aria-hidden="true"></th>
                     <th>Fecha</th>
                     <th>Producto</th>
                     <th>Tipo</th>
-                    <th class="celda-numerica">cantidad</th>
-                    <th class="celda-numerica">Stock resultante</th>
+                    <th class="celda-numerica">Cantidad</th>
+                    <th class="celda-numerica">Stock después</th>
                     <th>Motivo</th>
                     <th>Registrado por</th>
                 </tr>
             </thead>
             <tbody>
-                {% for movimiento in movimientos %}
+                {% for movimiento in page_obj %}
                 <tr>
+                    <td class="celda-resumen">
+                        <div class="fila-resumen">
+                            <span class="fila-resumen__imagen">{% if movimiento.tipo_movimiento == 'ENTRADA' %}+{% else %}−{% endif %}</span>
+                            <span class="fila-resumen__texto">
+                                <span class="fila-resumen__titulo">{{ movimiento.producto.nombre_completo }}</span>
+                                <span class="fila-resumen__datos">({% if movimiento.tipo_movimiento == 'ENTRADA' %}+{% else %}−{% endif %}{{ movimiento.cantidad }} · {{ movimiento.fecha_creacion|date:'d/m H:i' }})</span>
+                            </span>
+                            {% include 'layouts/_boton_abrir.html' with titulo=movimiento.producto.nombre_completo %}
+                        </div>
+                    </td>
                     <td>{{ movimiento.fecha_creacion|date:'d/m/Y H:i' }}</td>
                     <td>
-                        {{ movimiento.producto.nombre }}
+                        {{ movimiento.producto.nombre_completo }}
                         {% if movimiento.lote %}
                         <br><span class="etiqueta" style="font-size: 0.7em; background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; margin-top: 4px; display: inline-block;">Lote: {{ movimiento.lote.numero_lote|default:"S/N" }}</span>
                         {% endif %}
@@ -47,10 +58,11 @@
                     <td>{{ movimiento.usuario.get_full_name|default:movimiento.usuario.username }}</td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="7" class="tabla-vacia">Aún no se registran movimientos de inventario.</td></tr>
+                <tr><td colspan="8" class="tabla-vacia">Aún no se registran movimientos de inventario.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+    {% include 'layouts/_paginacion.html' with pagina=page_obj %}
 </div>
 {% endblock %}

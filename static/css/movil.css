@@ -1,225 +1,273 @@
 /*
- * Mobile-first overrides — Transforma el ERP en una experiencia tipo app móvil.
- * Optimizado para iPhone (Safari) y Android (Chrome).
- * Se carga después de los demás CSS para sobreescribir selectivamente.
+ * Celulares y tablets: experiencia tipo app instalada.
+ * - Hasta 1023px (celulares y tablets en vertical): menú como cajón + barra de pestañas inferior.
+ * - Hasta 767px (celulares): encabezado de color de la marca, tablas como tarjetas y ventanas tipo "hoja".
+ * Todo usa los colores de la marca (variables definidas en variables.css y _colores.html).
  */
 
-/* ===== VARIABLES MÓVILES ===== */
+/* ===== Comportamiento táctil general ===== */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.boton,
+.navegacion-inferior__item,
+.selector-opciones__opcion,
+.selector-periodo__opcion,
+.barra-lateral__enlace,
+.pos-cantidad__boton {
+    touch-action: manipulation; /* sin demora al tocar */
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* ===== Barra de pestañas inferior ===== */
+.navegacion-inferior {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    .con-navegacion-inferior .navegacion-inferior {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 900;
+        display: flex;
+        justify-content: space-around;
+        align-items: stretch;
+        height: calc(64px + env(safe-area-inset-bottom));
+        padding-bottom: env(safe-area-inset-bottom);
+        background: color-mix(in srgb, var(--color-fondo-tarjeta) 92%, transparent);
+        -webkit-backdrop-filter: saturate(180%) blur(16px);
+        backdrop-filter: saturate(180%) blur(16px);
+        border-top: 1px solid var(--color-borde);
+    }
+
+    .navegacion-inferior__item {
+        position: relative;
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-width: 0;
+        padding: 6px 2px;
+        border: 0;
+        background: none;
+        font: inherit;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--color-texto-secundario);
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .navegacion-inferior__item:hover {
+        text-decoration: none;
+    }
+
+    .navegacion-inferior__item svg {
+        width: 24px;
+        height: 24px;
+        padding: 3px 16px;
+        box-sizing: content-box;
+        border-radius: 999px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: background-color 0.2s ease;
+    }
+
+    .navegacion-inferior__item--activo {
+        color: var(--color-marca-texto);
+        font-weight: 700;
+    }
+
+    .navegacion-inferior__item--activo svg {
+        background-color: var(--color-primario-claro);
+        stroke-width: 2.2;
+    }
+
+    .navegacion-inferior__item:active svg {
+        background-color: var(--color-primario-claro);
+    }
+
+    .navegacion-inferior__punto {
+        position: absolute;
+        top: 8px;
+        left: calc(50% + 12px);
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--color-error);
+        box-shadow: 0 0 0 2px var(--color-fondo-tarjeta);
+    }
+
+    /* El contenido no queda tapado por la barra */
+    .con-navegacion-inferior .zona-contenido {
+        padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+
+    /* "Más" reemplaza al botón ☰ y "Cerrar sesión" vive dentro del menú */
+    .con-navegacion-inferior .encabezado__menu-toggle,
+    .encabezado__nombre,
+    .encabezado__salir,
+    .encabezado .rol-etiqueta {
+        display: none !important;
+    }
+
+    /* Menú lateral como cajón */
+    .barra-lateral {
+        width: min(300px, 86vw);
+        box-shadow: 8px 0 32px rgba(16, 24, 40, 0.25);
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .barra-lateral__enlace {
+        padding: 12px 14px;
+        font-size: 15px;
+    }
+
+    .overlay-sidebar {
+        -webkit-backdrop-filter: blur(2px);
+        backdrop-filter: blur(2px);
+    }
+
+    body.menu-abierto {
+        overflow: hidden;
+    }
+}
+
+@media (min-width: 1024px) {
+    .barra-lateral__enlace--salir {
+        display: none;
+    }
+}
+
+/* ===== Tablets (768px–1023px) ===== */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .zona-contenido {
+        padding: var(--espacio-lg);
+    }
+
+    .cuadricula--4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pos-contenedor {
+        grid-template-columns: 1fr;
+    }
+
+    .boton,
+    .campo-formulario {
+        min-height: 44px;
+    }
+}
+
+/* ===== Celulares (hasta 767px) ===== */
 @media (max-width: 767px) {
     :root {
         --espacio-lg: 16px;
         --espacio-md: 12px;
-        --espacio-sm: 6px;
         --tamano-fuente-base: 15px;
-        --tamano-fuente-pequena: 12px;
-        --tamano-fuente-mediana: 16px;
-        --tamano-fuente-grande: 18px;
-    }
-}
-
-/* ===== CUERPO & LAYOUT ===== */
-@media (max-width: 767px) {
-    html {
-        /* Previene el bounce en iOS Safari */
-        -webkit-text-size-adjust: 100%;
     }
 
-    body {
-        -webkit-tap-highlight-color: transparent;
-        overscroll-behavior-y: contain;
-    }
-
-    .contenedor-app {
-        flex-direction: column;
-    }
-
-    .contenido-principal {
-        min-height: 100vh;
-        min-height: 100svh; /* Safe viewport height para iOS */
-    }
-
-    /* ===== HEADER TIPO APP ===== */
+    /* Encabezado de color de la marca, como la barra superior de una app */
     .encabezado {
-        position: sticky;
-        top: 0;
-        z-index: 100;
-        height: 56px;
-        padding: 0 12px;
+        height: calc(56px + env(safe-area-inset-top));
+        padding: env(safe-area-inset-top) 16px 0;
         background-color: var(--color-primario);
-        color: #ffffff;
+        color: var(--texto-sobre-primario);
         border-bottom: none;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     }
 
     .encabezado__titulo {
-        font-size: 16px;
-        font-weight: 600;
-        color: #ffffff;
+        font-size: 18px;
+        font-weight: 700;
+        color: inherit;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        max-width: calc(100vw - 120px);
     }
 
-    .encabezado__menu-toggle {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #ffffff;
-        margin-right: 10px;
-        padding: 8px;
-        width: 40px;
-        height: 40px;
-    }
-
-    .encabezado__usuario > a {
-        background-color: rgba(255, 255, 255, 0.15);
-        color: #ffffff;
-        border-color: rgba(255, 255, 255, 0.3);
-        font-size: 12px;
-        padding: 6px 12px;
-    }
-
-    /* ===== SIDEBAR TIPO APP ===== */
-    .barra-lateral {
-        width: 280px;
-        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.25);
-    }
-
-    .barra-lateral__enlace {
-        padding: 13px 16px;
-        font-size: 15px;
-        border-left-width: 3px;
-    }
-
-    .barra-lateral__enlace:active {
-        background-color: rgba(255, 255, 255, 0.12);
-    }
-
-    .barra-lateral__seccion-titulo {
-        font-size: 11px;
-        padding: 16px 16px 6px;
-    }
-
-    .overlay-sidebar {
-        backdrop-filter: blur(2px);
-        -webkit-backdrop-filter: blur(2px);
-    }
-
-    /* ===== ZONA DE CONTENIDO ===== */
     .zona-contenido {
-        padding: 12px;
-        padding-bottom: 24px;
-        background-color: var(--color-fondo);
+        padding: 12px 12px 24px;
     }
 
-    /* ===== TARJETAS ===== */
     .tarjeta {
-        padding: 14px;
+        padding: 16px;
         margin-bottom: 12px;
-        border: 1px solid var(--color-borde);
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        border-radius: 14px;
     }
 
     .tarjeta__titulo {
-        font-size: 14px;
-        margin-bottom: 10px;
-        padding-bottom: 6px;
+        font-size: 16px;
     }
 
-    /* ===== KPI CARDS — Estilo app ===== */
-    .tarjeta-kpi {
-        padding: 12px 14px;
-        border-left-width: 4px;
-    }
-
-    .tarjeta-kpi__etiqueta {
-        font-size: 10.5px;
-        letter-spacing: 0.5px;
-        margin-bottom: 4px;
-    }
-
-    .tarjeta-kpi__valor {
-        font-size: 22px;
-        line-height: 1.1;
-    }
-
-    /* Cuadrícula de KPIs: 2 columnas en móvil */
+    /* Indicadores: 2 columnas; el primero (el más importante) ocupa todo el ancho */
     .cuadricula--4 {
         grid-template-columns: repeat(2, 1fr) !important;
-        gap: 8px;
+        gap: 10px;
+    }
+
+    .cuadricula--4 > .tarjeta-kpi:first-child {
+        grid-column: 1 / -1;
     }
 
     .cuadricula--2,
     .cuadricula--3 {
         grid-template-columns: 1fr;
-        gap: 8px;
+        gap: 12px;
     }
 
-    /* ===== TABLAS EN MODO CARD COMPACTO ===== */
-    .tabla-envoltorio {
-        border: none;
-        overflow-x: visible;
+    .tarjeta-kpi {
+        padding: 14px;
+        border-radius: 14px;
     }
 
-    .tabla-datos tr {
-        padding: 10px 12px;
+    .tarjeta-kpi__valor {
+        font-size: 22px;
     }
 
-    .tabla-datos td {
-        font-size: 13.5px;
+    .cuadricula--4 > .tarjeta-kpi:first-child .tarjeta-kpi__valor {
+        font-size: 30px;
     }
 
-    .tabla-datos td::before {
-        font-size: 10px;
-        letter-spacing: 0.3px;
-    }
-
-    /* ===== FORMULARIOS TIPO APP ===== */
+    /* Campos y botones cómodos para el dedo (16px evita el zoom automático del iPhone) */
     .campo-formulario,
-    select.campo-formulario,
-    .campo__entrada {
-        padding: 12px;
-        font-size: 16px; /* 16px evita zoom automático en iOS */
-        border: 1px solid var(--color-borde-oscuro);
-        -webkit-appearance: none;
-        appearance: none;
+    .zona-contenido select:not([class]),
+    .zona-contenido input[type="text"]:not([class]),
+    .zona-contenido input[type="date"]:not([class]) {
+        min-height: 48px;
+        font-size: 16px;
+        border-radius: 10px;
     }
 
-    .campo-formulario:focus,
-    .campo__entrada:focus {
-        border-color: var(--color-primario);
-        box-shadow: 0 0 0 3px rgba(16, 36, 62, 0.12);
-    }
-
-    .grupo-formulario label,
-    .campo__etiqueta {
-        font-size: 11px;
-        margin-bottom: 5px;
-    }
-
-    /* ===== BOTONES TIPO APP ===== */
     .boton {
+        min-height: 48px;
         padding: 12px 18px;
         font-size: 15px;
-        min-height: 44px; /* Mínimo recomendado por Apple (44pt) y Google (48dp) */
-        touch-action: manipulation; /* Elimina delay de 300ms en mobile */
-    }
-
-    .boton--primario,
-    .boton--acento {
-        width: 100%;
-        justify-content: center;
+        border-radius: 10px;
     }
 
     .boton--pequeno {
+        min-height: 40px;
         padding: 8px 14px;
-        font-size: 13px;
-        min-height: 36px;
+        font-size: 14px;
     }
 
     .acciones-formulario {
-        flex-direction: column;
+        flex-direction: column-reverse;
         gap: 8px;
     }
 
@@ -227,178 +275,201 @@
         width: 100%;
     }
 
-    /* ===== FILTROS DE REPORTE ===== */
-    .tarjeta form {
-        flex-direction: column !important;
+    /* Barras de filtros: una sola columna */
+    .barra-herramientas-tabla,
+    .barra-herramientas-tabla__filtros,
+    .tarjeta > form[method="get"] {
+        flex-direction: column;
         align-items: stretch !important;
-        gap: 10px !important;
+        gap: 8px;
     }
 
-    .tarjeta form .campo,
-    .tarjeta form .grupo-formulario {
+    .barra-herramientas-tabla__filtros > *,
+    .barra-herramientas-tabla > .boton {
         width: 100% !important;
     }
 
-    .tarjeta form .boton {
-        width: 100%;
+    /* Tablas como tarjetas (las etiquetas las agrega main.js) */
+    .tabla-datos tr {
+        border-radius: 12px;
+        padding: 12px 14px;
     }
 
-    /* ===== ETIQUETAS DE ESTADO ===== */
-    .etiqueta {
-        font-size: 10.5px;
-        padding: 3px 10px;
+    .tabla-datos td {
+        font-size: 14.5px;
+        padding: 7px 0;
     }
 
-    .rol-etiqueta {
+    .tabla-datos .celda-acciones {
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    /* Gráficos más bajos */
+    .tarjeta div[style*="height: 300px"],
+    .tarjeta div[style*="height: 280px"],
+    .tarjeta div[style*="height: 320px"],
+    .tarjeta div[style*="height: 350px"] {
+        height: 230px !important;
+    }
+
+    .selector-periodo {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin: 0 -12px var(--espacio-md);
+        padding: 0 12px 4px;
+        scrollbar-width: none;
+    }
+
+    .selector-periodo__opcion {
+        white-space: nowrap;
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .selector-periodo .texto-ayuda {
         display: none;
     }
 
-    /* ===== ALERTS/MENSAJES ===== */
-    .alerta {
-        padding: 12px 14px;
-        font-size: 14px;
-        margin-bottom: 10px;
+    /* Ventanas (lector de códigos, pago con tarjeta) como hoja que sube desde abajo */
+    #pos-modal-escaner,
+    #pos-modal-tarjeta {
+        align-items: flex-end !important;
     }
 
-    /* ===== POS (Punto de Venta) ===== */
-    .pos-contenedor {
-        grid-template-columns: 1fr;
-        gap: 12px;
+    #pos-modal-escaner > div,
+    #pos-modal-tarjeta > div {
+        width: 100% !important;
+        max-width: none !important;
+        border-radius: 20px 20px 0 0 !important;
+        padding: 20px 16px calc(20px + env(safe-area-inset-bottom)) !important;
+        animation: subir-hoja 0.25s ease-out;
     }
 
-    .pos-resultados__item {
-        padding: 12px 14px;
-        min-height: 48px;
+    /* Inicio de sesión */
+    .pagina-login {
+        align-items: flex-start;
+        padding: calc(10vh + env(safe-area-inset-top)) 16px 16px;
     }
 
-    .pos-carrito__cantidad {
-        width: 60px;
-        padding: 8px;
-        font-size: 16px;
-        text-align: center;
-    }
-
-    .pos-resumen__linea {
-        font-size: 15px;
-        padding: 6px 0;
-    }
-
-    .pos-resumen__linea--total {
-        font-size: 22px;
-    }
-
-    /* ===== PAGINACIÓN ===== */
-    .tarjeta > div[style*="justify-content: center"] {
-        flex-wrap: wrap;
-    }
-
-    .tarjeta > div[style*="justify-content: center"] .boton {
-        min-width: 44px;
-        min-height: 44px;
-    }
-
-    /* ===== GRÁFICOS ===== */
-    .tarjeta div[style*="height: 300px"],
-    .tarjeta div[style*="height: 280px"],
-    .tarjeta div[style*="height: 350px"] {
-        height: 220px !important;
-    }
-
-    /* ===== PÁGINAS DE ERROR (403, 404, 500) ===== */
-    .tarjeta[style*="max-width: 600px"] {
-        margin-top: 16px !important;
-        padding: 24px 16px !important;
-    }
-
-    .tarjeta[style*="max-width: 600px"] h2 {
-        font-size: 1.2rem !important;
-    }
-
-    .tarjeta[style*="max-width: 600px"] p {
-        font-size: 0.95rem !important;
-    }
-
-    .tarjeta[style*="max-width: 600px"] svg {
-        width: 56px !important;
-        height: 56px !important;
-    }
-
-    /* ===== LOGIN ===== */
     .tarjeta-login {
         width: 100%;
-        margin: 16px;
-        padding: 24px 20px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        padding: 28px 20px;
+        border-radius: 18px;
     }
 
-    .pagina-login {
-        padding: 16px;
-        align-items: flex-start;
-        padding-top: 10vh;
-    }
-
-    /* ===== COMPROBANTE ===== */
     .comprobante {
-        padding: 14px;
-        margin: 0;
         max-width: 100%;
-    }
-
-    /* ===== MINIATURA DE PRODUCTO ===== */
-    .miniatura-producto {
-        width: 36px;
-        height: 36px;
-    }
-
-    /* ===== PULL-TO-REFRESH FEEL ===== */
-    .zona-contenido {
-        scroll-behavior: smooth;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    /* ===== ANIMACIONES SUAVES ===== */
-    .tarjeta,
-    .tarjeta-kpi,
-    .tabla-datos tr {
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .tarjeta-kpi:active {
-        transform: scale(0.98);
+        padding: 14px;
     }
 }
 
-/* ===== TABLET (768px - 1024px) ===== */
-@media (min-width: 768px) and (max-width: 1024px) {
-    .encabezado {
-        position: sticky;
-        top: 0;
-        z-index: 100;
+/* ===== Caja en celulares y tablets ===== */
+@media (max-width: 1023px) {
+    .pos-cobro {
+        position: static;
     }
 
-    .cuadricula--4 {
-        grid-template-columns: repeat(2, 1fr);
+    /* Barra fija con el total y el botón "Cobrar", sobre las pestañas */
+    .pos-barra-movil:not([hidden]) {
+        position: fixed;
+        left: 8px;
+        right: 8px;
+        bottom: calc(72px + env(safe-area-inset-bottom));
+        z-index: 800;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 10px 10px 16px;
+        border-radius: 16px;
+        background: var(--color-primario);
+        color: var(--texto-sobre-primario);
+        box-shadow: 0 10px 30px rgba(16, 24, 40, 0.28);
+        animation: subir-hoja 0.2s ease-out;
     }
 
-    .tarjeta-kpi__valor {
-        font-size: 24px;
+    .pos-barra-movil__resumen {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+    }
+
+    .pos-barra-movil__resumen span {
+        font-size: 12.5px;
+        opacity: 0.85;
+    }
+
+    .pos-barra-movil__resumen strong {
+        font-size: 20px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pos-barra-movil .boton {
+        min-width: 120px;
+        min-height: 48px;
+        width: auto;
+        border-radius: 12px;
+    }
+
+    /* Espacio para que la barra no tape el último producto */
+    .con-navegacion-inferior .pos-contenedor {
+        padding-bottom: 76px;
     }
 }
 
-/* ===== SAFE AREA PARA NOTCH (iPhone X+) ===== */
-@supports (padding-top: env(safe-area-inset-top)) {
-    @media (max-width: 767px) {
-        .encabezado {
-            padding-top: env(safe-area-inset-top);
-            height: calc(56px + env(safe-area-inset-top));
-        }
+@media (min-width: 1024px) {
+    .pos-barra-movil {
+        display: none !important;
+    }
+}
 
-        .barra-lateral {
-            padding-top: env(safe-area-inset-top);
-        }
+/* Carrito de la caja en celulares: cada producto como una fila táctil */
+@media (max-width: 767px) {
+    #pos-carrito-cuerpo tr.pos-carrito__fila {
+        display: grid !important;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "producto quitar"
+            "cantidad subtotal";
+        gap: 10px;
+        align-items: center;
+    }
 
-        .zona-contenido {
-            padding-bottom: calc(24px + env(safe-area-inset-bottom));
-        }
+    #pos-carrito-cuerpo tr.pos-carrito__fila td {
+        display: block !important;
+        border: 0 !important;
+        padding: 0 !important;
+        text-align: left !important;
+    }
+
+    #pos-carrito-cuerpo tr.pos-carrito__fila td::before {
+        display: none !important;
+    }
+
+    #pos-carrito-cuerpo tr.pos-carrito__fila td:nth-child(1) { grid-area: producto; font-weight: 600; }
+    #pos-carrito-cuerpo tr.pos-carrito__fila td:nth-child(2) { display: none !important; }
+    #pos-carrito-cuerpo tr.pos-carrito__fila td:nth-child(3) { grid-area: cantidad; }
+    #pos-carrito-cuerpo tr.pos-carrito__fila td:nth-child(4) { grid-area: subtotal; text-align: right !important; font-weight: 700; font-size: 16px; }
+    #pos-carrito-cuerpo tr.pos-carrito__fila td:nth-child(5) { grid-area: quitar; }
+
+    .pos-contenedor .tabla-datos thead {
+        display: none;
+    }
+}
+
+/* ===== Animaciones ===== */
+@keyframes subir-hoja {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pos-barra-movil,
+    #pos-modal-escaner > div,
+    #pos-modal-tarjeta > div {
+        animation: none !important;
     }
 }

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
-{% block titulo %}Ventas por Rango{% endblock %}
-{% block titulo_pagina %}Reporte de Ventas por Rango de Fechas{% endblock %}
+{% block titulo %}Ventas por fechas{% endblock %}
+{% block titulo_pagina %}Ventas por fechas{% endblock %}
 
 {% block contenido %}
 <div class="tarjeta">
@@ -30,9 +30,10 @@
     </div>
 
     <div class="tabla-envoltorio">
-        <table class="tabla-datos">
+        <table class="tabla-datos tabla-compacta">
             <thead>
                 <tr>
+                    <th class="celda-resumen" aria-hidden="true"></th>
                     <th>Fecha</th>
                     <th>Comprobante</th>
                     <th>Cajero</th>
@@ -42,13 +43,22 @@
                 </tr>
             </thead>
             <tbody>
-                {% for venta in ventas_rango %}
+                {% for venta in page_obj %}
                 <tr>
+                    <td class="celda-resumen">
+                        <div class="fila-resumen">
+                            <span class="fila-resumen__texto">
+                                <span class="fila-resumen__titulo">{{ venta.numero_comprobante }}</span>
+                                <span class="fila-resumen__datos">(S/ {{ venta.total|floatformat:"2g" }} · {{ venta.fecha_creacion|date:'d/m H:i' }}){% if venta.estado == 'ANULADA' %} <span class="fila-resumen__alerta">Anulada</span>{% endif %}</span>
+                            </span>
+                            {% include 'layouts/_boton_abrir.html' with titulo=venta.numero_comprobante %}
+                        </div>
+                    </td>
                     <td>{{ venta.fecha_creacion|date:'d/m/Y H:i' }}</td>
                     <td><a href="{% url 'caja:detalle_venta' venta.id %}">{{ venta.numero_comprobante }}</a></td>
                     <td>{{ venta.cajero.get_full_name|default:venta.cajero.username }}</td>
                     <td>
-                        {% for detalle in venta.detalles.all %}{{ detalle.producto.nombre }} (x{{ detalle.cantidad }}){% if not forloop.last %}, {% endif %}{% endfor %}
+                        {% for detalle in venta.detalles.all %}{{ detalle.producto.nombre_completo }} (x{{ detalle.cantidad }}){% if not forloop.last %}, {% endif %}{% endfor %}
                     </td>
                     <td class="celda-numerica">S/ {{ venta.total }}</td>
                     <td>
@@ -60,10 +70,11 @@
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="6" class="tabla-vacia">No hay ventas registradas en esta fecha.</td></tr>
+                <tr><td colspan="7" class="tabla-vacia">No hay ventas registradas en esta fecha.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+    {% include 'layouts/_paginacion.html' with pagina=page_obj nombre='ventas' %}
 </div>
 {% endblock %}

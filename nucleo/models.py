@@ -4,6 +4,30 @@ from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
 
+from .rubros import OPCIONES_RUBRO, datos_rubro
+
+# Copias de las opciones de caja.Venta (no se importan para evitar dependencias circulares)
+COMPROBANTES = [
+    ('BOLETA', 'Boleta de venta'),
+    ('FACTURA', 'Factura'),
+    ('NOTA_VENTA', 'Nota de venta'),
+]
+METODOS_PAGO = [
+    ('EFECTIVO', 'Efectivo'),
+    ('TARJETA', 'Tarjeta'),
+    ('YAPE_PLIN', 'Yape / Plin'),
+    ('TRANSFERENCIA', 'Transferencia bancaria'),
+]
+validar_color = RegexValidator(r'^#[0-9a-fA-F]{6}$', 'Elige un color válido.')
+
+
+def _texto_sobre(color_hex):
+    """Devuelve blanco o casi negro según qué se lea mejor sobre el color dado."""
+    r, g, b = (int(color_hex[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    canal = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in (r, g, b)]
+    luminancia = 0.2126 * canal[0] + 0.7152 * canal[1] + 0.0722 * canal[2]
+    return '#111827' if luminancia > 0.35 else '#ffffff'
+
 
 class ModeloBase(models.Model):
     """
@@ -46,7 +70,79 @@ class Empresa(models.Model):
     eslogan = models.CharField(
         max_length=100, blank=True, default='Control de inventario y ventas', verbose_name='Eslogan',
     )
-    logo = models.ImageField(upload_to='empresa/', blank=True, null=True, verbose_name='Logo')
+    logo = models.ImageField(
+        upload_to='empresa/', blank=True, null=True, verbose_name='Logo',
+        help_text='Imagen cuadrada o horizontal (PNG o JPG). Aparece en el menú y en el inicio de sesión.',
+    )
+
+    # --- Tipo de negocio: adapta el inventario a cada rubro ---
+    rubro = models.CharField(
+        max_length=20, choices=OPCIONES_RUBRO, default='MINIMARKET', verbose_name='Rubro del negocio',
+        help_text='Al elegir un rubro se sugieren las opciones de inventario de abajo; puedes ajustarlas.',
+    )
+    usa_vencimientos = models.BooleanField(
+        default=True, verbose_name='Controlar lotes y fechas de vencimiento',
+        help_text='Útil para alimentos, medicinas o cosméticos.',
+    )
+    usa_variantes = models.BooleanField(
+        default=False, verbose_name='Usar variantes de producto',
+        help_text='Permite registrar un mismo producto en varias tallas, colores, medidas, etc.',
+    )
+    etiqueta_variante = models.CharField(
+        max_length=40, default='Variante', verbose_name='Nombre de la variante',
+        help_text='Cómo se llama la variante en tu negocio. Ej.: "Talla / color", "Medida".',
+    )
+    usa_busqueda_alimentos = models.BooleanField(
+        default=True, verbose_name='Completar nombre y foto de alimentos al escanear',
+        help_text='Al escanear un código de barras, busca el nombre y la foto del producto en internet. '
+                  'Solo funciona con alimentos y bebidas.',
+    )
+
+    # --- Ventas: comprobantes que entrega el negocio ---
+    emite_boleta = models.BooleanField(default=True, verbose_name='Boleta de venta')
+    emite_factura = models.BooleanField(
+        default=True, verbose_name='Factura',
+        help_text='Para clientes que son empresas y necesitan su RUC en el comprobante.',
+    )
+    emite_nota_venta = models.BooleanField(
+        default=True, verbose_name='Nota de venta',
+        help_text='Comprobante interno, no se envía a SUNAT. Útil para ventas sin boleta.',
+    )
+    comprobante_predeterminado = models.CharField(
+        max_length=15, choices=COMPROBANTES, default='BOLETA', verbose_name='Comprobante que aparece primero',
+        help_text='El que se elige solo al empezar cada venta.',
+    )
+    envia_sunat = models.BooleanField(
+        default=True, verbose_name='Enviar boletas y facturas a SUNAT automáticamente',
+        help_text='Necesita una cuenta de facturación electrónica (Nubefact). '
+                  'Desactívalo mientras haces pruebas para no emitir comprobantes reales.',
+    )
+
+    imprime_automaticamente = models.BooleanField(
+        default=False, verbose_name='Imprimir el ticket automáticamente después de cada venta',
+        help_text='Abre la ventana de impresión apenas se registra la venta. Si lo dejas apagado, '
+                  'puedes imprimir cuando quieras con el botón "Imprimir comprobante".',
+    )
+
+    # --- Ventas: formas de pago aceptadas ---
+    acepta_efectivo = models.BooleanField(default=True, verbose_name='Efectivo')
+    acepta_tarjeta = models.BooleanField(default=True, verbose_name='Tarjeta (débito o crédito)')
+    acepta_yape_plin = models.BooleanField(default=True, verbose_name='Yape / Plin')
+    acepta_transferencia = models.BooleanField(default=False, verbose_name='Transferencia bancaria')
+    pide_datos_tarjeta = models.BooleanField(
+        default=True, verbose_name='Anotar los datos del voucher al cobrar con tarjeta',
+        help_text='Pide el número de operación y los últimos 4 dígitos de la tarjeta, para cuadrar la caja.',
+    )
+
+    # --- Apariencia ---
+    color_principal = models.CharField(
+        max_length=7, default='#10243e', validators=[validar_color], verbose_name='Color principal',
+        help_text='Se usa en el menú lateral y en los títulos.',
+    )
+    color_acento = models.CharField(
+        max_length=7, default='#c8791a', validators=[validar_color], verbose_name='Color de los botones importantes',
+        help_text='Se usa en botones como "Cobrar" o "Nuevo producto".',
+    )
 
     class Meta:
         verbose_name = 'Datos de la empresa'
@@ -58,6 +154,38 @@ class Empresa(models.Model):
     @property
     def nombre_mostrado(self):
         return self.nombre_comercial or self.razon_social
+
+    @property
+    def datos_rubro(self):
+        return datos_rubro(self.rubro)
+
+    @property
+    def unidades_sugeridas(self):
+        return self.datos_rubro['unidades']
+
+    def comprobantes_habilitados(self):
+        activos = {'BOLETA': self.emite_boleta, 'FACTURA': self.emite_factura, 'NOTA_VENTA': self.emite_nota_venta}
+        return [(clave, nombre) for clave, nombre in COMPROBANTES if activos[clave]]
+
+    def metodos_pago_habilitados(self):
+        activos = {
+            'EFECTIVO': self.acepta_efectivo, 'TARJETA': self.acepta_tarjeta,
+            'YAPE_PLIN': self.acepta_yape_plin, 'TRANSFERENCIA': self.acepta_transferencia,
+        }
+        return [(clave, nombre) for clave, nombre in METODOS_PAGO if activos[clave]]
+
+    @property
+    def emite_comprobantes_sunat(self):
+        """True si se envían boletas o facturas a SUNAT."""
+        return self.envia_sunat and (self.emite_boleta or self.emite_factura)
+
+    @property
+    def texto_sobre_principal(self):
+        return _texto_sobre(self.color_principal)
+
+    @property
+    def texto_sobre_acento(self):
+        return _texto_sobre(self.color_acento)
 
     def save(self, *args, **kwargs):
         self.pk = 1  # Siempre un único registro

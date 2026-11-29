@@ -3,100 +3,128 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>{{ tipo_comprobante }} {{ numero_comprobante }}</title>
 </head>
-<body style="margin:0; padding:0; background-color:#f4f4f7; font-family: Arial, Helvetica, sans-serif;">
-    <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f4f7; padding: 30px 0;">
+<body style="margin:0; padding:0; background-color:#f4f5f7; font-family: Arial, Helvetica, sans-serif; -webkit-text-size-adjust:100%;">
+    <!-- Texto de vista previa en la bandeja de entrada -->
+    <div style="display:none; max-height:0; overflow:hidden; opacity:0;">
+        Tu {{ tipo_comprobante|lower }} {{ numero_comprobante }} por {{ total }}. Gracias por tu compra.
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f5f7; padding: 24px 12px;">
         <tr>
             <td align="center">
-                <table width="600" cellpadding="0" cellspacing="0" style="background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                    <!-- Header -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px; background-color:#ffffff; border-radius:12px; overflow:hidden; border:1px solid #e4e7ec;">
+
+                    <!-- Encabezado con los colores y el logo de la empresa -->
                     <tr>
-                        <td style="background-color:#1a3a5c; padding:28px 40px; text-align:center;">
-                            <h1 style="margin:0; color:#ffffff; font-size:22px; font-weight:700;">
+                        <td style="background-color:{{ color_principal }}; padding:28px 32px; text-align:center;">
+                            {% if logo_url %}
+                            <img src="{{ logo_url }}" alt="{{ nombre_empresa }}" height="56" style="display:block; margin:0 auto 12px; max-height:56px; max-width:200px; border:0; border-radius:8px;">
+                            {% endif %}
+                            <h1 style="margin:0; color:{{ texto_sobre_principal }}; font-size:22px; font-weight:700; line-height:1.3;">
                                 {{ nombre_empresa }}
                             </h1>
-                            <p style="margin:6px 0 0; color:#a8c4e0; font-size:13px;">
-                                RUC: {{ ruc_empresa }}
+                            <p style="margin:6px 0 0; color:{{ texto_sobre_principal }}; opacity:0.8; font-size:13px;">
+                                RUC {{ ruc_empresa }}
                             </p>
                         </td>
                     </tr>
 
-                    <!-- Body -->
+                    <!-- Cuerpo -->
                     <tr>
-                        <td style="padding: 32px 40px;">
-                            <p style="margin:0 0 18px; color:#333; font-size:15px; line-height:1.6;">
-                                Estimado/a <strong>{{ cliente_nombre }}</strong>,
+                        <td style="padding:28px 32px 8px;">
+                            <p style="margin:0 0 8px; color:#101828; font-size:16px; line-height:1.5;">
+                                Hola <strong>{{ cliente_nombre }}</strong>,
                             </p>
-                            <p style="margin:0 0 24px; color:#555; font-size:14px; line-height:1.6;">
-                                Adjuntamos su comprobante electrónico correspondiente a la compra
-                                realizada el <strong>{{ fecha_venta }}</strong>.
+                            <p style="margin:0 0 24px; color:#475467; font-size:14px; line-height:1.6;">
+                                Gracias por tu compra del {{ fecha_venta }}. Aquí tienes tu comprobante.
                             </p>
 
-                            <!-- Comprobante box -->
-                            <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f8f9fb; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:24px;">
+                            <!-- Resumen del comprobante -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e4e7ec; border-radius:10px;">
                                 <tr>
-                                    <td style="padding:20px 24px;">
-                                        <table width="100%" cellpadding="0" cellspacing="0">
+                                    <td style="padding:16px 20px; border-bottom:1px solid #e4e7ec;">
+                                        <p style="margin:0; color:#475467; font-size:12px;">{{ tipo_comprobante }}</p>
+                                        <p style="margin:2px 0 0; color:{{ color_marca_texto }}; font-size:17px; font-weight:700;">{{ numero_comprobante }}</p>
+                                        {% if cliente_documento %}<p style="margin:4px 0 0; color:#475467; font-size:12px;">DNI/RUC {{ cliente_documento }}</p>{% endif %}
+                                    </td>
+                                </tr>
+
+                                {% if productos %}
+                                <tr>
+                                    <td style="padding:12px 20px 4px;">
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                            {% for producto in productos %}
                                             <tr>
-                                                <td style="padding:6px 0; color:#666; font-size:13px; width:45%;">Comprobante:</td>
-                                                <td style="padding:6px 0; color:#1a3a5c; font-size:14px; font-weight:600;">{{ tipo_comprobante }} {{ numero_comprobante }}</td>
+                                                <td style="padding:6px 0; color:#101828; font-size:14px;">
+                                                    <span style="color:#475467;">{{ producto.cantidad }} ×</span> {{ producto.nombre }}
+                                                </td>
+                                                <td align="right" style="padding:6px 0; color:#101828; font-size:14px; white-space:nowrap;">{{ producto.subtotal }}</td>
                                             </tr>
-                                            {% if cliente_documento %}
+                                            {% endfor %}
+                                        </table>
+                                    </td>
+                                </tr>
+                                {% endif %}
+
+                                <tr>
+                                    <td style="padding:8px 20px 16px;">
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px dashed #d0d5dd;">
                                             <tr>
-                                                <td style="padding:6px 0; color:#666; font-size:13px;">Documento:</td>
-                                                <td style="padding:6px 0; color:#333; font-size:14px;">{{ cliente_documento }}</td>
-                                            </tr>
-                                            {% endif %}
-                                            <tr>
-                                                <td style="padding:6px 0; color:#666; font-size:13px;">Subtotal:</td>
-                                                <td style="padding:6px 0; color:#333; font-size:14px;">S/ {{ subtotal }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td style="padding:6px 0; color:#666; font-size:13px;">IGV (18%):</td>
-                                                <td style="padding:6px 0; color:#333; font-size:14px;">S/ {{ igv }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td colspan="2" style="padding:8px 0 0; border-top:1px solid #e2e8f0;"></td>
+                                                <td style="padding:10px 0 2px; color:#475467; font-size:13px;">Valor sin IGV</td>
+                                                <td align="right" style="padding:10px 0 2px; color:#475467; font-size:13px;">{{ subtotal }}</td>
                                             </tr>
                                             <tr>
-                                                <td style="padding:6px 0; color:#1a3a5c; font-size:15px; font-weight:700;">TOTAL:</td>
-                                                <td style="padding:6px 0; color:#1a3a5c; font-size:16px; font-weight:700;">S/ {{ total }}</td>
+                                                <td style="padding:2px 0 8px; color:#475467; font-size:13px;">IGV ({{ tasa_igv }}%)</td>
+                                                <td align="right" style="padding:2px 0 8px; color:#475467; font-size:13px;">{{ igv }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding:6px 0 0; color:#101828; font-size:16px; font-weight:700;">Total</td>
+                                                <td align="right" style="padding:6px 0 0; color:#101828; font-size:20px; font-weight:700;">{{ total }}</td>
                                             </tr>
                                         </table>
                                     </td>
                                 </tr>
                             </table>
 
-                            <p style="margin:0 0 16px; color:#555; font-size:14px; line-height:1.6; text-align:center;">
-                                Puede descargar su comprobante en los siguientes enlaces:
-                            </p>
-                            <div style="text-align:center; margin-bottom:32px;">
-                                {% if enlace_pdf %}
-                                <a href="{{ enlace_pdf }}" target="_blank" style="display:inline-block; margin: 4px; padding:10px 20px; background-color:#1a3a5c; color:#ffffff; text-decoration:none; border-radius:4px; font-size:14px; font-weight:600;">
-                                    Descargar PDF
-                                </a>
-                                {% endif %}
-                                {% if enlace_xml %}
-                                <a href="{{ enlace_xml }}" target="_blank" style="display:inline-block; margin: 4px; padding:10px 20px; background-color:#e2e8f0; color:#333333; text-decoration:none; border-radius:4px; font-size:14px; font-weight:600;">
-                                    Descargar XML
-                                </a>
-                                {% endif %}
-                            </div>
-
-                            <p style="margin:0; color:#555; font-size:14px; line-height:1.6;">
-                                Si tiene alguna consulta, no dude en comunicarse con nosotros.
-                            </p>
+                            <!-- Botones de descarga -->
+                            {% if enlace_pdf or enlace_xml %}
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 8px;">
+                                <tr>
+                                    <td align="center">
+                                        {% if enlace_pdf %}
+                                        <a href="{{ enlace_pdf }}" target="_blank" style="display:inline-block; margin:4px; padding:12px 24px; background-color:{{ color_acento }}; color:{{ texto_sobre_acento }}; text-decoration:none; border-radius:8px; font-size:15px; font-weight:700;">
+                                            Descargar PDF
+                                        </a>
+                                        {% endif %}
+                                        {% if enlace_xml %}
+                                        <a href="{{ enlace_xml }}" target="_blank" style="display:inline-block; margin:4px; padding:12px 20px; background-color:#ffffff; color:#344054; text-decoration:none; border-radius:8px; border:1px solid #d0d5dd; font-size:14px; font-weight:600;">
+                                            XML
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                            {% endif %}
                         </td>
                     </tr>
 
-                    <!-- Footer -->
+                    <!-- Pie con los datos de contacto de la empresa -->
                     <tr>
-                        <td style="background-color:#f8f9fb; padding:20px 40px; border-top:1px solid #e2e8f0; text-align:center;">
-                            <p style="margin:0 0 4px; color:#999; font-size:12px;">
-                                {{ nombre_empresa }} · {{ direccion_empresa }}
+                        <td style="padding:20px 32px 24px; border-top:1px solid #e4e7ec; text-align:center;">
+                            <p style="margin:0 0 4px; color:#344054; font-size:13px; font-weight:700;">{{ nombre_empresa }}</p>
+                            {% if direccion_empresa %}<p style="margin:0 0 2px; color:#667085; font-size:12px;">{{ direccion_empresa }}</p>{% endif %}
+                            {% if telefono_empresa or email_empresa %}
+                            <p style="margin:0; color:#667085; font-size:12px;">
+                                {% if telefono_empresa %}<a href="tel:{{ telefono_empresa }}" style="color:{{ color_marca_texto }}; text-decoration:none;">{{ telefono_empresa }}</a>{% endif %}
+                                {% if telefono_empresa and email_empresa %} · {% endif %}
+                                {% if email_empresa %}<a href="mailto:{{ email_empresa }}" style="color:{{ color_marca_texto }}; text-decoration:none;">{{ email_empresa }}</a>{% endif %}
                             </p>
-                            <p style="margin:0; color:#bbb; font-size:11px;">
-                                Este correo fue generado automáticamente. Por favor, no responda a este mensaje.
+                            {% endif %}
+                            <p style="margin:12px 0 0; color:#98a2b3; font-size:11px;">
+                                {% if email_empresa %}¿Dudas? Responde a este correo.{% else %}Correo automático, por favor no respondas.{% endif %}
                             </p>
                         </td>
                     </tr>

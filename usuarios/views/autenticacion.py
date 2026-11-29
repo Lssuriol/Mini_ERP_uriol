@@ -28,5 +28,5 @@ class VistaIniciarSesion(LoginView):
 def cerrar_sesion(request):
     """Cierra la sesión del usuario actual y lo redirige al login."""
     logout(request)
-    messages.info(request, 'Sesión cerrada correctamente.')
+    messages.info(request, 'Sesión cerrada.')
     return redirect('usuarios:iniciar_sesion')

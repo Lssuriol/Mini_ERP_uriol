@@ -4,31 +4,40 @@
 .tarjeta-kpi {
     background-color: var(--color-fondo-tarjeta);
     border: 1px solid var(--color-borde);
-    border-left: 4px solid var(--color-primario);
+    border-radius: var(--radio-borde);
     box-shadow: var(--sombra-tarjeta);
     padding: var(--espacio-md) var(--espacio-lg);
+    position: relative;
+    overflow: hidden;
 }
 
-.tarjeta-kpi--acento { border-left-color: var(--color-acento); }
-.tarjeta-kpi--exito { border-left-color: var(--color-exito); }
-.tarjeta-kpi--advertencia { border-left-color: var(--color-advertencia); }
+.tarjeta-kpi::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background-color: var(--color-primario);
+}
+
+.tarjeta-kpi--acento::before { background-color: var(--color-acento); }
+.tarjeta-kpi--exito::before { background-color: var(--color-exito); }
+.tarjeta-kpi--advertencia::before { background-color: var(--color-advertencia); }
 
 .tarjeta-kpi__etiqueta {
-    font-size: var(--tamano-fuente-pequena);
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
+    font-size: 13px;
     color: var(--color-texto-secundario);
     margin: 0 0 6px;
 }
 
 .tarjeta-kpi__valor {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 700;
     margin: 0;
-    color: var(--color-primario);
+    color: var(--color-texto);
+    font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
     .tarjeta-kpi {
         padding: var(--espacio-sm) var(--espacio-md);
     }
@@ -42,23 +51,26 @@
 
 /* --- Mensajes / alertas del sistema --- */
 .alerta {
-    padding: 11px var(--espacio-md);
+    padding: 12px var(--espacio-md);
     border: 1px solid transparent;
-    margin-bottom: var(--espacio-sm);
+    border-radius: var(--radio-pequeno);
+    margin-bottom: var(--espacio-md);
     font-size: var(--tamano-fuente-base);
 }
 
-.alerta--success { background-color: var(--color-exito-fondo); color: var(--color-exito); border-color: var(--color-exito); }
-.alerta--error { background-color: var(--color-error-fondo); color: var(--color-error); border-color: var(--color-error); }
-.alerta--warning { background-color: var(--color-advertencia-fondo); color: var(--color-advertencia); border-color: var(--color-advertencia); }
-.alerta--info { background-color: var(--color-info-fondo); color: var(--color-info); border-color: var(--color-info); }
+.alerta--success, .alerta--exito { background-color: var(--color-exito-fondo); color: var(--color-exito); border-color: color-mix(in srgb, var(--color-exito) 25%, white); }
+.alerta--error { background-color: var(--color-error-fondo); color: var(--color-error); border-color: color-mix(in srgb, var(--color-error) 25%, white); }
+.alerta--warning { background-color: var(--color-advertencia-fondo); color: var(--color-advertencia); border-color: color-mix(in srgb, var(--color-advertencia) 25%, white); }
+.alerta--info { background-color: var(--color-info-fondo); color: var(--color-info); border-color: color-mix(in srgb, var(--color-info) 25%, white); }
 
 /* --- Página de inicio de sesión --- */
 .tarjeta-login {
     width: 380px;
+    max-width: calc(100vw - 32px);
     background-color: #ffffff;
     padding: var(--espacio-xl);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+    border-radius: 12px;
+    box-shadow: var(--sombra-flotante);
 }
 
 .tarjeta-login__marca {
@@ -68,7 +80,7 @@
 
 .tarjeta-login__marca h1 {
     font-size: 20px;
-    color: var(--color-primario);
+    color: var(--color-marca-texto);
     margin: 0 0 4px;
 }
 
@@ -89,6 +101,10 @@
     .pos-contenedor {
         grid-template-columns: 1fr;
     }
+
+    .pos-cobro {
+        position: static;
+    }
 }
 
 .pos-buscador {
@@ -97,7 +113,9 @@
 }
 
 .pos-resultados {
-    border: 1px solid var(--color-borde);
+    border: 1px solid var(--color-borde) !important;
+    border-radius: var(--radio-pequeno);
+    box-shadow: var(--sombra-flotante) !important;
     max-height: 340px;
     overflow-y: auto;
 }
@@ -137,10 +155,32 @@
     text-align: center;
     padding: 6px;
     border: 1px solid var(--color-borde-oscuro);
+    border-radius: var(--radio-pequeno);
+}
+
+.pos-cobro {
+    position: sticky;
+    top: calc(var(--alto-encabezado) + var(--espacio-md));
+}
+
+.pos-cliente {
+    margin: var(--espacio-md) 0;
+    padding: 10px 12px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-pequeno);
+}
+
+.pos-cliente summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.pos-cliente[open] summary {
+    margin-bottom: var(--espacio-md);
 }
 
 .pos-resumen {
-    border-top: 2px solid var(--color-primario);
+    border-top: 1px solid var(--color-borde);
     padding-top: var(--espacio-md);
     margin-top: var(--espacio-md);
 }
@@ -153,10 +193,10 @@
 }
 
 .pos-resumen__linea--total {
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 700;
-    color: var(--color-primario);
-    border-top: 1px solid var(--color-borde);
+    color: var(--color-texto);
+    border-top: 1px dashed var(--color-borde-oscuro);
     margin-top: 6px;
     padding-top: 10px;
 }
@@ -242,4 +282,353 @@
     10% { opacity: 1; }
     90% { opacity: 1; }
     100% { top: 95%; opacity: 0; }
+}
+
+/* --- Página de configuración --- */
+.configuracion {
+    max-width: 820px;
+}
+
+.configuracion__descripcion {
+    margin: -8px 0 var(--espacio-md);
+}
+
+.configuracion__logo {
+    display: block;
+    max-height: 64px;
+    margin-bottom: var(--espacio-sm);
+    border-radius: var(--radio-pequeno);
+}
+
+.paletas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: var(--espacio-md);
+}
+
+.paleta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    background: #fff;
+    border: 1px solid var(--color-borde-oscuro);
+    border-radius: 999px;
+    cursor: pointer;
+    font: inherit;
+}
+
+.paleta:hover {
+    border-color: var(--color-texto-secundario);
+}
+
+.paleta span {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+}
+
+.paleta small {
+    margin-left: 4px;
+    font-size: 12.5px;
+}
+
+.barra-guardar {
+    position: sticky;
+    bottom: 0;
+    padding: var(--espacio-md) 0;
+    background: linear-gradient(transparent, var(--color-fondo) 35%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}
+
+/* --- Comentario interno de una venta --- */
+.nota-venta {
+    max-width: 420px;
+    margin: 0 auto var(--espacio-md);
+    padding: var(--espacio-md);
+    background-color: var(--color-advertencia-fondo);
+    border-color: color-mix(in srgb, var(--color-advertencia) 25%, white);
+}
+
+.nota-venta p {
+    margin: 4px 0 0;
+}
+
+/* --- Aviso de cómo agregar stock (Productos) --- */
+.aviso-stock {
+    margin: 0 0 var(--espacio-md);
+    color: var(--color-texto-secundario);
+}
+
+/* --- Resultados del buscador de la caja --- */
+.pos-resultados__item {
+    gap: 10px;
+    transition: background-color 0.1s ease;
+}
+
+.pos-resultados__item:hover,
+.pos-resultados__item--activo {
+    background-color: var(--color-primario-claro) !important;
+}
+
+.pos-resultados__item--activo {
+    box-shadow: inset 3px 0 0 var(--color-primario);
+}
+
+.pos-resultados__imagen {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: var(--radio-pequeno);
+    flex-shrink: 0;
+}
+
+.pos-resultados__imagen--vacia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-fondo);
+    color: var(--color-borde-oscuro);
+}
+
+.pos-resultados__texto {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.pos-resultados__nombre mark,
+.pos-resultados__meta mark {
+    background: none;
+    color: inherit;
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-color: var(--color-acento);
+    text-underline-offset: 3px;
+}
+
+.pos-resultados__precio {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pos-resultados__vacio {
+    padding: 14px var(--espacio-md);
+    color: var(--color-texto-secundario);
+}
+
+/* --- Comparación de indicadores (▲ sube / ▼ baja) --- */
+.tarjeta-kpi__comparacion {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: var(--color-texto-secundario);
+}
+
+.variacion {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.variacion--buena { color: var(--color-exito); }
+.variacion--mala { color: var(--color-error); }
+
+.tarjeta-kpi--enlace {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tarjeta-kpi--enlace:hover {
+    text-decoration: none;
+    border-color: var(--color-borde-oscuro);
+    box-shadow: var(--sombra-flotante);
+}
+
+/* --- Selector de periodo (Estadísticas) --- */
+.selector-periodo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: var(--espacio-lg);
+}
+
+.selector-periodo__opcion {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--color-borde-oscuro);
+    background: #fff;
+    color: var(--color-texto);
+    font-weight: 500;
+}
+
+.selector-periodo__opcion:hover {
+    text-decoration: none;
+    border-color: var(--color-primario);
+}
+
+.selector-periodo__opcion--activa {
+    background: var(--color-primario);
+    border-color: var(--color-primario);
+    color: var(--texto-sobre-primario);
+    font-weight: 700;
+}
+
+.selector-periodo .texto-ayuda {
+    margin-left: 6px;
+}
+
+/* --- Gráfico circular con leyenda de valores --- */
+.grafico-circular {
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) 1fr;
+    gap: var(--espacio-lg);
+    align-items: center;
+}
+
+.grafico-circular__lienzo {
+    position: relative;
+    height: 240px;
+}
+
+.leyenda-valores {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.leyenda-valores__fila {
+    display: grid;
+    grid-template-columns: 12px 1fr auto auto;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-borde);
+    font-variant-numeric: tabular-nums;
+}
+
+.leyenda-valores__fila:last-child {
+    border-bottom: none;
+}
+
+.leyenda-valores__color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.leyenda-valores__nombre {
+    color: var(--color-texto);
+    line-height: 1.3;
+}
+
+.leyenda-valores__monto {
+    color: var(--color-texto-secundario);
+    white-space: nowrap;
+}
+
+.leyenda-valores__porcentaje {
+    font-weight: 700;
+    min-width: 52px;
+    text-align: right;
+}
+
+.grafico-vacio {
+    margin: 0;
+    padding: var(--espacio-xl) 0;
+    text-align: center;
+    color: var(--color-texto-secundario);
+}
+
+@media (max-width: 1200px) {
+    .grafico-circular {
+        grid-template-columns: 1fr;
+    }
+
+    .grafico-circular__lienzo {
+        max-width: 260px;
+        width: 100%;
+        margin: 0 auto;
+    }
+}
+
+/* --- Caja: producto en el carrito y botones − / + --- */
+.pos-carrito__producto {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pos-cantidad {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-borde-oscuro);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.pos-cantidad__boton {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: var(--color-primario-suave);
+    color: var(--color-marca-texto);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.pos-cantidad__boton:active:not(:disabled) {
+    background: var(--color-primario-claro);
+}
+
+.pos-cantidad__boton:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.pos-cantidad .pos-carrito__cantidad {
+    width: 52px;
+    height: 40px;
+    border: 0;
+    border-radius: 0;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.pos-cantidad .pos-carrito__cantidad::-webkit-outer-spin-button,
+.pos-cantidad .pos-carrito__cantidad::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.pos-barra-movil {
+    display: none;
+}
+
+/* --- Jerarquía visual --- */
+/* El primer indicador es el más importante: se destaca */
+.cuadricula--4 > .tarjeta-kpi:first-child {
+    background: linear-gradient(180deg, var(--color-primario-suave), var(--color-fondo-tarjeta) 70%);
+}
+
+.cuadricula--4 > .tarjeta-kpi:first-child .tarjeta-kpi__valor {
+    font-size: 30px;
+}
+
+/* En pantallas muy grandes el contenido no se estira demasiado */
+.zona-contenido > * {
+    max-width: 1440px;
+    margin-left: auto;
+    margin-right: auto;
 }

@@ -35,7 +35,7 @@ class NubefactAdapter:
             items.append({
                 "unidad_de_medida": "NIU",
                 "codigo": detalle.producto.codigo,
-                "descripcion": detalle.producto.nombre,
+                "descripcion": detalle.producto.nombre_completo,
                 "cantidad": str(detalle.cantidad),
                 "valor_unitario": str((detalle.precio_unitario / Decimal('1.18')).quantize(Decimal('0.0001'))),
                 "precio_unitario": str(detalle.precio_unitario),

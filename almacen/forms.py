@@ -8,7 +8,20 @@ from django import forms
 from django.core.files.base import ContentFile
 from django.utils.text import slugify
 
+from nucleo.models import Empresa
+
 from .models import Categoria, MovimientoInventario, Producto
+
+
+def separar_variantes(texto):
+    """Convierte "S, M, L" o una variante por línea en una lista sin repetidos."""
+    partes = [p.strip() for linea in (texto or '').splitlines() for p in linea.split(',')]
+    vistas, resultado = set(), []
+    for parte in partes:
+        if parte and parte.lower() not in vistas:
+            vistas.add(parte.lower())
+            resultado.append(parte)
+    return resultado
 
 
 class FormularioCategoria(forms.ModelForm):
@@ -22,6 +35,13 @@ class FormularioCategoria(forms.ModelForm):
 
 
 class FormularioProducto(forms.ModelForm):
+    variantes_multiples = forms.CharField(
+        required=False,
+        label='Crear varias variantes a la vez',
+        widget=forms.Textarea(attrs={'class': 'campo-formulario', 'rows': 2, 'placeholder': 'Ej.: S, M, L, XL'}),
+        help_text='Separa con comas o una por línea. Se creará un producto por cada variante, '
+                  'cada uno con su propio código y stock.',
+    )
     imagen_url = forms.URLField(
         required=False,
         label='Link de imagen (opcional)',
@@ -31,24 +51,49 @@ class FormularioProducto(forms.ModelForm):
     class Meta:
         model = Producto
         fields = [
-            'codigo', 'nombre', 'descripcion', 'categoria', 'imagen',
+            'codigo', 'nombre', 'variante', 'marca', 'descripcion', 'categoria', 'imagen',
             'precio_compra', 'precio_venta', 'stock_minimo', 'unidad_medida', 'activo', 'es_perecedero'
         ]
         widgets = {
-            'codigo': forms.TextInput(attrs={'class': 'campo-formulario'}),
+            'codigo': forms.TextInput(attrs={'class': 'campo-formulario', 'placeholder': 'Vacío = se genera automáticamente'}),
             'nombre': forms.TextInput(attrs={'class': 'campo-formulario'}),
+            'variante': forms.TextInput(attrs={'class': 'campo-formulario'}),
+            'marca': forms.TextInput(attrs={'class': 'campo-formulario', 'placeholder': 'Opcional'}),
             'descripcion': forms.Textarea(attrs={'class': 'campo-formulario', 'rows': 3}),
             'categoria': forms.Select(attrs={'class': 'campo-formulario'}),
             'imagen': forms.ClearableFileInput(attrs={'class': 'campo-formulario', 'accept': 'image/*'}),
             'precio_compra': forms.NumberInput(attrs={'class': 'campo-formulario', 'step': '0.01'}),
             'precio_venta': forms.NumberInput(attrs={'class': 'campo-formulario', 'step': '0.01'}),
             'stock_minimo': forms.NumberInput(attrs={'class': 'campo-formulario'}),
-            'unidad_medida': forms.TextInput(attrs={'class': 'campo-formulario'}),
+            'unidad_medida': forms.TextInput(attrs={'class': 'campo-formulario', 'list': 'unidades-sugeridas'}),
             'es_perecedero': forms.CheckboxInput(attrs={'class': 'campo-formulario-checkbox'}),
         }
 
+    def __init__(self, *args, empresa=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.empresa = empresa or Empresa.actual()
+        self.fields['codigo'].required = False
+        self.fields['categoria'].required = False
+        self.fields['categoria'].empty_label = 'Sin categoría'
+        self.fields['categoria'].queryset = Categoria.objects.filter(activa=True) | Categoria.objects.filter(
+            pk=getattr(self.instance, 'categoria_id', None)
+        )
+
+        if self.empresa.usa_variantes:
+            self.fields['variante'].label = self.empresa.etiqueta_variante
+            self.fields['variante'].widget.attrs['placeholder'] = 'Opcional. Ej.: M, Rojo, 1/2 pulgada'
+        else:
+            del self.fields['variante']
+        # Las variantes múltiples solo tienen sentido al crear un producto nuevo
+        if not self.empresa.usa_variantes or self.instance.pk:
+            del self.fields['variantes_multiples']
+        if not self.empresa.usa_vencimientos:
+            del self.fields['es_perecedero']
+
     def clean_codigo(self):
         codigo = (self.cleaned_data.get('codigo') or '').strip()
+        if not codigo:
+            return ''
         qs = Producto.objects.filter(codigo__iexact=codigo)
         if self.instance and self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
@@ -85,7 +130,45 @@ class FormularioProducto(forms.ModelForm):
         if precio_compra is not None and precio_venta is not None and precio_venta < precio_compra:
             self.add_error('precio_venta', 'El precio de venta no puede ser menor al precio de compra.')
 
+        self.lista_variantes = separar_variantes(datos_limpios.get('variantes_multiples'))
+        codigo_base = datos_limpios.get('codigo')
+        if self.lista_variantes and codigo_base:
+            codigos = [self._codigo_variante(codigo_base, v) for v in self.lista_variantes]
+            if len({c.lower() for c in codigos}) != len(codigos):
+                self.add_error('variantes_multiples', 'Dos variantes generan el mismo código; usa nombres distintos.')
+            existentes = list(Producto.objects.filter(codigo__in=codigos).values_list('codigo', flat=True))
+            if existentes:
+                self.add_error('codigo', 'Ya existen productos con los códigos: ' + ', '.join(existentes) + '.')
+
         return datos_limpios
+
+    @staticmethod
+    def _codigo_variante(codigo_base, variante):
+        sufijo = slugify(variante).upper().replace('-', '')[:10] or 'V'
+        return f'{codigo_base}-{sufijo}'[:30]
+
+    def guardar_variantes(self):
+        """
+        Crea un producto por cada variante indicada en "variantes_multiples".
+        Devuelve la lista de productos creados (vacía si no se pidieron variantes).
+        """
+        if not getattr(self, 'lista_variantes', None):
+            return []
+
+        codigo_base = self.cleaned_data.get('codigo')
+        creados = []
+        for indice, variante in enumerate(self.lista_variantes):
+            if indice == 0:
+                producto = self.save(commit=False)
+            else:
+                producto = Producto.objects.get(pk=creados[0].pk)
+                producto.pk = None
+            producto.variante = variante
+            producto.codigo = self._codigo_variante(codigo_base, variante) if codigo_base else Producto.generar_codigo()
+            producto.stock_actual = 0
+            producto.save()
+            creados.append(producto)
+        return creados
 
     def save(self, commit=True):
         instancia = super().save(commit=False)
@@ -110,6 +193,9 @@ class FormularioProducto(forms.ModelForm):
             nombre_archivo = f"{slugify(instancia.nombre or 'producto')}{extension}"
             instancia.imagen.save(nombre_archivo, ContentFile(datos), save=False)
 
+        if not instancia.codigo:
+            instancia.codigo = Producto.generar_codigo()
+
         if commit:
             instancia.save()
 
@@ -120,9 +206,9 @@ class FormularioMovimientoManual(forms.Form):
     """Formulario para registrar entradas de mercadería o ajustes/mermas manuales."""
 
     OPCIONES_TIPO = [
-        (MovimientoInventario.TipoMovimiento.ENTRADA, 'Entrada de mercadería'),
-        (MovimientoInventario.TipoMovimiento.AJUSTE, 'Ajuste de inventario (resta)'),
-        (MovimientoInventario.TipoMovimiento.MERMA, 'Merma / producto dañado'),
+        (MovimientoInventario.TipoMovimiento.ENTRADA, 'Llegó mercadería (sumar unidades)'),
+        (MovimientoInventario.TipoMovimiento.MERMA, 'Producto dañado o perdido (restar unidades)'),
+        (MovimientoInventario.TipoMovimiento.AJUSTE, 'Corregir stock: hay menos de lo registrado (restar)'),
     ]
 
     producto = forms.ModelChoiceField(
@@ -133,7 +219,7 @@ class FormularioMovimientoManual(forms.Form):
     tipo_movimiento = forms.ChoiceField(
         choices=OPCIONES_TIPO,
         widget=forms.Select(attrs={'class': 'campo-formulario'}),
-        label='Tipo de movimiento',
+        label='¿Qué pasó?',
     )
     cantidad = forms.IntegerField(
         min_value=1,
@@ -142,8 +228,8 @@ class FormularioMovimientoManual(forms.Form):
     )
     motivo = forms.CharField(
         required=False,
-        widget=forms.TextInput(attrs={'class': 'campo-formulario', 'placeholder': 'Opcional'}),
-        label='Motivo / observación',
+        widget=forms.TextInput(attrs={'class': 'campo-formulario', 'placeholder': 'Ej.: Factura del proveedor 123'}),
+        label='Nota (opcional)',
     )
     numero_lote = forms.CharField(
         required=False,
@@ -156,13 +242,21 @@ class FormularioMovimientoManual(forms.Form):
         label='Fecha de vencimiento (Opcional)',
     )
 
+    def __init__(self, *args, empresa=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.empresa = empresa or Empresa.actual()
+        if not self.empresa.usa_vencimientos:
+            del self.fields['numero_lote']
+            del self.fields['fecha_vencimiento']
+
     def clean(self):
         datos_limpios = super().clean()
         producto = datos_limpios.get('producto')
         tipo_movimiento = datos_limpios.get('tipo_movimiento')
         fecha_vencimiento = datos_limpios.get('fecha_vencimiento')
 
-        if producto and tipo_movimiento == MovimientoInventario.TipoMovimiento.ENTRADA:
+        if (self.empresa.usa_vencimientos and producto
+                and tipo_movimiento == MovimientoInventario.TipoMovimiento.ENTRADA):
             if producto.es_perecedero and not fecha_vencimiento:
                 self.add_error('fecha_vencimiento', 'La fecha de vencimiento es obligatoria para productos perecederos.')
 

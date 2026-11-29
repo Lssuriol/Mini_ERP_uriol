@@ -24,6 +24,7 @@ class Venta(ModeloBase):
         EFECTIVO = 'EFECTIVO', 'Efectivo'
         TARJETA = 'TARJETA', 'Tarjeta'
         YAPE_PLIN = 'YAPE_PLIN', 'Yape / Plin'
+        TRANSFERENCIA = 'TRANSFERENCIA', 'Transferencia bancaria'
 
     class Estado(models.TextChoices):
         COMPLETADA = 'COMPLETADA', 'Completada'
@@ -39,6 +40,10 @@ class Venta(ModeloBase):
     cliente_nombre = models.CharField(max_length=150, blank=True, default='Cliente varios', verbose_name='Cliente')
     cliente_documento = models.CharField(max_length=15, blank=True, verbose_name='DNI / RUC del cliente')
     cliente_email = models.EmailField(blank=True, null=True, verbose_name='Correo del cliente')
+    comentario = models.CharField(
+        max_length=255, blank=True, verbose_name='Comentario de la venta',
+        help_text='Nota interna: n° de operación de Yape, encargo, entrega, etc. No se imprime en el ticket.',
+    )
 
     # --- Campos para POS Físico (solo para método_pago == TARJETA) ---
     pos_operador = models.CharField(max_length=50, blank=True, verbose_name='Operador POS (ej. Niubiz)')
@@ -83,4 +88,4 @@ class DetalleVenta(models.Model):
         verbose_name_plural = 'Detalles de venta'
 
     def __str__(self):
-        return f'{self.producto.nombre} x{self.cantidad}'
+        return f'{self.producto.nombre_completo} x{self.cantidad}'

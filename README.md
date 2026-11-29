@@ -21,6 +21,7 @@ Permite administrar un catálogo de productos, controlar stock en tiempo real me
 - **💻 Punto de Venta (POS) Dinámico**: Interfaz asíncrona (AJAX) ultra rápida para la búsqueda y selección de productos sin recargar la página.
 - **🧾 Facturación Electrónica**: Integración nativa con proveedores de facturación (PSE/OSE) y envío automático de comprobantes PDF/XML por correo electrónico mediante la API de Brevo.
 - **🔐 Gestión de Roles y Permisos**: Roles predefinidos (`Administrador`, `Cajero`, `Inventario`) con control estricto de acceso a vistas mediante decoradores personalizados.
+- **🧩 Inventario Adaptable al Rubro**: Al elegir el tipo de negocio (minimarket, ropa/disfraces, ferretería o comercio general) se activan solo los módulos que aplican: lotes y vencimientos, variantes de producto (talla, color, medida…) y autocompletado de alimentos por código de barras. Incluye creación de varias variantes en un solo paso, códigos internos automáticos para productos sin código de barras, unidades de medida y categorías sugeridas por rubro.
 - **🏢 Marca Personalizable por Empresa**: Nombre comercial, razón social, RUC, dirección, eslogan, logo y nombre del sistema editables desde *Administración → Datos de la empresa*, sin tocar código. Se reflejan en la interfaz, el login, los tickets y los correos de comprobantes.
 - **📊 Analítica y Reportes (Dashboard)**: Métricas clave de rendimiento (KPIs), estimación de ganancias, y gráficos dinámicos de tendencias históricas de ventas utilizando Chart.js.
 
@@ -123,6 +124,7 @@ Las mejoras se publican en este repositorio y cada instalación se actualiza con
 ---
 
 ## 🛠️ Notas Técnicas para Desarrolladores
+- **Buscador de productos reutilizable:** la caja y *Ingresos y salidas* comparten un buscador con orden por parecido, teclado y caché. Ver [docs/buscador_productos.md](docs/buscador_productos.md) para usarlo en otros proyectos.
 - **Transacciones Atómicas:** El registro de ventas en `caja.servicios.procesar_venta()` se encuentra bajo un decorador `@transaction.atomic`. Esto garantiza que si la validación de inventario falla o la conexión se interrumpe, el comprobante, el detalle y el movimiento de inventario se reviertan de forma íntegra.
 - **Consultas Optimizadas (N+1):** Se hace un uso intensivo de `select_related()` y `prefetch_related()` en las vistas de reportes y consultas al POS, reduciendo la carga de la base de datos drásticamente. Las agregaciones (`Sum`, `Count`) se resuelven a nivel de motor de BD.
 - **Datos de la Empresa:** El modelo `nucleo.Empresa` es un registro único (singleton). Se obtiene con `Empresa.actual()` y el context processor `nucleo.context_processors.datos_globales` lo expone a todos los templates como `empresa`, `nombre_empresa`, `razon_social_empresa`, `ruc_empresa`, `direccion_empresa` y `nombre_sistema`. No escribas nombres de empresa fijos en el código.

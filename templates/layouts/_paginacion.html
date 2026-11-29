@@ -1,0 +1,23 @@
+{% load paginacion %}
+{% comment %}
+Paginación común. Uso: {% include 'layouts/_paginacion.html' with pagina=page_obj nombre='productos' %}
+Conserva la búsqueda y los filtros al cambiar de página.
+{% endcomment %}
+{% if pagina.has_other_pages %}
+<nav class="paginacion" aria-label="Páginas">
+    <span class="paginacion__resumen">{{ pagina.start_index }}–{{ pagina.end_index }} de {{ pagina.paginator.count }}{% if nombre %} {{ nombre }}{% endif %}</span>
+    <div class="paginacion__botones">
+        {% if pagina.has_previous %}
+            <a href="{% url_pagina pagina.previous_page_number %}" class="boton boton--secundario paginacion__boton" aria-label="Página anterior">‹ Anterior</a>
+        {% else %}
+            <span class="boton boton--secundario paginacion__boton" aria-disabled="true">‹ Anterior</span>
+        {% endif %}
+        <span class="paginacion__actual">{{ pagina.number }} / {{ pagina.paginator.num_pages }}</span>
+        {% if pagina.has_next %}
+            <a href="{% url_pagina pagina.next_page_number %}" class="boton boton--secundario paginacion__boton" aria-label="Página siguiente">Siguiente ›</a>
+        {% else %}
+            <span class="boton boton--secundario paginacion__boton" aria-disabled="true">Siguiente ›</span>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
-{% block titulo %}Bajo Movimiento{% endblock %}
-{% block titulo_pagina %}Productos con Bajo Movimiento{% endblock %}
+{% block titulo %}Productos que no se venden{% endblock %}
+{% block titulo_pagina %}Productos que no se venden{% endblock %}
 
 {% block contenido %}
 <div class="tarjeta" style="margin-bottom: var(--espacio-lg);">
@@ -14,7 +14,7 @@
             <input type="date" name="fecha_fin" id="fecha_fin" value="{{ fecha_fin }}" class="campo-formulario" required>
         </div>
         <div class="grupo-formulario" style="margin-bottom:0;">
-            <label for="umbral" title="Se mostrarán productos con ventas iguales o menores a este número">Umbral de ventas</label>
+            <label for="umbral" title="Se mostrarán productos con ventas iguales o menores a este número">Mostrar productos con ventas hasta</label>
             <input type="number" name="umbral" id="umbral" class="campo-formulario" value="{{ umbral }}" min="0" required>
         </div>
         <div class="grupo-formulario" style="margin-bottom:0;">
@@ -25,21 +25,32 @@
 
 <div class="tarjeta">
     <div class="tabla-envoltorio">
-        <table class="tabla-datos">
+        <table class="tabla-datos tabla-compacta">
             <thead>
                 <tr>
+                    <th class="celda-resumen" aria-hidden="true"></th>
                     <th>Producto</th>
                     <th>Categoría</th>
-                    <th class="celda-numerica">Stock Actual</th>
-                    <th class="celda-numerica">Unidades Vendidas</th>
+                    <th class="celda-numerica">Stock</th>
+                    <th class="celda-numerica">Unidades vendidas</th>
                     <th>Estado sugerido</th>
                 </tr>
             </thead>
             <tbody>
-                {% for producto in productos %}
+                {% for producto in page_obj %}
                 <tr>
+                    <td class="celda-resumen">
+                        <div class="fila-resumen">
+                            {% if producto.imagen %}<img src="{{ producto.imagen.url }}" alt="" class="fila-resumen__imagen" loading="lazy">{% else %}<span class="fila-resumen__imagen">{{ producto.nombre|slice:":1"|upper }}</span>{% endif %}
+                            <span class="fila-resumen__texto">
+                                <span class="fila-resumen__titulo">{{ producto.nombre_completo }}</span>
+                                <span class="fila-resumen__datos">(Vendidas <span class="{% if producto.unidades_vendidas == 0 %}fila-resumen__alerta{% endif %}">{{ producto.unidades_vendidas }}</span> · Stock {{ producto.stock_actual }})</span>
+                            </span>
+                            {% include 'layouts/_boton_abrir.html' with titulo=producto.nombre_completo %}
+                        </div>
+                    </td>
                     <td>
-                        <strong>{{ producto.nombre }}</strong><br>
+                        <strong>{{ producto.nombre_completo }}</strong><br>
                         <small class="texto-secundario">{{ producto.codigo }}</small>
                     </td>
                     <td>{{ producto.categoria.nombre|default:"Sin categoría" }}</td>
@@ -61,11 +72,12 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" class="tabla-vacia">No hay productos que cumplan estos criterios en el rango de fechas seleccionado.</td>
+                    <td colspan="6" class="tabla-vacia">No hay productos que cumplan estos criterios en el rango de fechas seleccionado.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+    {% include 'layouts/_paginacion.html' with pagina=page_obj nombre='productos' %}
 </div>
 {% endblock %}

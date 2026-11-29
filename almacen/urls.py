@@ -15,6 +15,7 @@ urlpatterns = [
 
     path('categorias/', views.lista_categorias, name='lista_categorias'),
     path('categorias/nueva/', views.crear_categoria, name='crear_categoria'),
+    path('categorias/sugeridas/', views.crear_categorias_sugeridas, name='crear_categorias_sugeridas'),
     path('categorias/<int:categoria_id>/editar/', views.editar_categoria, name='editar_categoria'),
 
     path('movimientos/', views.lista_movimientos, name='lista_movimientos'),

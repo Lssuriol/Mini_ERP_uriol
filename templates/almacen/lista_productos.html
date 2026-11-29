@@ -1,17 +1,20 @@
 {% extends 'base.html' %}
 {% block titulo %}Productos{% endblock %}
-{% block titulo_pagina %}Catálogo de productos{% endblock %}
+{% block titulo_pagina %}Productos{% endblock %}
 
 {% block contenido %}
+<p class="aviso-stock">Para agregar stock usa <strong>+ Stock</strong> o <a href="{% url 'almacen:registrar_movimiento_manual' %}">Ingresos y salidas</a>.</p>
+
 <div class="tarjeta">
     <div class="barra-herramientas-tabla">
         <form method="get" class="barra-herramientas-tabla__filtros">
-            <input type="text" name="buscar" value="{{ termino_busqueda }}" placeholder="Buscar por nombre o código" class="campo-formulario" style="width: 260px;">
+            <input type="text" name="buscar" value="{{ termino_busqueda }}" placeholder="Buscar por nombre, código{% if empresa.usa_variantes %}, {{ empresa.etiqueta_variante|lower }}{% endif %} o marca" class="campo-formulario" style="width: 260px;">
             <select name="categoria" class="campo-formulario" style="width: 200px;">
                 <option value="">Todas las categorías</option>
                 {% for categoria in categorias %}
                 <option value="{{ categoria.id }}" {% if filtro_categoria_actual == categoria.id|stringformat:'s' %}selected{% endif %}>{{ categoria.nombre }}</option>
             {% endfor %}
+                <option value="ninguna" {% if filtro_categoria_actual == 'ninguna' %}selected{% endif %}>Sin categoría</option>
         </select>
         <button type="submit" class="boton boton--secundario">Filtrar</button>
         <a href="{% url 'almacen:lista_productos' %}" class="boton" style="color: var(--gris-600); padding: 8px;">Limpiar</a>
@@ -20,13 +23,14 @@
 </div>
 
 <div class="tabla-envoltorio">
-    <table class="tabla-datos">
+    <table class="tabla-datos tabla-compacta">
         <thead>
             <tr>
+                <th class="celda-resumen" aria-hidden="true"></th>
                 <th>Código</th>
                 <th>Producto</th>
                 <th>Categoría</th>
-                <th class="celda-numerica">Precio venta</th>
+                <th class="celda-numerica">Precio</th>
                 <th class="celda-numerica">Stock</th>
                 <th>Estado</th>
                 <th style="text-align: center;">Imagen</th>
@@ -36,9 +40,23 @@
         <tbody>
             {% for producto in page_obj %}
             <tr>
+                <td class="celda-resumen">
+                    <div class="fila-resumen">
+                        {% if producto.imagen %}<img src="{{ producto.imagen.url }}" alt="" class="fila-resumen__imagen" loading="lazy">{% else %}<span class="fila-resumen__imagen">{{ producto.nombre|slice:":1"|upper }}</span>{% endif %}
+                        <span class="fila-resumen__texto">
+                            <span class="fila-resumen__titulo">{{ producto.nombre }}</span>
+                            <span class="fila-resumen__datos">({% if producto.variante %}{{ producto.variante }} · {% endif %}Stock <span class="{% if producto.stock_bajo %}fila-resumen__alerta{% endif %}">{{ producto.stock_actual }}</span> · S/ {{ producto.precio_venta|floatformat:"2g" }}){% if not producto.activo %} · Inactivo{% endif %}</span>
+                        </span>
+                        {% include 'layouts/_boton_abrir.html' with titulo=producto.nombre_completo %}
+                    </div>
+                </td>
                 <td>{{ producto.codigo }}</td>
-                <td>{{ producto.nombre }}</td>
-                <td>{{ producto.categoria.nombre }}</td>
+                <td class="solo-escritorio">
+                    {{ producto.nombre }}
+                    {% if producto.variante %}<span class="etiqueta etiqueta--info">{{ producto.variante }}</span>{% endif %}
+                    {% if producto.marca %}<br><small style="color: var(--gris-600);">{{ producto.marca }}</small>{% endif %}
+                </td>
+                <td>{% if producto.categoria %}{{ producto.categoria.nombre }}{% else %}<span class="texto-ayuda">Sin categoría</span>{% endif %}</td>
                 <td class="celda-numerica">S/ {{ producto.precio_venta }}</td>
                 <td class="celda-numerica">
                     {{ producto.stock_actual }}
@@ -51,7 +69,7 @@
                         <span class="etiqueta etiqueta--neutro">Inactivo</span>
                     {% endif %}
                 </td>
-                <td style="text-align: center; vertical-align: middle;">
+                <td class="solo-escritorio" style="text-align: center; vertical-align: middle;">
                     {% if producto.imagen %}
                         <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" style="max-height: 40px; max-width: 40px; object-fit: contain; border-radius: 4px;">
                     {% else %}
@@ -59,6 +77,7 @@
                     {% endif %}
                 </td>
                 <td class="celda-acciones">
+                    {% if producto.activo %}<a href="{% url 'almacen:registrar_movimiento_manual' %}?producto={{ producto.id }}" class="boton boton--secundario boton--pequeno" title="Registrar mercadería que llegó">+ Stock</a>{% endif %}
                     <a href="{% url 'almacen:editar_producto' producto.id %}" class="boton boton--secundario boton--pequeno">Editar</a>
                     <form method="post" action="{% url 'almacen:alternar_estado_producto' producto.id %}" style="display:inline;">
                         {% csrf_token %}
@@ -69,33 +88,12 @@
                 </td>
             </tr>
             {% empty %}
-            <tr><td colspan="8" class="tabla-vacia">No se encontraron productos.</td></tr>
+            <tr><td colspan="9" class="tabla-vacia">No se encontraron productos.</td></tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
 
-{% if page_obj.has_other_pages %}
-<div style="margin-top: var(--espacio-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--espacio-sm);">
-    <span style="color: var(--gris-600); font-size: 0.9em;">
-        Mostrando {{ page_obj.start_index }} - {{ page_obj.end_index }} de {{ page_obj.paginator.count }} productos
-    </span>
-    <div style="display: flex; gap: 5px;">
-        {% if page_obj.has_previous %}
-            <a href="?page=1{% if termino_busqueda %}&buscar={{ termino_busqueda }}{% endif %}{% if filtro_categoria_actual %}&categoria={{ filtro_categoria_actual }}{% endif %}" class="boton boton--secundario" style="padding: 5px 10px;">&laquo; Primero</a>
-            <a href="?page={{ page_obj.previous_page_number }}{% if termino_busqueda %}&buscar={{ termino_busqueda }}{% endif %}{% if filtro_categoria_actual %}&categoria={{ filtro_categoria_actual }}{% endif %}" class="boton boton--secundario" style="padding: 5px 10px;">Anterior</a>
-        {% endif %}
-
-        <span class="boton" style="background-color: var(--color-primario); color: white; padding: 5px 15px; cursor: default;">
-            {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
-        </span>
-
-        {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}{% if termino_busqueda %}&buscar={{ termino_busqueda }}{% endif %}{% if filtro_categoria_actual %}&categoria={{ filtro_categoria_actual }}{% endif %}" class="boton boton--secundario" style="padding: 5px 10px;">Siguiente</a>
-            <a href="?page={{ page_obj.paginator.num_pages }}{% if termino_busqueda %}&buscar={{ termino_busqueda }}{% endif %}{% if filtro_categoria_actual %}&categoria={{ filtro_categoria_actual }}{% endif %}" class="boton boton--secundario" style="padding: 5px 10px;">Último &raquo;</a>
-        {% endif %}
-    </div>
-</div>
-{% endif %}
+{% include 'layouts/_paginacion.html' with pagina=page_obj %}
 </div>
 {% endblock %}

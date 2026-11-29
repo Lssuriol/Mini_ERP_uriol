@@ -2,6 +2,7 @@
 
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from nucleo.decoradores import rol_requerido
 
@@ -28,9 +29,12 @@ def lista_productos(request):
         from django.db.models import Q
         productos = productos.filter(
             Q(nombre__icontains=termino_busqueda) | Q(codigo__icontains=termino_busqueda)
+            | Q(variante__icontains=termino_busqueda) | Q(marca__icontains=termino_busqueda)
         )
 
-    if filtro_categoria:
+    if filtro_categoria == 'ninguna':
+        productos = productos.filter(categoria__isnull=True)
+    elif filtro_categoria:
         productos = productos.filter(categoria_id=filtro_categoria)
 
     from .categorias import Categoria
@@ -55,8 +59,13 @@ def crear_producto(request):
     if request.method == 'POST':
         formulario = FormularioProducto(request.POST, request.FILES)
         if formulario.is_valid():
+            variantes = formulario.guardar_variantes()
+            if variantes:
+                codigos = ', '.join(p.codigo for p in variantes)
+                messages.success(request, f'Se crearon {len(variantes)} variantes de "{variantes[0].nombre}".')
+                return redirect(f"{reverse('almacen:lista_productos')}?buscar={variantes[0].nombre}")
             producto = formulario.save()
-            messages.success(request, f'Producto "{producto.nombre}" creado correctamente.')
+            messages.success(request, f'Producto "{producto.nombre_completo}" creado.')
             return redirect('almacen:lista_productos')
     else:
         formulario = FormularioProducto()
@@ -76,7 +85,7 @@ def editar_producto(request, producto_id):
         formulario = FormularioProducto(request.POST, request.FILES, instance=producto)
         if formulario.is_valid():
             formulario.save()
-            messages.success(request, f'Producto "{producto.nombre}" actualizado correctamente.')
+            messages.success(request, f'Producto "{producto.nombre_completo}" actualizado.')
             return redirect('almacen:lista_productos')
     else:
         formulario = FormularioProducto(instance=producto)
@@ -84,7 +93,7 @@ def editar_producto(request, producto_id):
     imagen_actual = producto.imagen.url if producto.imagen and producto.imagen.name else ''
     contexto = {
         'formulario': formulario,
-        'titulo': f'Editar producto: {producto.nombre}',
+        'titulo': f'Editar producto: {producto.nombre_completo}',
         'producto': producto,
         'imagen_actual': imagen_actual,
     }
@@ -98,7 +107,7 @@ def alternar_estado_producto(request, producto_id):
     producto.activo = not producto.activo
     producto.save(update_fields=['activo'])
     estado = 'activado' if producto.activo else 'desactivado'
-    messages.success(request, f'Producto "{producto.nombre}" {estado} correctamente.')
+    messages.success(request, f'Producto "{producto.nombre_completo}" {estado}.')
     return redirect('almacen:lista_productos')
 
 
@@ -112,20 +121,19 @@ def buscar_productos_almacen_json(request):
     from django.http import JsonResponse
     from django.db.models import Q
     
+    from ..busqueda import buscar_productos
+
     termino = request.GET.get('q', '').strip()
-    productos = Producto.objects.filter(activo=True)
-
-    if termino:
-        productos = productos.filter(Q(nombre__icontains=termino) | Q(codigo__icontains=termino))
-
-    productos = productos.order_by('nombre')[:20]
+    productos = buscar_productos(Producto.objects.select_related('categoria').filter(activo=True), termino)
 
     resultados = [
         {
             'id': p.id,
             'codigo': p.codigo,
-            'nombre': p.nombre,
+            'nombre': p.nombre_completo,
             'stock_actual': p.stock_actual,
+            'categoria': p.categoria.nombre if p.categoria else 'Sin categoría',
+            'imagen': p.imagen.url if p.imagen else None,
         }
         for p in productos
     ]

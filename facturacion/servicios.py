@@ -4,6 +4,8 @@ import json
 import base64
 from django.conf import settings
 from django.template.loader import render_to_string
+from django.utils import timezone
+from django.utils.formats import number_format
 from facturacion.models import ComprobanteElectronico
 from facturacion.proveedores import NubefactAdapter
 from nucleo.context_processors import datos_empresa_contexto
@@ -77,19 +79,55 @@ def procesar_emision_electronica(venta):
 # Envío de correo con Brevo API
 # ---------------------------------------------------------------------------
 
+def _url_absoluta_logo(empresa):
+    """
+    Los correos solo muestran imágenes con dirección completa (https://...).
+    Si el logo está en la nube ya la tiene; si está en el servidor se arma con URL_SITIO.
+    """
+    if not empresa.logo:
+        return ''
+    try:
+        url = empresa.logo.url
+    except Exception:
+        return ''
+    if url.startswith('http'):
+        return url
+    sitio = getattr(settings, 'URL_SITIO', '').rstrip('/')
+    return f'{sitio}{url}' if sitio else ''
+
+
+def _soles(valor):
+    return 'S/ ' + number_format(valor, 2, force_grouping=True)
+
+
 def _construir_html_correo(comprobante):
-    """Genera el HTML del correo usando el template de Django."""
+    """Genera el correo con el nombre, logo, colores y datos de contacto de la empresa."""
     venta = comprobante.venta
+    empresa = Empresa.actual()
     contexto = {
         **datos_empresa_contexto(),
+        'logo_url': _url_absoluta_logo(empresa),
+        'color_principal': empresa.color_principal,
+        'color_acento': empresa.color_acento,
+        'texto_sobre_principal': empresa.texto_sobre_principal,
+        'texto_sobre_acento': empresa.texto_sobre_acento,
+        # Para textos con el color de la marca: si es muy claro se usa un tono oscuro legible
+        'color_marca_texto': empresa.color_principal if empresa.texto_sobre_principal == '#ffffff' else '#101828',
+        'telefono_empresa': empresa.telefono,
+        'email_empresa': empresa.email,
         'cliente_nombre': venta.cliente_nombre or 'Cliente',
         'cliente_documento': venta.cliente_documento or '',
-        'fecha_venta': venta.fecha_creacion.strftime('%d/%m/%Y %H:%M'),
+        'fecha_venta': timezone.localtime(venta.fecha_creacion).strftime('%d/%m/%Y %H:%M'),
         'tipo_comprobante': venta.get_tipo_comprobante_display(),
         'numero_comprobante': venta.numero_comprobante,
-        'subtotal': f'{venta.subtotal:.2f}',
-        'igv': f'{venta.igv:.2f}',
-        'total': f'{venta.total:.2f}',
+        'productos': [
+            {'nombre': d.producto.nombre_completo, 'cantidad': d.cantidad, 'subtotal': _soles(d.subtotal_linea)}
+            for d in venta.detalles.select_related('producto')
+        ],
+        'subtotal': _soles(venta.subtotal),
+        'igv': _soles(venta.igv),
+        'tasa_igv': round(float(getattr(settings, 'IGV_PORCENTAJE', 0.18)) * 100),
+        'total': _soles(venta.total),
         'enlace_pdf': comprobante.enlace_pdf,
         'enlace_xml': comprobante.enlace_xml,
     }
@@ -127,9 +165,11 @@ def enviar_correo_comprobante(comprobante, forzar_reenvio=False):
         return {'exito': False, 'mensaje': 'La API Key de Brevo no está configurada.'}
     
     # Construir el payload para Brevo
+    empresa = Empresa.actual()
     sender_email = getattr(settings, 'BREVO_SENDER_EMAIL', '')
-    sender_name = getattr(settings, 'BREVO_SENDER_NAME', '') or Empresa.actual().nombre_mostrado
-    
+    # El remitente siempre lleva el nombre configurado en "Configuración"
+    sender_name = empresa.nombre_mostrado
+
     payload = {
         'sender': {
             'name': sender_name,
@@ -139,9 +179,12 @@ def enviar_correo_comprobante(comprobante, forzar_reenvio=False):
             'email': venta.cliente_email,
             'name': venta.cliente_nombre or 'Cliente',
         }],
-        'subject': f'Comprobante Electrónico {venta.numero_comprobante} - {sender_name}',
+        'subject': f'{venta.get_tipo_comprobante_display()} {venta.numero_comprobante} - {sender_name}',
         'htmlContent': _construir_html_correo(comprobante),
     }
+    # Si la empresa tiene correo de contacto, las respuestas del cliente llegan ahí
+    if empresa.email:
+        payload['replyTo'] = {'email': empresa.email, 'name': sender_name}
     
     # Enviar via API REST de Brevo
     url_brevo = 'https://api.brevo.com/v3/smtp/email'

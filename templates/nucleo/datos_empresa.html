@@ -1,36 +1,100 @@
 {% extends 'base.html' %}
-{% block titulo %}Datos de la empresa{% endblock %}
-{% block titulo_pagina %}Datos de la empresa{% endblock %}
+{% block titulo %}Configuración{% endblock %}
+{% block titulo_pagina %}Configuración del negocio{% endblock %}
 
 {% block contenido %}
-<div class="tarjeta">
-    <p style="margin-bottom: var(--espacio-md);">
-        Estos datos aparecen en la interfaz, en los tickets de venta y en los correos de comprobantes.
-    </p>
-    <form method="post" enctype="multipart/form-data" class="formulario">
-        {% csrf_token %}
+<form method="post" enctype="multipart/form-data" class="formulario configuracion">
+    {% csrf_token %}
 
-        {% if formulario.non_field_errors %}
-        <div class="alerta alerta--error" style="margin-bottom: var(--espacio-md);">
-            {% for error in formulario.non_field_errors %}{{ error }}<br>{% endfor %}
+    {% if formulario.errors %}
+    <div class="alerta alerta--error">Revisa los campos marcados en rojo antes de guardar.</div>
+    {% endif %}
+
+    {% for seccion in formulario.secciones %}
+    <section class="tarjeta configuracion__seccion">
+        <h3 class="tarjeta__titulo">{{ seccion.titulo }}</h3>
+        <p class="texto-ayuda configuracion__descripcion">{{ seccion.descripcion }}</p>
+
+        {% if seccion.titulo == 'Apariencia' %}
+        <div class="paletas" role="group" aria-label="Combinaciones de colores sugeridas">
+            <span class="texto-ayuda">Combinaciones sugeridas:</span>
+            {% for paleta in paletas %}
+            <button type="button" class="paleta" data-principal="{{ paleta.1 }}" data-acento="{{ paleta.2 }}" title="{{ paleta.0 }}">
+                <span style="background: {{ paleta.1 }}"></span><span style="background: {{ paleta.2 }}"></span>
+                <small>{{ paleta.0 }}</small>
+            </button>
+            {% endfor %}
         </div>
         {% endif %}
 
-        {% for campo in formulario %}
-        <div class="grupo-formulario">
-            <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-            {% if campo.name == 'logo' and empresa.logo %}
-                <img src="{{ empresa.logo.url }}" alt="Logo actual" style="max-height: 64px; display: block; margin-bottom: var(--espacio-sm);">
-            {% endif %}
-            {{ campo }}
-            {% if campo.help_text %}<small style="display: block; opacity: 0.7; margin-top: 4px;">{{ campo.help_text }}</small>{% endif %}
-            {% if campo.errors %}<div class="texto-error" style="color: red; font-size: 0.85em; margin-top: 5px;">{{ campo.errors.0 }}</div>{% endif %}
+        <div class="configuracion__campos">
+            {% for campo in seccion.campos %}
+                {% include 'nucleo/_campo_empresa.html' %}
+            {% endfor %}
         </div>
-        {% endfor %}
+    </section>
+    {% endfor %}
 
-        <div class="acciones-formulario">
-            <button type="submit" class="boton boton--primario">Guardar</button>
-        </div>
-    </form>
-</div>
+    <div class="barra-guardar">
+        <button type="submit" class="boton boton--acento">Guardar cambios</button>
+    </div>
+</form>
+
+{{ presets_rubro|json_script:"presets-rubro" }}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Al cambiar el rubro se marcan las opciones recomendadas
+    const presets = JSON.parse(document.getElementById('presets-rubro').textContent);
+    const selectRubro = document.getElementById('id_rubro');
+    if (selectRubro) {
+        selectRubro.addEventListener('change', function () {
+            const preset = presets[this.value];
+            if (!preset) return;
+            ['usa_vencimientos', 'usa_variantes', 'usa_busqueda_alimentos'].forEach(function (campo) {
+                const input = document.getElementById('id_' + campo);
+                if (input) input.checked = preset[campo];
+            });
+            const etiqueta = document.getElementById('id_etiqueta_variante');
+            if (etiqueta) etiqueta.value = preset.etiqueta_variante;
+            actualizarDependientes();
+        });
+    }
+
+    // Opciones que dependen de otra: se atenúan si la principal está apagada
+    const dependencias = {
+        'id_etiqueta_variante': 'id_usa_variantes',
+        'id_pide_datos_tarjeta': 'id_acepta_tarjeta',
+    };
+    function actualizarDependientes() {
+        Object.keys(dependencias).forEach(function (idCampo) {
+            const campo = document.getElementById(idCampo);
+            const principal = document.getElementById(dependencias[idCampo]);
+            if (!campo || !principal) return;
+            campo.closest('.grupo-formulario').classList.toggle('grupo-formulario--inactivo', !principal.checked);
+        });
+    }
+    Object.values(dependencias).forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', actualizarDependientes);
+    });
+    actualizarDependientes();
+
+    // Vista previa inmediata de los colores
+    const raiz = document.documentElement;
+    const inputPrincipal = document.getElementById('id_color_principal');
+    const inputAcento = document.getElementById('id_color_acento');
+    function aplicarColores() {
+        if (inputPrincipal) raiz.style.setProperty('--color-primario', inputPrincipal.value);
+        if (inputAcento) raiz.style.setProperty('--color-acento', inputAcento.value);
+    }
+    [inputPrincipal, inputAcento].forEach(function (el) { if (el) el.addEventListener('input', aplicarColores); });
+    document.querySelectorAll('.paleta').forEach(function (boton) {
+        boton.addEventListener('click', function () {
+            inputPrincipal.value = this.dataset.principal;
+            inputAcento.value = this.dataset.acento;
+            aplicarColores();
+        });
+    });
+});
+</script>
 {% endblock %}

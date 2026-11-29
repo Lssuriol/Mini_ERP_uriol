@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% block titulo %}Ventas{% endblock %}
-{% block titulo_pagina %}Historial de ventas{% endblock %}
+{% block titulo_pagina %}Ventas realizadas{% endblock %}
 
 {% block contenido %}
 <div class="tarjeta">
@@ -27,9 +27,10 @@
     </div>
 
     <div class="tabla-envoltorio">
-        <table class="tabla-datos">
+        <table class="tabla-datos tabla-compacta">
             <thead>
                 <tr>
+                    <th class="celda-resumen" aria-hidden="true"></th>
                     <th>Comprobante</th>
                     <th>Fecha</th>
                     <th>Cliente</th>
@@ -42,9 +43,21 @@
             <tbody>
                 {% for venta in page_obj %}
                 <tr>
+                    <td class="celda-resumen">
+                        <div class="fila-resumen">
+                            <span class="fila-resumen__texto">
+                                <span class="fila-resumen__titulo">{{ venta.numero_comprobante }} · {{ venta.cliente_nombre|default:"Cliente varios" }}</span>
+                                <span class="fila-resumen__datos">(S/ {{ venta.total|floatformat:"2g" }} · {{ venta.fecha_creacion|date:'d/m H:i' }}){% if venta.estado == 'ANULADA' %} <span class="fila-resumen__alerta">Anulada</span>{% endif %}</span>
+                            </span>
+                            {% include 'layouts/_boton_abrir.html' with titulo=venta.numero_comprobante %}
+                        </div>
+                    </td>
                     <td>{{ venta.numero_comprobante }}</td>
                     <td>{{ venta.fecha_creacion|date:'d/m/Y H:i' }}</td>
-                    <td>{{ venta.cliente_nombre }}</td>
+                    <td>
+                        {{ venta.cliente_nombre }}
+                        {% if venta.comentario %}<br><small class="texto-ayuda" title="{{ venta.comentario }}">💬 {{ venta.comentario|truncatechars:45 }}</small>{% endif %}
+                    </td>
                     <td>{{ venta.cajero.get_full_name|default:venta.cajero.username }}</td>
                     <td class="celda-numerica">S/ {{ venta.total }}</td>
                     <td>
@@ -59,33 +72,12 @@
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="7" class="tabla-vacia">Aún no se registran ventas o ninguna coincide con la búsqueda.</td></tr>
+                <tr><td colspan="8" class="tabla-vacia">Aún no se registran ventas o ninguna coincide con la búsqueda.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 
-    {% if page_obj.has_other_pages %}
-    <div style="margin-top: var(--espacio-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--espacio-sm);">
-        <span style="color: var(--gris-600); font-size: 0.9em;">
-            Mostrando {{ page_obj.start_index }} - {{ page_obj.end_index }} de {{ page_obj.paginator.count }} ventas
-        </span>
-        <div style="display: flex; gap: 5px;">
-            {% if page_obj.has_previous %}
-                <a href="?page=1{% if q %}&q={{ q }}{% endif %}{% if estado_filtro %}&estado={{ estado_filtro }}{% endif %}{% if fecha_inicio %}&fecha_inicio={{ fecha_inicio }}{% endif %}{% if fecha_fin %}&fecha_fin={{ fecha_fin }}{% endif %}" class="boton boton--secundario" style="padding: 5px 10px;">&laquo; Primero</a>
-                <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if estado_filtro %}&estado={{ estado_filtro }}{% endif %}{% if fecha_inicio %}&fecha_inicio={{ fecha_inicio }}{% endif %}{% if fecha_fin %}&fecha_fin={{ fecha_fin }}{% endif %}" class="boton boton--secundario" style="padding: 5px 10px;">Anterior</a>
-            {% endif %}
-
-            <span class="boton" style="background-color: var(--color-primario); color: white; padding: 5px 15px; cursor: default;">
-                {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
-            </span>
-
-            {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if estado_filtro %}&estado={{ estado_filtro }}{% endif %}{% if fecha_inicio %}&fecha_inicio={{ fecha_inicio }}{% endif %}{% if fecha_fin %}&fecha_fin={{ fecha_fin }}{% endif %}" class="boton boton--secundario" style="padding: 5px 10px;">Siguiente</a>
-                <a href="?page={{ page_obj.paginator.num_pages }}{% if q %}&q={{ q }}{% endif %}{% if estado_filtro %}&estado={{ estado_filtro }}{% endif %}{% if fecha_inicio %}&fecha_inicio={{ fecha_inicio }}{% endif %}{% if fecha_fin %}&fecha_fin={{ fecha_fin }}{% endif %}" class="boton boton--secundario" style="padding: 5px 10px;">Último &raquo;</a>
-            {% endif %}
-        </div>
-    </div>
-    {% endif %}
+    {% include 'layouts/_paginacion.html' with pagina=page_obj %}
 </div>
 {% endblock %}

@@ -10,7 +10,15 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+from nucleo import pwa
+
 urlpatterns = [
+    # App instalable (PWA)
+    path('manifest.webmanifest', pwa.manifest, name='manifest'),
+    path('sw.js', pwa.service_worker, name='service_worker'),
+    path('icono-<int:tamano>.png', pwa.icono, name='icono_app'),
+    path('sin-conexion/', pwa.sin_conexion, name='sin_conexion'),
+
     path('admin/', admin.site.urls),
 
     path('', RedirectView.as_view(pattern_name='reportes:panel_principal', permanent=False)),

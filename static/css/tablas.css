@@ -3,6 +3,7 @@
 .tabla-envoltorio {
     overflow-x: auto;
     border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
 }
 
 .tabla-datos {
@@ -17,21 +18,19 @@
     padding: 10px var(--espacio-md);
     font-weight: 600;
     font-size: var(--tamano-fuente-pequena);
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
     color: var(--color-texto-secundario);
-    border-bottom: 2px solid var(--color-borde-oscuro);
+    border-bottom: 1px solid var(--color-borde);
     white-space: nowrap;
 }
 
 .tabla-datos tbody td {
-    padding: 10px var(--espacio-md);
+    padding: 12px var(--espacio-md);
     border-bottom: 1px solid var(--color-borde);
     vertical-align: middle;
 }
 
 .tabla-datos tbody tr:hover {
-    background-color: var(--color-fondo);
+    background-color: var(--color-fondo-encabezado-tabla);
 }
 
 .tabla-datos tbody tr:last-child td {
@@ -41,6 +40,7 @@
 .tabla-datos .celda-numerica {
     text-align: right;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .tabla-datos .celda-acciones {
@@ -57,19 +57,18 @@
 /* Etiquetas de estado dentro de tablas */
 .etiqueta {
     display: inline-block;
-    padding: 2px 9px;
-    font-size: 11.5px;
+    padding: 2px 10px;
+    font-size: 12px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-    border: 1px solid transparent;
+    border-radius: 999px;
+    white-space: nowrap;
 }
 
-.etiqueta--exito { background-color: var(--color-exito-fondo); color: var(--color-exito); border-color: var(--color-exito); }
-.etiqueta--error { background-color: var(--color-error-fondo); color: var(--color-error); border-color: var(--color-error); }
-.etiqueta--advertencia { background-color: var(--color-advertencia-fondo); color: var(--color-advertencia); border-color: var(--color-advertencia); }
-.etiqueta--info { background-color: var(--color-info-fondo); color: var(--color-info); border-color: var(--color-info); }
-.etiqueta--neutro { background-color: var(--color-fondo-encabezado-tabla); color: var(--color-texto-secundario); border-color: var(--color-borde-oscuro); }
+.etiqueta--exito { background-color: var(--color-exito-fondo); color: var(--color-exito); }
+.etiqueta--error { background-color: var(--color-error-fondo); color: var(--color-error); }
+.etiqueta--advertencia { background-color: var(--color-advertencia-fondo); color: var(--color-advertencia); }
+.etiqueta--info { background-color: var(--color-info-fondo); color: var(--color-info); }
+.etiqueta--neutro { background-color: #f2f4f7; color: var(--color-texto-secundario); }
 
 .barra-herramientas-tabla {
     display: flex;
@@ -107,6 +106,7 @@
     .tabla-datos tr {
         margin-bottom: 8px;
         border: 1px solid var(--color-borde);
+        border-radius: var(--radio-borde);
         background-color: var(--color-fondo-tarjeta);
         box-shadow: 0 1px 2px rgba(0,0,0,0.04);
         padding: 10px 12px;
@@ -143,11 +143,9 @@
         margin-bottom: 0;
         white-space: nowrap;
         text-align: left;
-        font-weight: 700;
-        font-size: 11px;
+        font-weight: 600;
+        font-size: 12px;
         color: var(--color-texto-secundario);
-        text-transform: uppercase;
-        letter-spacing: 0.2px;
     }
 
     /* When there's no data-label, hide the ::before */
@@ -169,5 +167,183 @@
     
     .tabla-vacia::before {
         display: none;
+    }
+}
+
+/* =====================================================================
+ * Fila compacta en celulares (tablas con la clase .tabla-compacta)
+ * Muestra solo imagen, nombre y datos clave; el resto se abre con ▾.
+ * ===================================================================== */
+.tabla-datos .celda-resumen {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .tabla-compacta tr {
+        padding: 10px 12px !important;
+    }
+
+    .tabla-compacta td.celda-resumen {
+        display: block !important;
+        padding: 0 !important;
+        border: 0 !important;
+        text-align: left !important;
+    }
+
+    .tabla-compacta td.celda-resumen::before {
+        display: none !important;
+    }
+
+    /* Cerrada: solo el resumen. Abierta: todos los datos y botones */
+    .tabla-compacta tr:not(.fila--abierta) td:not(.celda-resumen):not(.tabla-vacia) {
+        display: none !important;
+    }
+
+    /* Datos que ya se ven en el resumen no se repiten al abrir */
+    .tabla-compacta td.solo-escritorio {
+        display: none !important;
+    }
+
+    .tabla-compacta tr.fila--abierta td.celda-resumen {
+        margin-bottom: 6px;
+        padding-bottom: 10px !important;
+        border-bottom: 1px solid var(--color-borde) !important;
+    }
+
+    .tabla-compacta tr.fila--abierta {
+        box-shadow: 0 4px 16px rgba(16, 24, 40, 0.08);
+        border-color: var(--color-borde-oscuro);
+    }
+
+    .fila-resumen {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    .fila-resumen__imagen {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        object-fit: cover;
+        background: var(--color-primario-suave);
+        color: var(--color-marca-texto);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 16px;
+    }
+
+    .fila-resumen__texto {
+        flex: 1 1 auto;
+        min-width: 0;
+        line-height: 1.3;
+    }
+
+    .fila-resumen__titulo {
+        display: block;
+        font-weight: 600;
+        color: var(--color-texto);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .fila-resumen__datos {
+        display: block;
+        margin-top: 2px;
+        font-size: 13px;
+        color: var(--color-texto-secundario);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .fila-resumen__alerta {
+        color: var(--color-error);
+        font-weight: 700;
+    }
+
+    .fila-resumen__abrir {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 50%;
+        background: var(--color-fondo);
+        color: var(--color-texto-secundario);
+        cursor: pointer;
+    }
+
+    .fila-resumen__abrir svg {
+        width: 20px;
+        height: 20px;
+        transition: transform 0.2s ease;
+    }
+
+    .fila--abierta .fila-resumen__abrir {
+        background: var(--color-primario-claro);
+        color: var(--color-marca-texto);
+    }
+
+    .fila--abierta .fila-resumen__abrir svg {
+        transform: rotate(180deg);
+    }
+}
+
+/* ===== Paginación ===== */
+.paginacion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--espacio-sm);
+    margin-top: var(--espacio-md);
+}
+
+.paginacion__resumen {
+    color: var(--color-texto-secundario);
+    font-size: var(--tamano-fuente-pequena);
+}
+
+.paginacion__botones {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.paginacion__actual {
+    min-width: 56px;
+    text-align: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.paginacion__boton[aria-disabled="true"] {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+@media (max-width: 767px) {
+    .paginacion {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .paginacion__resumen {
+        text-align: center;
+    }
+
+    .paginacion__botones .paginacion__boton {
+        flex: 1 1 0;
+        min-height: 48px;
     }
 }

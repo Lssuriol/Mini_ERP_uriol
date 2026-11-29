@@ -1,0 +1,19 @@
+<div class="grupo-formulario{% if campo.field.widget.input_type == 'checkbox' %} grupo-formulario--casilla{% endif %}{% if campo.errors %} grupo-formulario--error{% endif %}">
+    {% if campo.field.widget.input_type == 'checkbox' %}
+        <label class="casilla" for="{{ campo.id_for_label }}">
+            {{ campo }}
+            <span>
+                <strong>{{ campo.label }}</strong>
+                {% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}
+            </span>
+        </label>
+    {% else %}
+        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {% if campo.name == 'logo' and empresa.logo %}
+            <img src="{{ empresa.logo.url }}" alt="Logo actual" class="configuracion__logo">
+        {% endif %}
+        {{ campo }}
+        {% if campo.help_text %}<div class="texto-ayuda">{{ campo.help_text }}</div>{% endif %}
+    {% endif %}
+    {% if campo.errors %}<div class="texto-error">{{ campo.errors.0 }}</div>{% endif %}
+</div>

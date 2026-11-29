@@ -1,5 +1,5 @@
 """
-Modelos del módulo de Almacén: categorías, productos y movimientos de inventario.
+Modelos del módulo de Almacén: categorías, productos (y variantes), lotes y movimientos.
 
 El control de stock se mantiene en tiempo real mediante el campo
 `stock_actual` de Producto, el cual se actualiza automáticamente
@@ -13,7 +13,7 @@ from nucleo.models import ModeloBase
 
 
 class Categoria(ModeloBase):
-    """Categoría de productos (ej. Abarrotes, Bebidas, Limpieza, Lácteos)."""
+    """Categoría de productos (ej. Abarrotes, Disfraces infantiles, Herramientas)."""
 
     nombre = models.CharField(max_length=100, unique=True, verbose_name='Nombre')
     descripcion = models.TextField(blank=True, verbose_name='Descripción')
@@ -29,13 +29,26 @@ class Categoria(ModeloBase):
 
 
 class Producto(ModeloBase):
-    """Producto del minimarket, con su stock actual controlado en tiempo real."""
+    """
+    Producto (o variante de producto) con su stock controlado en tiempo real.
+
+    Cada variante (ej. talla M de un disfraz) es un Producto propio con su
+    código y su stock, de modo que el POS, las ventas y los movimientos
+    funcionan igual para cualquier rubro de negocio.
+    """
 
     codigo = models.CharField(max_length=30, unique=True, verbose_name='Código / SKU')
     nombre = models.CharField(max_length=150, verbose_name='Nombre')
+    variante = models.CharField(
+        max_length=80, blank=True, verbose_name='Variante',
+        help_text='Talla, color, medida, presentación, etc. Ej.: "Talla M - Rojo".',
+    )
+    marca = models.CharField(max_length=80, blank=True, verbose_name='Marca')
     descripcion = models.TextField(blank=True, verbose_name='Descripción')
+    # Si se borra la categoría, el producto se conserva y queda "Sin categoría"
     categoria = models.ForeignKey(
-        Categoria, on_delete=models.PROTECT, related_name='productos', verbose_name='Categoría',
+        Categoria, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='productos', verbose_name='Categoría',
     )
     imagen = models.ImageField(upload_to='productos/', blank=True, null=True, verbose_name='Imagen')
 
@@ -62,7 +75,22 @@ class Producto(ModeloBase):
         indexes = [models.Index(fields=['codigo']), models.Index(fields=['nombre'])]
 
     def __str__(self):
-        return f'{self.codigo} - {self.nombre}'
+        return f'{self.codigo} - {self.nombre_completo}'
+
+    @property
+    def nombre_completo(self):
+        """Nombre con su variante, para mostrar en POS, tickets y reportes."""
+        return f'{self.nombre} ({self.variante})' if self.variante else self.nombre
+
+    @classmethod
+    def generar_codigo(cls):
+        """Genera un código interno correlativo (P000001...) para productos sin código de barras."""
+        siguiente = (cls.objects.order_by('-id').values_list('id', flat=True).first() or 0) + 1
+        while True:
+            codigo = f'P{siguiente:06d}'
+            if not cls.objects.filter(codigo__iexact=codigo).exists():
+                return codigo
+            siguiente += 1
 
     @property
     def stock_bajo(self):
@@ -98,7 +126,7 @@ class Lote(ModeloBase):
 
     def __str__(self):
         vencimiento = f" (Vence: {self.fecha_vencimiento.strftime('%d/%m/%Y')})" if self.fecha_vencimiento else ""
-        return f"{self.producto.nombre} - Lote: {self.numero_lote or 'N/A'}{vencimiento}"
+        return f"{self.producto.nombre_completo} - Lote: {self.numero_lote or 'N/A'}{vencimiento}"
 
 
 class MovimientoInventario(ModeloBase):
@@ -110,10 +138,10 @@ class MovimientoInventario(ModeloBase):
     """
 
     class TipoMovimiento(models.TextChoices):
-        ENTRADA = 'ENTRADA', 'Entrada de mercadería'
-        SALIDA = 'SALIDA', 'Salida por venta'
-        AJUSTE = 'AJUSTE', 'Ajuste de inventario'
-        MERMA = 'MERMA', 'Merma / producto dañado'
+        ENTRADA = 'ENTRADA', 'Ingreso de mercadería'
+        SALIDA = 'SALIDA', 'Venta'
+        AJUSTE = 'AJUSTE', 'Corrección de stock'
+        MERMA = 'MERMA', 'Producto dañado o perdido'
 
     producto = models.ForeignKey(
         Producto, on_delete=models.PROTECT, related_name='movimientos', verbose_name='Producto',
@@ -135,4 +163,4 @@ class MovimientoInventario(ModeloBase):
         ordering = ['-fecha_creacion']
 
     def __str__(self):
-        return f'{self.get_tipo_movimiento_display()} - {self.producto.nombre} ({self.cantidad})'
+        return f'{self.get_tipo_movimiento_display()} - {self.producto.nombre_completo} ({self.cantidad})'
