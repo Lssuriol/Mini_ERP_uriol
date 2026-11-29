@@ -32,9 +32,16 @@ PREFIJOS_COMPROBANTE = {
 
 
 def _generar_numero_comprobante(tipo_comprobante: str) -> str:
-    """Genera un correlativo simple por tipo de comprobante (ej. B001-000123)."""
+    """Genera el correlativo de la serie (ej. B001-000123).
+
+    Se cuenta por serie: al pasar de la serie de prueba (BBB1) a la real (B001)
+    la numeración empieza en 1, como espera SUNAT.
+    """
     prefijo = PREFIJOS_COMPROBANTE.get(tipo_comprobante, 'NV01')
-    correlativo = Venta.objects.filter(tipo_comprobante=tipo_comprobante).count() + 1
+    correlativo = Venta.objects.filter(
+        tipo_comprobante=tipo_comprobante,
+        numero_comprobante__startswith=f'{prefijo}-',
+    ).count() + 1
     return f'{prefijo}-{correlativo:06d}'
 
 
