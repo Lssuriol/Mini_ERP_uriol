@@ -9,20 +9,22 @@ transacción completa se revierte y NO queda ningún registro a medias:
 ni la venta, ni el detalle, ni la reducción de stock.
 """
 
+import logging
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.utils import timezone
-from django.conf import settings
 
 from almacen.models import MovimientoInventario, Producto
 from almacen.servicios import registrar_movimiento
 
 from nucleo.models import Empresa
 
+from .impuestos import desglosar
 from .models import DetalleVenta, Venta
+
+logger = logging.getLogger(__name__)
 
 PREFIJOS_COMPROBANTE = {
     Venta.TipoComprobante.BOLETA: getattr(settings, 'SERIE_BOLETA', 'B001'),
@@ -32,13 +34,20 @@ PREFIJOS_COMPROBANTE = {
 
 
 def _generar_numero_comprobante(tipo_comprobante: str) -> str:
-    """Genera un correlativo simple por tipo de comprobante (ej. B001-000123)."""
+    """Genera el correlativo de la serie (ej. B001-000123).
+
+    Se cuenta por serie: al pasar de la serie de prueba (BBB1) a la real (B001)
+    la numeración empieza en 1, como espera SUNAT.
+    """
     prefijo = PREFIJOS_COMPROBANTE.get(tipo_comprobante, 'NV01')
-    correlativo = Venta.objects.filter(tipo_comprobante=tipo_comprobante).count() + 1
+    correlativo = Venta.objects.filter(
+        tipo_comprobante=tipo_comprobante,
+        numero_comprobante__startswith=f'{prefijo}-',
+    ).count() + 1
     return f'{prefijo}-{correlativo:06d}'
 
 
-from facturacion.servicios import procesar_emision_electronica
+from facturacion.servicios import emitir_nota_credito, procesar_emision_electronica
 
 @transaction.atomic
 def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_nombre='', cliente_documento='', cliente_email='', comentario='', pos_operador='', pos_tipo_tarjeta='', pos_numero_autorizacion='', pos_ultimos_digitos=''):
@@ -78,12 +87,13 @@ def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_no
         pos_numero_autorizacion=pos_numero_autorizacion,
         pos_ultimos_digitos=pos_ultimos_digitos,
         cajero=cajero,
+        tasa_igv=empresa.tasa_igv,
         subtotal=Decimal('0.00'),
         igv=Decimal('0.00'),
         total=Decimal('0.00'),
     )
 
-    total_venta = Decimal('0.00')
+    lineas = []
 
     for linea in carrito:
         producto = Producto.objects.select_related('categoria').get(pk=linea['producto_id'])
@@ -110,28 +120,24 @@ def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_no
             cantidad=cantidad,
             precio_unitario=producto.precio_venta,
             subtotal_linea=subtotal_linea,
+            afectacion_igv=producto.afectacion_igv,
         )
 
-        total_venta += subtotal_linea
+        lineas.append((None, subtotal_linea, producto.afectacion_igv))
 
-    # El precio de venta se asume con IGV incluido (práctica común en minimarkets).
-    tasa_igv = Decimal(str(settings.IGV_PORCENTAJE))
-    valor_venta = (total_venta / (Decimal('1') + tasa_igv)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-    igv_calculado = total_venta - valor_venta
-
-    venta.subtotal = valor_venta
-    venta.igv = igv_calculado
-    venta.total = total_venta
+    # El precio de venta incluye IGV; solo los productos gravados lo llevan.
+    desglose = desglosar(lineas, venta.tasa_igv)
+    venta.subtotal = desglose.valor_sin_igv
+    venta.igv = desglose.igv
+    venta.total = desglose.total
     venta.save(update_fields=['subtotal', 'igv', 'total'])
 
     # Intentar emitir comprobante electrónico (se hace dentro de la misma petición)
     if empresa.envia_sunat and tipo_comprobante in [Venta.TipoComprobante.BOLETA, Venta.TipoComprobante.FACTURA]:
         try:
             procesar_emision_electronica(venta)
-        except Exception as e:
-            import traceback
-            print("ERROR IN procesar_emision_electronica:", e)
-            traceback.print_exc()
+        except Exception:
+            logger.exception('Error al emitir el comprobante de la venta %s', venta.numero_comprobante)
             # Si falla de forma catastrófica (ej. error de sintaxis), no revertimos la venta de Django.
             # Se registrará como Error en el admin o logs.
             pass
@@ -141,7 +147,14 @@ def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_no
 
 @transaction.atomic
 def anular_venta(*, venta: Venta, usuario, motivo: str):
-    """Anula una venta y repone el stock de todos sus productos, de forma atómica."""
+    """
+    Anula una venta y repone el stock de todos sus productos, de forma atómica.
+
+    Si la boleta o factura ya fue aceptada en SUNAT, además se emite una nota
+    de crédito por "anulación de la operación". Si ese envío falla (por ejemplo,
+    sin internet), la anulación se guarda igual y la nota queda pendiente para
+    reintentarla desde el detalle de la venta.
+    """
     if venta.estado == Venta.Estado.ANULADA:
         raise ValidationError('Esta venta ya se encuentra anulada.')
 
@@ -157,4 +170,10 @@ def anular_venta(*, venta: Venta, usuario, motivo: str):
     venta.estado = Venta.Estado.ANULADA
     venta.motivo_anulacion = motivo
     venta.save(update_fields=['estado', 'motivo_anulacion'])
+
+    if venta.tipo_comprobante in (Venta.TipoComprobante.BOLETA, Venta.TipoComprobante.FACTURA):
+        try:
+            emitir_nota_credito(venta)
+        except Exception:
+            logger.exception('Error al emitir la nota de crédito de la venta %s', venta.numero_comprobante)
     return venta

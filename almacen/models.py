@@ -28,6 +28,14 @@ class Categoria(ModeloBase):
         return self.nombre
 
 
+class AfectacionIGV(models.TextChoices):
+    """Cómo trata SUNAT el IGV de un producto. Casi todo es GRAVADO."""
+
+    GRAVADO = 'GRAVADO', 'Con IGV (lo normal)'
+    EXONERADO = 'EXONERADO', 'Exonerado de IGV'
+    INAFECTO = 'INAFECTO', 'Inafecto (no lleva IGV)'
+
+
 class Producto(ModeloBase):
     """
     Producto (o variante de producto) con su stock controlado en tiempo real.
@@ -64,6 +72,11 @@ class Producto(ModeloBase):
     stock_actual = models.PositiveIntegerField(default=0, verbose_name='Stock actual')
     stock_minimo = models.PositiveIntegerField(default=5, verbose_name='Stock mínimo')
     unidad_medida = models.CharField(max_length=20, default='UND', verbose_name='Unidad de medida')
+    afectacion_igv = models.CharField(
+        max_length=10, choices=AfectacionIGV.choices, default=AfectacionIGV.GRAVADO, verbose_name='IGV',
+        help_text='Casi todos los productos llevan IGV. Cámbialo solo si tu contador te lo indica '
+                  '(por ejemplo: libros, frutas y verduras frescas o ventas en la Amazonía).',
+    )
 
     activo = models.BooleanField(default=True, verbose_name='¿Producto activo?')
     es_perecedero = models.BooleanField(default=False, verbose_name='¿Es perecedero?')

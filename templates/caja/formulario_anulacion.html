@@ -7,6 +7,10 @@
     <div class="alerta alerta--warning">
         Esta acción repondrá automáticamente el stock de todos los productos de la venta
         <strong>{{ venta.numero_comprobante }}</strong> (Total: S/ {{ venta.total }}).
+        {% if enviada_a_sunat %}
+            <br>Como este comprobante ya está en SUNAT, también se enviará una <strong>nota de crédito</strong>
+            para anularlo allí. El motivo que escribas aparecerá en esa nota.
+        {% endif %}
     </div>
 
     <form method="post" class="formulario">

@@ -53,6 +53,9 @@ APIPERU_TOKEN = config('APIPERU_TOKEN', default='')
 
 SERIE_BOLETA = config('SERIE_BOLETA', default='B001')
 SERIE_FACTURA = config('SERIE_FACTURA', default='F001')
+# Series de las notas de crédito (anulaciones). Vacío = la misma serie del comprobante anulado.
+SERIE_NOTA_CREDITO_BOLETA = config('SERIE_NOTA_CREDITO_BOLETA', default='')
+SERIE_NOTA_CREDITO_FACTURA = config('SERIE_NOTA_CREDITO_FACTURA', default='')
 
 # ---------------------------------------------------------------------------
 # Envío de correos electrónicos (Brevo API)
@@ -191,7 +194,6 @@ NOMBRE_SISTEMA = config('NOMBRE_SISTEMA', default='Mini ERP')
 NOMBRE_EMPRESA = config('NOMBRE_EMPRESA', default='Mi Empresa S.A.C.')
 RUC_EMPRESA = config('RUC_EMPRESA', default='00000000000')
 DIRECCION_EMPRESA = config('DIRECCION_EMPRESA', default='')
-IGV_PORCENTAJE = config('IGV_PORCENTAJE', default=0.18, cast=float)
 # Súbelo cada vez que cambien los CSS/JS para que los navegadores carguen la versión nueva
 VERSION_ESTATICOS = '22'
 STOCK_MINIMO_ALERTA = config('STOCK_MINIMO_ALERTA', default=5, cast=int)

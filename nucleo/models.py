@@ -1,5 +1,7 @@
 """Modelos base compartidos entre las aplicaciones del ERP."""
 
+from decimal import Decimal
+
 from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
@@ -17,6 +19,11 @@ METODOS_PAGO = [
     ('TARJETA', 'Tarjeta'),
     ('YAPE_PLIN', 'Yape / Plin'),
     ('TRANSFERENCIA', 'Transferencia bancaria'),
+]
+# Tasas de IGV que acepta el sistema (en %), incluido el IPM
+TASAS_IGV = [
+    (Decimal('18.00'), '18 % (tasa general)'),
+    (Decimal('10.00'), '10 % (restaurantes y hoteles MYPE, Ley 31556)'),
 ]
 validar_color = RegexValidator(r'^#[0-9a-fA-F]{6}$', 'Elige un color válido.')
 
@@ -118,6 +125,13 @@ class Empresa(models.Model):
                   'Desactívalo mientras haces pruebas para no emitir comprobantes reales.',
     )
 
+    tasa_igv = models.DecimalField(
+        max_digits=5, decimal_places=2, default=Decimal('18.00'), choices=TASAS_IGV,
+        verbose_name='Tasa de IGV',
+        help_text='La gran mayoría de negocios paga 18 %. La tasa de 10 % es solo para restaurantes, '
+                  'hoteles y alojamientos que son micro o pequeña empresa (Ley 31556). Consulta a tu contador.',
+    )
+
     imprime_automaticamente = models.BooleanField(
         default=False, verbose_name='Imprimir el ticket automáticamente después de cada venta',
         help_text='Abre la ventana de impresión apenas se registra la venta. Si lo dejas apagado, '
@@ -178,6 +192,11 @@ class Empresa(models.Model):
     def emite_comprobantes_sunat(self):
         """True si se envían boletas o facturas a SUNAT."""
         return self.envia_sunat and (self.emite_boleta or self.emite_factura)
+
+    @property
+    def factor_igv(self):
+        """La tasa de IGV como fracción (0.18 para 18 %)."""
+        return Decimal(self.tasa_igv) / Decimal('100')
 
     @property
     def texto_sobre_principal(self):

@@ -14,7 +14,7 @@ SECCIONES = [
     ]),
     ('Comprobantes que entregas', 'Marca los que usa tu negocio. En la caja solo aparecerán estos.', [
         'emite_boleta', 'emite_factura', 'emite_nota_venta', 'comprobante_predeterminado', 'envia_sunat',
-        'imprime_automaticamente',
+        'tasa_igv', 'imprime_automaticamente',
     ]),
     ('Formas de pago que aceptas', 'En la caja solo aparecerán las que marques.', [
         'acepta_efectivo', 'acepta_tarjeta', 'acepta_yape_plin', 'acepta_transferencia', 'pide_datos_tarjeta',

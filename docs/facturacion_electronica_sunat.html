@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Activar boletas y facturas electrónicas ante SUNAT</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  :root {
+    --tinta: #1d232b; --suave: #4d5866; --tenue: #7a8594;
+    --linea: #dfe3e8; --fondo: #f5f7f9;
+    --marca: #1f4e79; --marca-claro: #e8f0f8;
+    --ok: #1e7a46; --ok-claro: #e7f4ec;
+    --aviso: #9a5b00; --aviso-claro: #fdf3e2;
+    --peligro: #a8261c; --peligro-claro: #fbeae8;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: var(--tinta); background: #fff; }
+  h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 6pt; color: var(--marca); letter-spacing: -0.01em; }
+  h2 { font-size: 14.5pt; margin: 20pt 0 8pt; padding-bottom: 4pt; border-bottom: 2px solid var(--marca); color: var(--marca); break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: var(--fondo); border: 1px solid var(--linea); border-radius: 3px; padding: 0 3px; }
+  .portada { border-left: 6px solid var(--marca); padding: 4pt 0 4pt 14pt; margin-bottom: 14pt; }
+  .subtitulo { font-size: 12pt; color: var(--suave); margin: 0; }
+  .meta { font-size: 9pt; color: var(--tenue); margin-top: 6pt; }
+  .caja { border-radius: 6px; padding: 9pt 12pt; margin: 8pt 0 10pt; break-inside: avoid; }
+  .caja p:last-child, .caja ul:last-child, .caja ol:last-child { margin-bottom: 0; }
+  .caja--info { background: var(--marca-claro); border-left: 4px solid var(--marca); }
+  .caja--ok { background: var(--ok-claro); border-left: 4px solid var(--ok); }
+  .caja--aviso { background: var(--aviso-claro); border-left: 4px solid var(--aviso); }
+  .caja--peligro { background: var(--peligro-claro); border-left: 4px solid var(--peligro); }
+  .caja__titulo { font-weight: 700; margin-bottom: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.5pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 5pt 7pt; border-bottom: 1px solid var(--linea); }
+  th { background: var(--fondo); font-weight: 700; color: var(--suave); font-size: 8.8pt; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr { break-inside: avoid; }
+  .si { color: var(--ok); font-weight: 700; }
+  .no { color: var(--peligro); font-weight: 700; }
+  .paso { display: grid; grid-template-columns: 28pt 1fr; gap: 10pt; margin: 12pt 0; }
+  .paso__num { width: 26pt; height: 26pt; border-radius: 50%; background: var(--marca); color: #fff; font-weight: 700; font-size: 12pt; display: flex; align-items: center; justify-content: center; }
+  .paso__quien { display: inline-block; font-size: 8.5pt; font-weight: 700; color: var(--marca); background: var(--marca-claro); border-radius: 10px; padding: 0 7pt; margin-left: 4pt; vertical-align: 1px; }
+  .paso h3 { margin-top: 3pt; }
+  .resumen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7pt; margin: 8pt 0 6pt; }
+  .resumen div { background: var(--fondo); border: 1px solid var(--linea); border-radius: 6px; padding: 7pt 8pt; font-size: 9pt; }
+  .resumen b { display: block; color: var(--marca); font-size: 15pt; line-height: 1.1; }
+  .casilla { list-style: none; padding-left: 0; }
+  .casilla li { padding-left: 17pt; position: relative; }
+  .casilla li::before { content: ""; position: absolute; left: 0; top: 3pt; width: 9pt; height: 9pt; border: 1.5px solid var(--suave); border-radius: 2px; }
+  .caso { border: 1px solid var(--linea); border-radius: 6px; padding: 8pt 11pt; margin: 8pt 0; break-inside: avoid; }
+  .caso h3 { margin-top: 0; color: var(--marca); }
+  .pie { margin-top: 18pt; padding-top: 8pt; border-top: 1px solid var(--linea); font-size: 8.5pt; color: var(--tenue); }
+  .salto { break-before: page; }
+  a { color: var(--marca); }
+</style>
+</head>
+<body>
+
+<div class="portada">
+  <h1>Cómo activar boletas y facturas electrónicas con validez ante SUNAT</h1>
+  <p class="subtitulo">Guía para dueños de negocio y para quien instala el sistema</p>
+  <p class="meta">Mini ERP · Facturación con Nubefact · Actualizada a noviembre de 2026 (incluye la R.S. N.° 000075-2026/SUNAT)</p>
+</div>
+
+<div class="caja caja--info">
+  <div class="caja__titulo">¿Por qué mi boleta dice «SIN VALOR LEGAL»?</div>
+  <p>Porque el sistema está conectado a la <b>cuenta de prueba (modo demo)</b> de Nubefact. Ese modo sirve para practicar: los comprobantes se ven iguales a los reales, pero <b>no llegan a SUNAT</b> y no sirven ante el cliente ni ante el contador. Esta guía explica cómo pasar al <b>modo real (producción)</b>.</p>
+</div>
+
+<h2>En pocas palabras</h2>
+<div class="resumen">
+  <div><b>1</b>Revisa tu RUC y qué comprobantes te tocan</div>
+  <div><b>2</b>Contrata Nubefact y autorízalo en SUNAT con tu Clave SOL</div>
+  <div><b>3</b>Pide el pase a producción en Nubefact</div>
+  <div><b>4</b>Configura el sistema con los datos reales y haz la primera venta</div>
+</div>
+<p>Todo el proceso suele tomar de <b>1 a 3 días hábiles</b>, sobre todo por la espera entre la autorización en SUNAT y la activación en Nubefact.</p>
+
+<h2>¿Qué comprobantes debe entregar tu negocio?</h2>
+<p>Depende del régimen en el que estás inscrito en el RUC. Lo ves en la <b>Consulta RUC</b> de SUNAT o en tu ficha RUC.</p>
+<table>
+  <thead><tr><th style="width:24%">Tu situación</th><th style="width:12%">Boleta</th><th style="width:12%">Factura</th><th>¿Estás obligado a emitirlas electrónicamente?</th></tr></thead>
+  <tbody>
+    <tr><td><b>Sin RUC</b></td><td class="no">No</td><td class="no">No</td><td>No puedes emitir comprobantes. Primero saca tu RUC. Mientras tanto, la «nota de venta» del sistema es solo un control interno.</td></tr>
+    <tr><td><b>Nuevo RUS</b> (NRUS)</td><td class="si">Sí</td><td class="no">No</td><td>No es obligatorio, pero puedes hacerlo de forma voluntaria. En el NRUS <b>no se emiten facturas</b>. Si sales del NRUS, quedas obligado desde el primer día del mes siguiente.</td></tr>
+    <tr><td><b>Régimen MYPE Tributario</b> (RMT)</td><td class="si">Sí</td><td class="si">Sí</td><td><b>Sí.</b> Si sacaste el RUC desde el 1 de junio de 2026, quedas obligado desde el mismo día de la inscripción.</td></tr>
+    <tr><td><b>Régimen Especial</b> (RER)</td><td class="si">Sí</td><td class="si">Sí</td><td><b>Sí</b>, con la misma regla que el RMT.</td></tr>
+    <tr><td><b>Régimen General</b></td><td class="si">Sí</td><td class="si">Sí</td><td><b>Sí</b>, con la misma regla que el RMT.</td></tr>
+  </tbody>
+</table>
+<div class="caja caja--aviso">
+  <div class="caja__titulo">Qué cambió en 2026</div>
+  <p>Desde el <b>1 de junio de 2026</b> (R.S. N.° 000075-2026/SUNAT), quienes se inscriben en el RMT, el RER o el Régimen General son emisores electrónicos <b>desde el día en que sacan su RUC</b>. Antes había unos meses de plazo. Quienes salen del Nuevo RUS lo son desde el primer día del mes siguiente. Además, quien debía pasar a ser emisor electrónico con las reglas anteriores y aún no lo era, lo es desde el 1 de junio de 2026.</p>
+</div>
+
+<h3>¿Boleta o factura?</h3>
+<ul>
+  <li><b>Boleta:</b> para clientes que son consumidores finales. Si la venta pasa de <b>S/ 700</b>, debes anotar el DNI y el nombre del cliente.</li>
+  <li><b>Factura:</b> para clientes con RUC que la necesitan para su contabilidad. Pide el <b>RUC de 11 dígitos</b> y verifica que esté activo. El sistema no deja emitir una factura sin RUC.</li>
+  <li><b>Nota de venta:</b> no es un comprobante de pago para SUNAT. Úsala solo como control interno. Si tienes RUC, debes entregar boleta o factura.</li>
+</ul>
+
+<h2>Lo que necesitas antes de empezar</h2>
+<ul class="casilla">
+  <li><b>RUC activo y habido.</b> Si figura como «no habido» o «baja», regularízalo primero en SUNAT.</li>
+  <li><b>Clave SOL</b> del titular, o un usuario secundario con permiso para trámites de comprobantes electrónicos.</li>
+  <li><b>Datos de la empresa iguales a la ficha RUC:</b> razón social, nombre comercial y dirección fiscal.</li>
+  <li><b>Cuenta en Nubefact</b> con un plan pagado. El plan de prueba no emite comprobantes reales.</li>
+  <li><b>Correo de contacto</b> al que Nubefact enviará avisos.</li>
+  <li>Si tu negocio <b>vende productos exonerados o inafectos de IGV</b>, o paga una <b>tasa reducida</b> (por ejemplo, en la Amazonía, venta de libros o algunos restaurantes y hoteles), lee «Casos especiales» <b>antes</b> de activar.</li>
+</ul>
+
+<h2>Paso a paso</h2>
+
+<div class="paso"><div class="paso__num">1</div><div>
+  <h3>Revisa tu RUC <span class="paso__quien">Dueño</span></h3>
+  <p>En la Consulta RUC de SUNAT, confirma que el estado sea <b>ACTIVO</b>, la condición <b>HABIDO</b> y anota tu régimen. Con eso, usa la tabla anterior para saber si vas a emitir solo boletas, o boletas y facturas.</p>
+</div></div>
+
+<div class="paso"><div class="paso__num">2</div><div>
+  <h3>Contrata Nubefact <span class="paso__quien">Dueño</span></h3>
+  <p>Nubefact es la empresa que envía tus comprobantes a SUNAT (un proveedor autorizado). Elige un plan según cuántos comprobantes emites al mes. El asesor te dará acceso a tu panel.</p>
+  <p>Pregúntale al asesor si su plan incluye el <b>certificado digital</b> (la «firma» de tus comprobantes). En la mayoría de planes Nubefact firma por ti y no necesitas comprarlo aparte, pero confírmalo.</p>
+</div></div>
+
+<div class="paso"><div class="paso__num">3</div><div>
+  <h3>Autoriza a Nubefact en SUNAT con tu Clave SOL <span class="paso__quien">Dueño</span></h3>
+  <ol>
+    <li>Entra a <b>SUNAT Operaciones en Línea</b> con tu Clave SOL.</li>
+    <li>En <b>Trámites y Consultas</b> → <b>Comprobantes de pago</b>, busca la opción para dar de alta a un proveedor: <b>PSE</b> u <b>OSE</b>, según lo que te indique Nubefact.</li>
+    <li>Registra a <b>NUBEFACT S.A.</b> y confirma.</li>
+    <li>Toma una captura de la constancia y envíala a tu asesor de Nubefact.</li>
+  </ol>
+  <div class="caja caja--peligro">
+    <p><b>Sin esta autorización no se puede pasar a producción.</b> Si se intenta sin ella, SUNAT rechaza todo con el error <b>0154</b> («el proveedor no está autorizado a enviar comprobantes del contribuyente»).</p>
+  </div>
+</div></div>
+
+<div class="paso"><div class="paso__num">4</div><div>
+  <h3>Practica en modo de prueba <span class="paso__quien">Dueño y cajeros</span></h3>
+  <p>Mientras esperas la activación, el sistema sigue con las series de prueba (<code>BBB1</code> para boletas y <code>FFF1</code> para facturas). Practica ventas con boleta y con factura, y revisa que el PDF salga con tus datos. Todos esos comprobantes dicen «SIN VALOR LEGAL», y está bien.</p>
+</div></div>
+
+<div class="paso"><div class="paso__num">5</div><div>
+  <h3>Pide el pase a producción en Nubefact <span class="paso__quien">Dueño</span></h3>
+  <p>En el panel de Nubefact, el «Menú de opciones» muestra el estado de tu cuenta. Pide el pase a producción ahí o a tu asesor. <b>Este cambio no tiene vuelta atrás:</b> desde ese momento todo comprobante que se emita es real.</p>
+  <p>Luego entra a la sección de <b>API / integración</b> del panel y copia la <b>RUTA</b> y el <b>TOKEN</b> que aparezcan para tu cuenta. Entrégaselos solo a la persona que instala el sistema, porque son como la llave de tu facturación.</p>
+</div></div>
+
+<div class="paso"><div class="paso__num">6</div><div>
+  <h3>Configura el sistema con los datos reales <span class="paso__quien">Quien instala</span></h3>
+  <p>En el archivo <code>.env</code> del servidor de este cliente:</p>
+  <table>
+    <thead><tr><th style="width:34%">Variable</th><th>Valor</th></tr></thead>
+    <tbody>
+      <tr><td><code>NUBEFACT_URL</code></td><td>La RUTA de producción que muestra el panel de Nubefact. Es única para cada cuenta.</td></tr>
+      <tr><td><code>NUBEFACT_TOKEN</code></td><td>El TOKEN de producción. Sin token, el sistema solo simula el envío.</td></tr>
+      <tr><td><code>SERIE_BOLETA</code></td><td><code>B001</code>, o la siguiente libre si ya usaste esa serie en otro sistema. Debe empezar con <b>B</b> y tener 4 caracteres.</td></tr>
+      <tr><td><code>SERIE_FACTURA</code></td><td><code>F001</code>, o la siguiente libre. Debe empezar con <b>F</b> y tener 4 caracteres.</td></tr>
+      <tr><td><code>SERIE_NOTA_CREDITO_BOLETA</code><br><code>SERIE_NOTA_CREDITO_FACTURA</code></td><td><i>Opcional.</i> Series de las notas de crédito (anulaciones). Si se dejan vacías, se usa la misma serie del comprobante. Si Nubefact te pide una serie propia, usa por ejemplo <code>BC01</code> (empieza con <b>B</b>) y <code>FC01</code> (empieza con <b>F</b>), y créalas también en el panel de Nubefact.</td></tr>
+    </tbody>
+  </table>
+  <p>Reinicia la aplicación. Con una serie nueva, la numeración empieza en <code>000001</code>.</p>
+  <p>Después, dentro del sistema, en <b>Configuración → Datos de la empresa</b>:</p>
+  <ul>
+    <li>Revisa que la razón social, el RUC y la dirección sean <b>idénticos</b> a la ficha RUC.</li>
+    <li>En «Comprobantes que entregas», activa <b>boleta</b>, y <b>factura</b> solo si tu régimen lo permite.</li>
+    <li>Revisa la <b>tasa de IGV</b>: 18 % para casi todos los negocios.</li>
+    <li>Activa <b>«Enviar boletas y facturas a SUNAT automáticamente»</b>.</li>
+  </ul>
+  <div class="caja caja--aviso">
+    <p><b>Las ventas de prueba siguen en los reportes.</b> Antes de empezar a vender de verdad, borra las ventas de prueba o empieza con una base de datos limpia, para que no inflen las ventas del mes.</p>
+  </div>
+</div></div>
+
+<div class="paso"><div class="paso__num">7</div><div>
+  <h3>Haz la primera venta real y verifícala <span class="paso__quien">Dueño</span></h3>
+  <ol>
+    <li>Haz una venta pequeña con boleta.</li>
+    <li>Abre el PDF: ya <b>no debe decir «SIN VALOR LEGAL»</b> y la serie debe ser la nueva (por ejemplo, <code>B001-000001</code>).</li>
+    <li>En <b>Reportes → Boletas y facturas</b>, el estado debe ser <b>Aceptada</b>.</li>
+    <li>Confírmalo en la <b>Consulta de validez de comprobantes</b> de SUNAT. Las boletas pueden tardar unas horas en aparecer, porque se informan en un resumen diario.</li>
+  </ol>
+  <div class="caja caja--ok"><p>Si los cuatro puntos se cumplen, tu negocio ya emite comprobantes con validez legal.</p></div>
+</div></div>
+
+<h2>Casos especiales</h2>
+
+<div class="caso">
+  <h3>Negocio nuevo, con el RUC recién sacado</h3>
+  <p>Si te inscribiste en el RMT, el RER o el Régimen General desde el 1 de junio de 2026, eres emisor electrónico <b>desde el primer día</b>. Haz los pasos 2, 3 y 5 antes de tu primera venta. Mientras no esté activo, no vendas con comprobantes de prueba como si fueran reales.</p>
+</div>
+
+<div class="caso">
+  <h3>Estás en el Nuevo RUS</h3>
+  <ul>
+    <li>Solo puedes entregar <b>boletas</b> (o tickets). En Configuración deja activada solo la boleta: el sistema ocultará la factura en la caja.</li>
+    <li>La emisión electrónica es voluntaria para ti. Si la activas, sigue esta misma guía.</li>
+    <li>Si cambias al RMT o a otro régimen, desde el primer día del mes siguiente estás obligado y podrás activar facturas.</li>
+  </ul>
+</div>
+
+<div class="caso">
+  <h3>Ya emitías comprobantes electrónicos en otro lugar</h3>
+  <p>Por ejemplo, en el portal de SUNAT (SEE-SOL), en el Facturador SUNAT o con otro proveedor.</p>
+  <ul>
+    <li>Usa <b>series nuevas que nunca hayas usado</b>: si ya usaste <code>B001</code>, empieza con <code>B002</code>. Un mismo número no puede emitirse dos veces.</li>
+    <li>No emitas desde dos sistemas con la misma serie.</li>
+    <li>Avísale a tu contador del cambio de series.</li>
+  </ul>
+</div>
+
+<div class="caso">
+  <h3>Tienes varios locales</h3>
+  <p>Cada instalación del sistema usa una serie de boleta y una de factura. Si cada local tiene su propia instalación, asigna series distintas: <code>B001</code>/<code>F001</code> en el local 1 y <code>B002</code>/<code>F002</code> en el local 2. Varias cajas del mismo local pueden compartir la serie sin problema, porque la numeración la lleva el sistema central.</p>
+</div>
+
+<div class="caso">
+  <h3>Vendes productos exonerados o inafectos, o pagas IGV con tasa reducida</h3>
+  <p>Por ejemplo: negocios en la Amazonía, venta de libros, productos agrícolas sin procesar, o restaurantes y hoteles con tasa reducida.</p>
+  <p><b>Antes de activar, pregúntale a tu contador</b> qué productos no llevan IGV y qué tasa te corresponde. Luego:</p>
+  <ul>
+    <li><b>Productos sin IGV:</b> en <b>Almacén → Productos</b>, edita cada uno y en «IGV del producto» elige <b>Exonerado</b> o <b>Inafecto</b>, según te diga tu contador. Los demás se quedan en «Con IGV».</li>
+    <li><b>Tasa reducida:</b> en <b>Configuración → Datos de la empresa</b>, cambia la «Tasa de IGV» a <b>10 %</b>. Solo es para restaurantes, hoteles y alojamientos que son micro o pequeña empresa y cumplen los requisitos de la Ley 31556.</li>
+  </ul>
+  <p>El ticket y el comprobante mostrarán por separado lo gravado, lo exonerado y lo inafecto. Cada venta guarda la tasa y el tipo de IGV del momento: si luego corriges un producto, las ventas anteriores no cambian.</p>
+  <div class="caja caja--aviso">
+    <p><b>Revisa la primera venta real:</b> abre el PDF y confirma con tu contador que el IGV salga bien. Si un producto estaba mal configurado, anula esa venta (ver el caso siguiente), corrige el producto y vuelve a venderlo.</p>
+  </div>
+</div>
+
+<div class="caso">
+  <h3>Anulas una venta que ya se envió a SUNAT</h3>
+  <p>Anula desde <b>Ventas realizadas → la venta → Anular venta</b> y escribe el motivo. El sistema devuelve el stock, saca la venta de los reportes y <b>envía a SUNAT una nota de crédito</b> (motivo «anulación de la operación») por el total. No tienes que entrar a Nubefact.</p>
+  <ul>
+    <li>En el detalle de la venta verás la nota (por ejemplo, <code>B001-000003</code>) con su estado y los botones para descargar su PDF y XML.</li>
+    <li>Si no había internet, la venta queda anulada igual y aparece el botón <b>«Reintentar anulación en SUNAT»</b>. Púlsalo cuando vuelva la conexión; no se crea una nota repetida.</li>
+    <li>Si la boleta o factura <b>nunca llegó a SUNAT</b> (quedó rechazada o con error), no hace falta nota de crédito: basta con anularla en el sistema, y ya no se enviará.</li>
+    <li>La nota siempre anula la venta completa. Para devolver solo algunos productos, anula la venta y registra de nuevo lo que el cliente se lleva.</li>
+  </ul>
+</div>
+
+<div class="caso">
+  <h3>Se cae el internet o Nubefact no responde</h3>
+  <ul>
+    <li>La venta se guarda igual y el comprobante queda como <b>Pendiente</b> o <b>Error</b>.</li>
+    <li>Cuando vuelva la conexión, ve a <b>Reportes → Boletas y facturas</b> y pulsa <b>Reintentar</b>.</li>
+    <li>Plazos para que lleguen a SUNAT: las <b>facturas</b>, hasta <b>3 días calendario</b> desde su emisión; las <b>boletas</b>, hasta <b>7 días calendario</b> (resumen diario). No dejes pendientes para el último día.</li>
+    <li>Si el problema dura más, SUNAT permite <b>comprobantes de contingencia</b> impresos por una imprenta autorizada, que luego se declaran en SUNAT. Pide orientación a tu contador.</li>
+  </ul>
+</div>
+
+<div class="caso">
+  <h3>Quieres cambiar de proveedor más adelante</h3>
+  <p>Es posible. Repite la autorización del paso 3 con el nuevo proveedor y usa series nuevas. El sistema hoy trabaja con Nubefact; usar otro proveedor necesita un ajuste técnico.</p>
+</div>
+
+<h2>Errores frecuentes</h2>
+<table>
+  <thead><tr><th style="width:36%">Lo que ves</th><th>Qué hacer</th></tr></thead>
+  <tbody>
+    <tr><td>El PDF sigue diciendo «SIN VALOR LEGAL»</td><td>El sistema todavía usa la RUTA o el TOKEN de prueba. Copia los de producción (paso 5) y reinicia la aplicación.</td></tr>
+    <tr><td>Error <b>0154</b>: proveedor no autorizado</td><td>Falta la autorización en SUNAT con la Clave SOL (paso 3), o todavía no se ha procesado. Revísala y espera unas horas.</td></tr>
+    <tr><td>«El documento ya existe»</td><td>Ese número de serie ya se usó. Cambia a una serie nueva (paso 6).</td></tr>
+    <tr><td>Rechazo por el RUC o DNI del cliente</td><td>El RUC no existe o no está activo, o el documento está mal escrito. Corrige los datos y emite una nueva venta.</td></tr>
+    <tr><td>Token inválido o «no autorizado» al enviar</td><td>Se copió mal el TOKEN o se cambió en el panel. Cópialo de nuevo, sin espacios.</td></tr>
+    <tr><td>Comprobante en «Pendiente» por horas</td><td>Revisa la conexión a internet y usa <b>Reintentar</b>. Si continúa, consulta el panel de Nubefact.</td></tr>
+  </tbody>
+</table>
+
+<h2>Normas y fuentes</h2>
+<ul>
+  <li><b>Resolución de Superintendencia N.° 000075-2026/SUNAT</b> (29 de abril de 2026, vigente desde el 1 de junio de 2026): designación de emisores electrónicos desde la inscripción en el RUC y al salir del Nuevo RUS.</li>
+  <li>Resoluciones de Superintendencia N.° 155-2017/SUNAT y N.° 279-2019/SUNAT, modificadas por la anterior.</li>
+  <li>Orientación SUNAT sobre boleta electrónica y resumen diario: <i>orientacion.sunat.gob.pe</i>.</li>
+  <li>Centro de ayuda de Nubefact, sección «Producción» (alta en SUNAT y pase a producción): <i>ayuda.nubefact.com</i>.</li>
+</ul>
+
+<p class="pie">Esta guía es una orientación práctica para usar el sistema y no reemplaza la asesoría de un contador. Las normas tributarias y los procedimientos de los proveedores pueden cambiar: ante una duda sobre tu caso, consulta a tu contador o a SUNAT (0-801-12-100).</p>
+
+</body>
+</html>

@@ -1,6 +1,9 @@
 """Vistas de la app núcleo."""
 
+from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
 
 from .decoradores import solo_administrador
@@ -39,3 +42,21 @@ def datos_empresa(request):
         'formulario': formulario, 'empresa': empresa, 'presets_rubro': presets, 'paletas': PALETAS,
     }
     return render(request, 'nucleo/datos_empresa.html', contexto)
+
+
+@login_required
+def manual_uso(request):
+    """Manual de uso del sistema, para todos los usuarios."""
+    return render(request, 'nucleo/manual.html', {'empresa': Empresa.actual()})
+
+
+@solo_administrador
+def guia_facturacion(request):
+    """Abre en el navegador la guía PDF para activar boletas y facturas electrónicas."""
+    ruta = settings.BASE_DIR / 'docs' / 'facturacion_electronica_sunat.pdf'
+    if not ruta.exists():
+        raise Http404('La guía no está disponible.')
+    return FileResponse(
+        open(ruta, 'rb'), content_type='application/pdf',
+        filename='guia_facturacion_electronica.pdf', as_attachment=False,
+    )

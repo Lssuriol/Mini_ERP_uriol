@@ -81,7 +81,10 @@ Abre `.env` y configura los siguientes valores esenciales:
 | `SUPABASE_S3_ACCESS_KEY_ID` | *(Opcional)* Access Key ID de Supabase S3. |
 | `SUPABASE_S3_SECRET_ACCESS_KEY` | *(Opcional)* Secret Key de Supabase S3. |
 | `BREVO_API_KEY` | Credencial para el envío de correos. |
-| `NUBEFACT_TOKEN` | Token para emisión de comprobantes a SUNAT. |
+| `NUBEFACT_URL` | RUTA de la cuenta de Nubefact (es única por cuenta; se copia del panel de Nubefact). |
+| `NUBEFACT_TOKEN` | Token para emisión de comprobantes a SUNAT. Si está vacío, el envío se **simula**. |
+| `SERIE_BOLETA`, `SERIE_FACTURA` | Series de comprobantes. En pruebas `BBB1` / `FFF1`; en producción `B001` / `F001` (o la siguiente libre). La numeración es por serie y empieza en 1. |
+| `SERIE_NOTA_CREDITO_BOLETA`, `SERIE_NOTA_CREDITO_FACTURA` | *(Opcional)* Series de las notas de crédito que anulan boletas (empieza con B) y facturas (empieza con F). Vacío = la misma serie del comprobante anulado. |
 | `NOMBRE_EMPRESA`, `RUC_EMPRESA`, `DIRECCION_EMPRESA`, `NOMBRE_SISTEMA` | Datos **iniciales** de la empresa. Solo se usan la primera vez que arranca el sistema; después se editan desde la interfaz. |
 
 ### 5. Migraciones y Datos Semilla
@@ -116,10 +119,49 @@ El sistema se distribuye con el modelo **una instalación por cliente** (*single
 2. Crear una base de datos nueva para el cliente (por ejemplo, un proyecto nuevo en Supabase) y su bucket de imágenes.
 3. Configurar su `.env`: `DATABASE_URL`, `DJANGO_SECRET_KEY` propia, `DJANGO_ALLOWED_HOSTS`, credenciales de Nubefact, series de comprobantes (`SERIE_BOLETA`, `SERIE_FACTURA`), Brevo y los datos iniciales de la empresa.
 4. Ejecutar `python manage.py migrate` y `python seed.py`.
-5. Ingresar como administrador y completar **Administración → Datos de la empresa** (razón social, nombre comercial, RUC, dirección, teléfono, correo, eslogan, logo y nombre del sistema).
+5. Ingresar como administrador y completar **Configuración → Datos de la empresa** (razón social, nombre comercial, RUC, dirección, teléfono, correo, eslogan, logo, rubro, comprobantes, formas de pago y colores).
+6. Cuando el cliente quiera emitir comprobantes reales, seguir la [guía de facturación electrónica](docs/facturacion_electronica_sunat.pdf).
 
 ### Actualizaciones
 Las mejoras se publican en este repositorio y cada instalación se actualiza con `git pull` (o un redeploy) seguido de `python manage.py migrate`.
+
+---
+
+## 🧾 Boletas y Facturas con Validez Legal (SUNAT)
+
+Una instalación nueva emite en **modo de prueba**: con la cuenta demo de Nubefact, los PDF dicen «SIN VALOR LEGAL» y nada llega a SUNAT. Para activar los comprobantes reales hay una guía paso a paso pensada para entregar al cliente:
+
+📄 **[docs/facturacion_electronica_sunat.pdf](docs/facturacion_electronica_sunat.pdf)** (fuente editable: [docs/facturacion_electronica_sunat.html](docs/facturacion_electronica_sunat.html))
+
+Dentro del sistema, el administrador la abre desde **Mi perfil → Ayuda**. Ahí mismo todos los usuarios tienen el **Manual de uso** del sistema (`/configuracion/ayuda/manual/`, plantilla `templates/nucleo/manual.html`): si agregas o cambias una función, actualiza también el manual.
+
+Incluye qué comprobantes corresponden según el régimen (sin RUC, Nuevo RUS, RMT, RER, General), la obligación vigente desde el 1 de junio de 2026 (R.S. N.° 000075-2026/SUNAT), la autorización de Nubefact con Clave SOL, el pase a producción, la configuración del sistema, casos especiales (negocio nuevo, ya emitía en otro sistema, varios locales, IGV exonerado, anulaciones, caídas de internet) y errores frecuentes.
+
+Resumen para quien instala:
+1. El cliente autoriza a Nubefact en SUNAT con su Clave SOL y pide el **pase a producción** (no tiene vuelta atrás).
+2. En el `.env`: `NUBEFACT_URL` y `NUBEFACT_TOKEN` de producción, y series nuevas (`SERIE_BOLETA=B001`, `SERIE_FACTURA=F001`). Reiniciar.
+3. En **Configuración → Datos de la empresa**: datos idénticos a la ficha RUC, comprobantes según su régimen y «Enviar boletas y facturas a SUNAT automáticamente» activado.
+4. Borrar las ventas de prueba o empezar con una base limpia, y verificar la primera venta real (estado *Aceptada* en **Boletas y facturas**).
+
+**IGV por producto y tasa del negocio:**
+- Cada producto tiene su **IGV**: *Con IGV* (lo normal), *Exonerado* o *Inafecto*. Se envía a Nubefact como `tipo_de_igv` 1, 8 o 9, y el ticket separa *Op. gravada*, *Op. exonerada* y *Op. inafecta*.
+- La **tasa de IGV** se elige en **Configuración → Datos de la empresa**: 18 % (general) o 10 % (restaurantes y hoteles MYPE, Ley 31556). Cada venta guarda la tasa y la afectación de sus productos, así que cambiarlas después no altera las ventas ya hechas. (La variable `IGV_PORCENTAJE` del `.env` ya no se usa.)
+- Los totales de la venta, el ticket, el correo y el envío a Nubefact salen del mismo cálculo (`caja/impuestos.py`).
+
+**Anulaciones:**
+- Al anular una venta cuya boleta o factura ya fue **aceptada**, el sistema emite sola una **nota de crédito** (tipo 01, «anulación de la operación») por el total y guarda su estado y sus enlaces (PDF, XML, CDR). Se ve en el detalle de la venta.
+- Si no hay internet, la venta queda anulada igual y la nota queda pendiente con el botón **«Reintentar anulación en SUNAT»**. El reintento usa el mismo número, así que no se duplica.
+- Si el comprobante había quedado *Pendiente* o con *Error*, antes de anular se pregunta a Nubefact si en realidad sí llegó. Si nunca llegó, no se emite nota y ya no se vuelve a enviar.
+- Serie de la nota: por defecto la misma del comprobante (`B001`, `F001`…). Si Nubefact exige una serie propia para notas de crédito, defínela con `SERIE_NOTA_CREDITO_BOLETA` (debe empezar con **B**) y `SERIE_NOTA_CREDITO_FACTURA` (debe empezar con **F**), por ejemplo `BC01` y `FC01`.
+
+**Limitaciones actuales:**
+- No hay comunicación de baja ni notas de crédito parciales (devolver solo algunos productos): la anulación siempre es por el total.
+- No se manejan ventas gratuitas (bonificaciones), exportaciones, percepciones ni detracciones.
+
+Para regenerar el PDF después de editar el HTML (Windows):
+```powershell
+& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --no-pdf-header-footer --print-to-pdf="$PWD\docs\facturacion_electronica_sunat.pdf" "file:///$($PWD -replace '\\','/')/docs/facturacion_electronica_sunat.html"
+```
 
 ---
 
