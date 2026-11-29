@@ -1,0 +1,4 @@
+- generic [ref=f1e2]:
+  - heading "Sin conexión" [level=1] [ref=f1e11]
+  - paragraph [ref=f1e12]: Revisa tu internet e inténtalo de nuevo.
+  - button "Reintentar" [ref=f1e13] [cursor=pointer]

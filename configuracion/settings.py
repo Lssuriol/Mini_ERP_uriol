@@ -195,5 +195,15 @@ NOMBRE_EMPRESA = config('NOMBRE_EMPRESA', default='Mi Empresa S.A.C.')
 RUC_EMPRESA = config('RUC_EMPRESA', default='00000000000')
 DIRECCION_EMPRESA = config('DIRECCION_EMPRESA', default='')
 # Súbelo cada vez que cambien los CSS/JS para que los navegadores carguen la versión nueva
-VERSION_ESTATICOS = '22'
+VERSION_ESTATICOS = '25'
+
+# ---------------------------------------------------------------------------
+# Soporte técnico: datos de quien instala y mantiene el sistema.
+# Se muestran en Mi perfil, el manual, la pantalla de ingreso y las páginas de error.
+# Si están vacíos, no se muestra nada.
+# ---------------------------------------------------------------------------
+SOPORTE_NOMBRE = config('SOPORTE_NOMBRE', default='')
+SOPORTE_WHATSAPP = config('SOPORTE_WHATSAPP', default='')  # celular, ej.: 987654321 o 51987654321
+SOPORTE_EMAIL = config('SOPORTE_EMAIL', default='')
+SOPORTE_HORARIO = config('SOPORTE_HORARIO', default='')  # ej.: Lunes a sábado, 8 a. m. a 8 p. m.
 STOCK_MINIMO_ALERTA = config('STOCK_MINIMO_ALERTA', default=5, cast=int)

@@ -32,6 +32,9 @@ PREFIJOS_COMPROBANTE = {
     Venta.TipoComprobante.NOTA_VENTA: 'NV01',
 }
 
+# Desde este total (sin incluir) la boleta debe llevar DNI y nombre del cliente.
+MONTO_BOLETA_CON_DOCUMENTO = Decimal('700.00')
+
 
 def _generar_numero_comprobante(tipo_comprobante: str) -> str:
     """Genera el correlativo de la serie (ej. B001-000123).
@@ -130,6 +133,17 @@ def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_no
     venta.subtotal = desglose.valor_sin_igv
     venta.igv = desglose.igv
     venta.total = desglose.total
+
+    # SUNAT: una boleta de más de S/ 700 debe identificar al cliente.
+    # Se valida antes de guardar y de enviar; si falla, se revierte todo (stock incluido).
+    if tipo_comprobante == Venta.TipoComprobante.BOLETA and venta.total > MONTO_BOLETA_CON_DOCUMENTO:
+        documento = (cliente_documento or '').strip()
+        nombre = (cliente_nombre or '').strip()
+        if not (documento.isdigit() and len(documento) in (8, 11)) or not nombre or nombre.lower() == 'cliente varios':
+            raise ValidationError(
+                f'Boletas de más de S/ {MONTO_BOLETA_CON_DOCUMENTO:.0f} necesitan el DNI y el nombre del cliente.'
+            )
+
     venta.save(update_fields=['subtotal', 'igv', 'total'])
 
     # Intentar emitir comprobante electrónico (se hace dentro de la misma petición)

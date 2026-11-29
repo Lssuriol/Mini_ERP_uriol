@@ -11,6 +11,7 @@ import json
 from decimal import Decimal
 from unittest import mock
 
+from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 
 from almacen.models import AfectacionIGV, Producto
@@ -326,6 +327,31 @@ class NotaCreditoTests(BaseFacturacion):
         venta = self._vender([{'producto_id': self.gravado.id, 'cantidad': 1}], tipo=Venta.TipoComprobante.NOTA_VENTA)
         anular_venta(venta=venta, usuario=self.cajero, motivo='x')
         self.assertFalse(NotaCreditoElectronica.objects.exists())
+
+    def test_boleta_de_mas_de_700_sin_dni_no_se_registra(self):
+        caro = self._producto('C1', '701.00', AfectacionIGV.GRAVADO)
+        with self.assertRaisesMessage(ValidationError, 'DNI'):
+            self._vender([{'producto_id': caro.id, 'cantidad': 1}])
+        caro.refresh_from_db()
+        self.assertEqual(caro.stock_actual, 50)
+        self.assertFalse(Venta.objects.exists())
+        with self.assertRaises(ValidationError):  # documento sin nombre
+            self._vender([{'producto_id': caro.id, 'cantidad': 1}], cliente_documento='12345678')
+
+    def test_boleta_de_mas_de_700_con_dni_si_se_registra(self):
+        caro = self._producto('C1', '701.00', AfectacionIGV.GRAVADO)
+        venta = self._vender([{'producto_id': caro.id, 'cantidad': 1}],
+                             cliente_nombre='Ana Pérez', cliente_documento='12345678')
+        self.assertEqual(venta.total, D('701.00'))
+
+    def test_boleta_de_700_justos_no_pide_dni(self):
+        tope = self._producto('T1', '700.00', AfectacionIGV.GRAVADO)
+        self.assertEqual(self._vender([{'producto_id': tope.id, 'cantidad': 1}]).total, D('700.00'))
+
+    def test_boleta_con_ruc_se_envia_como_ruc(self):
+        venta = self._vender(cliente_nombre='Empresa SAC', cliente_documento='20123456789')
+        payload = NubefactAdapter()._payload_base(venta, tipo_de_comprobante=2, serie='B001', numero=1, fecha=None)
+        self.assertEqual(payload['cliente_tipo_de_documento'], 6)
 
     def test_sin_token_se_simula(self):
         # Sin token aunque el .env de la instalación tenga uno: nunca llamar a Nubefact en pruebas

@@ -18,12 +18,14 @@
     <h2 style="color: var(--color-texto); margin-bottom: 15px; font-size: 1.5rem;">Ocurrió un error inesperado</h2>
     
     <p class="texto-secundario" style="margin-bottom: 30px; font-size: 1.1rem; line-height: 1.5;">
-        Lo sentimos, el servidor encontró un problema interno y no pudo completar tu solicitud. 
-        Nuestro equipo ha sido notificado. Por favor, intenta de nuevo más tarde.
+        No se pudo completar lo que pediste. Vuelve a intentarlo en unos minutos.
     </p>
     
     <div>
         <a href="{% url 'reportes:panel_principal' %}" class="boton boton--primario">Volver al inicio</a>
+    </div>
+    <div style="margin-top: 30px;">
+        {% include 'nucleo/_soporte.html' with texto='Si el error se repite, avisa a soporte técnico qué estabas haciendo y a qué hora ocurrió.' %}
     </div>
 </div>
 {% endblock %}

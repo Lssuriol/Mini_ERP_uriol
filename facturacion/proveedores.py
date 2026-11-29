@@ -84,7 +84,11 @@ class NubefactAdapter:
         items, totales = self._items_y_totales(venta)
         es_factura = venta.tipo_comprobante == Venta.TipoComprobante.FACTURA
         # Tipo documento cliente: 6 = RUC, 1 = DNI, - = Varios
-        tipo_doc_cliente = 6 if es_factura else (1 if venta.cliente_documento else '-')
+        documento = venta.cliente_documento or ''
+        if es_factura or len(documento) == 11:
+            tipo_doc_cliente = 6
+        else:
+            tipo_doc_cliente = 1 if documento else '-'
         return {
             "operacion": "generar_comprobante",
             "tipo_de_comprobante": tipo_de_comprobante,

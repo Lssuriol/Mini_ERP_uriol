@@ -1,0 +1,18 @@
+{% load soporte %}{% contacto_soporte as soporte %}{% if soporte %}
+{% if compacto %}
+<p class="soporte-compacto">¿No puedes ingresar o algo no funciona?
+    {% if soporte.whatsapp_url %}<a href="{{ soporte.whatsapp_url }}" target="_blank" rel="noopener">Escribe a soporte técnico por WhatsApp</a>{% else %}<a href="{{ soporte.email_url }}">Escribe a soporte técnico</a>{% endif %}
+</p>
+{% else %}
+<div class="soporte" id="soporte">
+    <p class="soporte__titulo">Soporte técnico{% if soporte.nombre %}: {{ soporte.nombre }}{% endif %}</p>
+    <p class="soporte__texto">{{ texto|default:'Si algo no funciona o tienes una duda que el manual no resuelve, comunícate con quien instaló el sistema.' }}</p>
+    <div class="soporte__acciones">
+        {% if soporte.whatsapp_url %}<a href="{{ soporte.whatsapp_url }}" target="_blank" rel="noopener" class="boton boton--primario">Escribir por WhatsApp</a>
+        <a href="{{ soporte.telefono_url }}" class="boton boton--secundario">Llamar al {{ soporte.telefono }}</a>{% endif %}
+        {% if soporte.email_url %}<a href="{{ soporte.email_url }}" class="boton boton--secundario">Enviar correo a {{ soporte.email }}</a>{% endif %}
+    </div>
+    {% if soporte.horario %}<p class="soporte__horario">Horario de atención: {{ soporte.horario }}</p>{% endif %}
+</div>
+{% endif %}
+{% endif %}

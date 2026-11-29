@@ -244,6 +244,20 @@ function registrarVenta() {
         }
     }
 
+    // SUNAT: boleta de más de S/ 700 → DNI y nombre del cliente
+    var totalCarrito = carritoVenta.reduce(function (suma, l) { return suma + l.precio_venta * l.cantidad; }, 0);
+    if (tipoComprobante === 'BOLETA' && Math.round(totalCarrito * 100) > 70000) {
+        var documentoValido = /^(\d{8}|\d{11})$/.test(clienteDocumento);
+        if (!documentoValido || !clienteNombre || clienteNombre.toLowerCase() === 'cliente varios') {
+            mensajeEstado.textContent = 'Boletas de más de S/ 700 necesitan el DNI y el nombre del cliente.';
+            mensajeEstado.className = 'alerta alerta--error';
+            var datosClienteBoleta = document.getElementById('pos-datos-cliente');
+            if (datosClienteBoleta) datosClienteBoleta.open = true;
+            document.getElementById(documentoValido ? 'id_cliente_nombre' : 'id_cliente_documento').focus();
+            return;
+        }
+    }
+
     var metodoPago = document.getElementById('id_metodo_pago').value;
 
     if (metodoPago === 'TARJETA' && document.getElementById('pos-modal-tarjeta')) {

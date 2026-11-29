@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static soporte %}
 {% block titulo %}Manual de uso{% endblock %}
 {% block titulo_pagina %}Manual de uso{% endblock %}
 
@@ -10,270 +10,507 @@
 {% block contenido %}
 <div class="manual">
 
-<div class="manual__acciones no-imprimir">
-    <a href="{% url 'usuarios:mi_perfil' %}" class="boton boton--secundario boton--pequeno">← Volver a Mi perfil</a>
-    <button type="button" onclick="window.print()" class="boton boton--secundario boton--pequeno">Imprimir manual</button>
-    {% if user.es_administrador %}
-    <a href="{% url 'nucleo:guia_facturacion' %}" target="_blank" rel="noopener" class="boton boton--secundario boton--pequeno">Guía de boletas y facturas (PDF)</a>
-    {% endif %}
-</div>
-
-<header class="tarjeta manual__portada">
-    <h1>Cómo usar {{ nombre_empresa }}</h1>
-    <p>Esta guía explica todo lo que puedes hacer en el sistema: vender, controlar tu stock, revisar tus reportes y configurar tu negocio.</p>
-    <div class="alerta alerta--info">
-        Entraste como <strong>{{ user.get_rol_display }}</strong>.
-        {% if user.es_administrador %}Puedes usar todas las secciones del sistema.
-        {% elif user.es_cajero %}Puedes vender, ver las ventas y los reportes de ventas.
-        {% else %}Puedes manejar los productos, el stock y sus reportes.{% endif %}
-        Cada parte de este manual indica quién la puede usar.
+<header class="manual__cabecera">
+    <div>
+        <p class="manual__sobretitulo">{{ nombre_empresa }}</p>
+        <h1>Manual de uso del sistema</h1>
+        <p class="manual__bajada">Guía paso a paso para vender, controlar el inventario, revisar reportes y configurar el negocio.</p>
+    </div>
+    <div class="manual__acciones no-imprimir">
+        <a href="{% url 'usuarios:mi_perfil' %}" class="boton boton--secundario boton--pequeno">Volver a Mi perfil</a>
+        <button type="button" onclick="window.print()" class="boton boton--secundario boton--pequeno">Imprimir o guardar en PDF</button>
+        {% contacto_soporte as soporte %}{% if soporte %}<a href="#soporte-tecnico" class="boton boton--secundario boton--pequeno">Soporte técnico</a>{% endif %}
+        {% if user.es_administrador %}
+        <a href="{% url 'nucleo:guia_facturacion' %}" target="_blank" rel="noopener" class="boton boton--secundario boton--pequeno">Guía de facturación electrónica</a>
+        {% endif %}
     </div>
 </header>
 
-<nav class="tarjeta manual__indice" aria-label="Contenido del manual">
-    <h2>Contenido</h2>
-    <ol>
-        <li><a href="#primeros-pasos">Primeros pasos</a></li>
-        <li><a href="#vender">Vender</a></li>
-        <li><a href="#ventas-realizadas">Ventas realizadas: reimprimir, enviar y anular</a></li>
-        <li><a href="#productos">Productos</a></li>
-        <li><a href="#ingresos-salidas">Ingresos y salidas de mercadería</a></li>
-        <li><a href="#categorias">Categorías</a></li>
-        <li><a href="#vencimientos">Vencimientos</a></li>
-        <li><a href="#reportes">Reportes</a></li>
-        <li><a href="#boletas-facturas">Boletas y facturas electrónicas (SUNAT)</a></li>
-        <li><a href="#configuracion">Configuración del negocio</a></li>
-        <li><a href="#usuarios">Usuarios</a></li>
-        <li><a href="#problemas">Problemas frecuentes</a></li>
-    </ol>
+<div class="manual__cuerpo">
+
+<nav class="manual__indice" aria-label="Contenido del manual">
+    <details open>
+        <summary>Contenido</summary>
+        <ol>
+            <li><a href="#primeros-pasos">Primeros pasos</a></li>
+            <li><a href="#vender">Registrar una venta</a></li>
+            <li><a href="#ventas-realizadas">Ventas realizadas</a></li>
+            <li><a href="#anular">Anular una venta</a></li>
+            <li><a href="#productos">Productos</a></li>
+            <li><a href="#ingresos-salidas">Ingresos y salidas</a></li>
+            <li><a href="#vencimientos">Vencimientos</a></li>
+            <li><a href="#reportes">Reportes</a></li>
+            <li><a href="#boletas-facturas">Boletas y facturas (SUNAT)</a></li>
+            <li><a href="#configuracion">Configuración del negocio</a></li>
+            <li><a href="#usuarios">Usuarios</a></li>
+            <li><a href="#celular">Uso en el celular</a></li>
+            <li><a href="#problemas">Problemas frecuentes y soporte</a></li>
+        </ol>
+    </details>
 </nav>
 
+<article class="manual__contenido">
+
+<p class="manual__rol">Ingresaste como <b>{{ user.get_rol_display }}</b>.
+    {% if user.es_administrador %}Tienes acceso a todas las secciones.
+    {% elif user.es_cajero %}Tienes acceso a ventas y reportes de ventas.
+    {% else %}Tienes acceso a productos, inventario y sus reportes.{% endif %}
+    Cada capítulo indica qué roles pueden usarlo. Haz clic en cualquier imagen para verla en tamaño completo.</p>
+
 <!-- 1 ------------------------------------------------------------------ -->
-<section class="tarjeta manual__seccion" id="primeros-pasos">
-    <h2>1. Primeros pasos <span class="manual__quien">Todos</span></h2>
+<section class="capitulo" id="primeros-pasos">
+    <h2><span class="capitulo__num">1</span> Primeros pasos</h2>
+    <p class="capitulo__roles">Disponible para: todos los roles</p>
 
-    <h3>Entrar y salir</h3>
-    <p>Entra con el usuario y la contraseña que te dio el administrador. Para salir, usa <b>Salir</b> (arriba a la derecha) o <b>Cerrar sesión</b> en el menú. Si compartes la computadora, sal siempre al terminar tu turno: así cada venta queda registrada a tu nombre.</p>
+    <h3>1.1 Ingresar al sistema</h3>
+    <p>Escribe el usuario y la contraseña que te entregó el administrador y pulsa <b>Ingresar</b>. Cada persona debe usar su propio usuario: así cada venta y cada movimiento de stock queda registrado a su nombre.</p>
+    <figure class="figura figura--angosta">
+        <a href="{% static 'img/manual/ingresar.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/ingresar.png' %}" alt="Pantalla de ingreso con los campos Usuario y Contraseña" width="520" height="400" loading="lazy"></a>
+        <figcaption>Figura 1. Pantalla de ingreso.</figcaption>
+    </figure>
+    <p>Para salir, pulsa <b>Salir</b> en la esquina superior derecha. Hazlo siempre al terminar tu turno si la computadora es compartida.</p>
 
-    <h3>Qué puede hacer cada persona</h3>
-    <p>Cada usuario tiene un <b>rol</b>. El menú solo muestra lo que tu rol puede usar.</p>
-    <div class="manual__tabla">
-    <table>
+    <h3>1.2 Pantalla de inicio</h3>
+    <p>Después de ingresar verás el resumen del día.</p>
+    <figure class="figura">
+        <a href="{% static 'img/manual/inicio.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/inicio.png' %}" alt="Pantalla de inicio con menú lateral, indicadores del día, gráfico y productos por reponer" width="1440" height="780" loading="lazy"></a>
+        <figcaption>Figura 2. Pantalla de inicio.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Menú.</b> Da acceso a todas las secciones. Solo aparecen las que tu rol puede usar. El número junto a «Productos» indica cuántos están por agotarse.</li>
+        <li><b>Indicadores del día:</b> lo vendido, la ganancia estimada, el número de ventas y los productos por reponer. Las ventas anuladas no se cuentan.</li>
+        <li><b>Ventas de los últimos 7 días</b>, para comparar un día con otro.</li>
+        <li><b>Productos por reponer:</b> los que llegaron a su stock mínimo. Desde aquí puedes sumarles stock.</li>
+    </ol>
+
+    <h3>1.3 Roles de usuario</h3>
+    <table class="tabla-manual">
         <thead><tr><th>Rol</th><th>Puede usar</th></tr></thead>
         <tbody>
-            <tr><td><b>Administrador</b></td><td>Todo: ventas, inventario, reportes, configuración y usuarios.</td></tr>
-            <tr><td><b>Cajero</b></td><td>Vender, ver y anular ventas, y los reportes de ventas.</td></tr>
-            <tr><td><b>Inventario</b></td><td>Productos, ingresos y salidas, categorías, vencimientos y los reportes de productos.</td></tr>
+            <tr><td>Administrador</td><td>Todas las secciones: ventas, inventario, reportes, configuración y usuarios.</td></tr>
+            <tr><td>Cajero</td><td>Vender, consultar y anular ventas, y los reportes de ventas.</td></tr>
+            <tr><td>Inventario</td><td>Productos, ingresos y salidas, categorías, vencimientos y los reportes de productos.</td></tr>
         </tbody>
     </table>
-    </div>
-
-    <h3>El menú</h3>
-    <ul>
-        <li><b>En la computadora</b>, el menú está a la izquierda. Si pasas el mouse sobre una opción, aparece una breve explicación.</li>
-        <li><b>En el celular</b>, abajo tienes los accesos rápidos (Inicio, Vender, Ventas…) y el botón <b>Más</b> abre el menú completo.</li>
-        <li><b>Inicio</b> muestra el resumen del día: lo vendido, la ganancia estimada, los productos por reponer y las últimas ventas.</li>
-    </ul>
-
-    <h3>Usarlo como aplicación</h3>
-    <p>Puedes instalar el sistema en el celular o la computadora para abrirlo como una app. En Chrome o Edge, abre el menú del navegador y elige <b>Instalar aplicación</b> (en el iPhone, en Safari: <b>Compartir → Agregar a inicio</b>). Necesitas internet para usarlo.</p>
 </section>
 
 <!-- 2 ------------------------------------------------------------------ -->
-<section class="tarjeta manual__seccion" id="vender">
-    <h2>2. Vender <span class="manual__quien">Administrador · Cajero</span></h2>
-    <p>Entra a <b>Vender</b>. La pantalla tiene dos pasos.</p>
+<section class="capitulo" id="vender">
+    <h2><span class="capitulo__num">2</span> Registrar una venta</h2>
+    <p class="capitulo__roles">Disponible para: Administrador, Cajero</p>
 
-    <h3>Paso 1: agrega los productos</h3>
-    <ul>
-        <li><b>Escribe</b> parte del nombre, la marca o el código en el buscador y elige el producto de la lista (con el mouse, o con las flechas y <b>Enter</b>). Solo aparecen productos activos y con stock.</li>
-        <li><b>Con lector de código de barras:</b> haz clic en el buscador y pasa el producto por el lector. Se agrega solo.</li>
-        <li><b>Con la cámara</b> (celular o laptop): pulsa <b>Escanear</b>, apunta al código de barras y ve pasando los productos uno tras otro. Al terminar, pulsa <b>Terminar de escanear</b>.</li>
-        <li>Cambia la cantidad con <b>+</b> y <b>−</b>, o escribiendo el número. No puedes vender más unidades de las que hay en stock.</li>
-        <li>Para sacar un producto de la lista, pulsa <b>Quitar</b>.</li>
-    </ul>
-
-    <h3>Paso 2: cobra la venta</h3>
-    <ol>
-        <li><b>Comprobante:</b> elige el que vas a entregar. Solo aparecen los que el administrador activó.
-            <ul>
-                <li><b>Boleta:</b> para personas. Si la venta supera S/ 700, SUNAT pide el DNI del cliente.</li>
-                <li><b>Factura:</b> para empresas. Pide el <b>RUC</b> (11 dígitos) y la <b>razón social</b>.</li>
-                <li><b>Nota de venta:</b> comprobante interno que no va a SUNAT.</li>
-            </ul>
-        </li>
-        <li><b>Forma de pago:</b> efectivo, tarjeta, Yape/Plin o transferencia. Si es con <b>tarjeta</b>, al cobrar se pueden pedir los datos del voucher (máquina, tipo de tarjeta, n.° de operación y últimos 4 dígitos) para cuadrar la caja.</li>
-        <li><b>Comentario</b> (opcional): una nota interna, por ejemplo el n.° de operación de Yape o un encargo. No sale en el ticket.</li>
-        <li><b>Datos del cliente</b> (opcional para boletas): escribe el DNI o RUC y pulsa <b>Buscar</b> para completar el nombre. Si pones su <b>correo</b>, le llegará el comprobante electrónico.</li>
-        <li>Revisa el <b>Total a cobrar</b> y pulsa <b>Cobrar y registrar venta</b>.</li>
+    <p>Entra a <b>Vender</b> desde el menú. La pantalla tiene dos partes: a la izquierda armas la lista de productos y a la derecha cobras.</p>
+    <figure class="figura">
+        <a href="{% static 'img/manual/vender.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/vender.png' %}" alt="Pantalla Vender con buscador, lista de productos, comprobante, forma de pago, datos del cliente y botón de cobro" width="1440" height="780" loading="lazy"></a>
+        <figcaption>Figura 3. Pantalla Vender con tres productos agregados.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Buscador.</b> Escribe parte del nombre, la marca o el código y elige el producto de la lista. Con un lector de código de barras, haz clic aquí y pasa el producto: se agrega solo. Con el botón <b>Escanear</b> puedes usar la cámara del celular o de la laptop.</li>
+        <li><b>Productos de la venta.</b> Cambia la cantidad con <b>−</b> y <b>+</b> o escribiendo el número. <b>Quitar</b> saca el producto de la lista. No se puede vender más de lo que hay en stock.</li>
+        <li><b>Comprobante:</b> boleta, factura o nota de venta. Solo aparecen los que el administrador activó.</li>
+        <li><b>Forma de pago:</b> efectivo, tarjeta, Yape/Plin o transferencia. Con tarjeta, el sistema puede pedir los datos del voucher para cuadrar la caja.</li>
+        <li><b>Datos del cliente.</b> Opcional en boletas; obligatorio en facturas y en boletas de más de S/ 700 (ver figura 4).</li>
+        <li><b>Cobrar y registrar venta.</b> Revisa el total y pulsa aquí. El stock se descuenta y se abre el comprobante para imprimirlo.</li>
     </ol>
-    <p>Al registrar la venta, el stock baja solo y se abre el ticket para imprimirlo. Si está activada la impresión automática, la ventana de impresión se abre sola.</p>
 
-    <div class="alerta alerta--info">
-        <b>Sobre el IGV:</b> los precios ya incluyen IGV. El resumen muestra cuánto es el valor sin IGV y cuánto es el IGV. Los productos marcados como <b>exonerados</b> o <b>inafectos</b> no suman IGV.
+    <h3>2.1 Datos del cliente</h3>
+    <figure class="figura figura--angosta">
+        <a href="{% static 'img/manual/vender-cliente.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/vender-cliente.png' %}" alt="Sección Datos del cliente con DNI, botón Buscar, nombre y correo" width="515" height="377" loading="lazy"></a>
+        <figcaption>Figura 4. Datos del cliente.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li>Escribe el <b>DNI</b> (8 dígitos) o el <b>RUC</b> (11 dígitos).</li>
+        <li>Pulsa <b>Buscar</b> para completar el nombre automáticamente.</li>
+        <li>Revisa el <b>nombre</b> o la razón social. Si la búsqueda no lo encuentra, escríbelo a mano.</li>
+        <li>Si escribes el <b>correo</b>, el cliente recibirá su comprobante electrónico.</li>
+    </ol>
+
+    <h3>2.2 ¿Qué comprobante entregar?</h3>
+    <table class="tabla-manual">
+        <thead><tr><th>Situación</th><th>Comprobante</th><th>Datos obligatorios</th></tr></thead>
+        <tbody>
+            <tr><td>El cliente es una persona y la venta es de hasta S/ 700</td><td>Boleta</td><td>Ninguno</td></tr>
+            <tr><td>El cliente es una persona y la venta pasa de S/ 700</td><td>Boleta</td><td>DNI y nombre del cliente</td></tr>
+            <tr><td>El cliente es una empresa y pide factura</td><td>Factura</td><td>RUC y razón social</td></tr>
+            <tr><td>Control interno, sin valor ante SUNAT</td><td>Nota de venta</td><td>Ninguno</td></tr>
+        </tbody>
+    </table>
+    <div class="aviso aviso--nota">
+        <p class="aviso__titulo">Nota sobre el IGV</p>
+        <p>Los precios de venta ya incluyen el IGV. El sistema muestra por separado el valor sin IGV y el IGV de la venta. Los productos marcados como exonerados o inafectos no suman IGV.</p>
     </div>
 </section>
 
 <!-- 3 ------------------------------------------------------------------ -->
-<section class="tarjeta manual__seccion" id="ventas-realizadas">
-    <h2>3. Ventas realizadas <span class="manual__quien">Administrador · Cajero</span></h2>
-    <p>En <b>Ventas realizadas</b> están todas las ventas, de la más nueva a la más antigua. Puedes buscar por n.° de comprobante, nombre o documento del cliente, y filtrar por estado y por fechas.</p>
-    <p>Pulsa <b>Ver</b> para abrir una venta. Desde ahí puedes:</p>
-    <ul>
-        <li><b>Imprimir comprobante:</b> vuelve a imprimir el ticket.</li>
-        <li><b>Descargar PDF / XML</b> y <b>Enviar comprobante por correo</b>, si la boleta o factura ya fue aceptada por SUNAT.</li>
-        <li><b>Reintentar envío a SUNAT</b>, si el comprobante quedó con error (por ejemplo, porque no había internet).</li>
-        <li><b>Anular venta</b>.</li>
-    </ul>
+<section class="capitulo" id="ventas-realizadas">
+    <h2><span class="capitulo__num">3</span> Ventas realizadas</h2>
+    <p class="capitulo__roles">Disponible para: Administrador, Cajero</p>
 
-    <h3>Anular una venta</h3>
-    <ol>
-        <li>Abre la venta y pulsa <b>Anular venta</b>.</li>
-        <li>Escribe el motivo (por ejemplo, «el cliente devolvió el producto») y pulsa <b>Confirmar anulación</b>.</li>
+    <p>En <b>Ventas realizadas</b> están todas las ventas, de la más reciente a la más antigua.</p>
+    <figure class="figura">
+        <a href="{% static 'img/manual/ventas.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/ventas.png' %}" alt="Lista de ventas realizadas con filtros y botón Ver" width="1190" height="700" loading="lazy"></a>
+        <figcaption>Figura 5. Lista de ventas realizadas.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Filtros.</b> Busca por número de comprobante, DNI o nombre del cliente; filtra por estado y por rango de fechas, y pulsa <b>Filtrar</b>.</li>
+        <li><b>Ver</b> abre el detalle de la venta.</li>
+        <li><b>Estado.</b> «Completada» o «Anulada». Las ventas anuladas no suman en los reportes.</li>
     </ol>
-    <p>Al anular, el stock de todos los productos vuelve solo y la venta deja de contar en los reportes. Si la boleta o factura ya estaba en SUNAT, el sistema también envía una <b>nota de crédito</b> para anularla allí. Verás su estado en el detalle de la venta; si no había internet, pulsa <b>Reintentar anulación en SUNAT</b> más tarde.</p>
-    <div class="alerta alerta--warning">
-        La anulación siempre es por la venta completa y no se puede deshacer. Si el cliente devuelve solo una parte, anula la venta y registra de nuevo lo que se lleva.
-    </div>
+
+    <h3>3.1 Detalle de una venta</h3>
+    <figure class="figura">
+        <a href="{% static 'img/manual/detalle-venta.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/detalle-venta.png' %}" alt="Detalle de una factura con botones de imprimir, descargar y anular" width="1190" height="720" loading="lazy"></a>
+        <figcaption>Figura 6. Detalle de una venta.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Imprimir comprobante:</b> vuelve a imprimir el ticket.</li>
+        <li><b>Descargar PDF / XML:</b> el comprobante electrónico oficial, disponible cuando SUNAT lo aceptó.</li>
+        <li><b>Estado en SUNAT</b> del comprobante (ver capítulo 9).</li>
+        <li><b>Anular venta</b> (ver capítulo 4).</li>
+    </ol>
 </section>
 
 <!-- 4 ------------------------------------------------------------------ -->
-<section class="tarjeta manual__seccion" id="productos">
-    <h2>4. Productos <span class="manual__quien">Administrador · Inventario</span></h2>
-    <p>En <b>Productos</b> ves tu catálogo con su stock y precio. Puedes buscar y filtrar por categoría. El número junto a «Productos» en el menú indica cuántos productos tienen poco stock.</p>
+<section class="capitulo" id="anular">
+    <h2><span class="capitulo__num">4</span> Anular una venta</h2>
+    <p class="capitulo__roles">Disponible para: Administrador, Cajero</p>
 
-    <h3>Crear un producto</h3>
-    <p>Pulsa <b>+ Nuevo producto</b> y completa:</p>
+    <p>Anula una venta cuando el cliente devuelve los productos o cuando hubo un error al registrarla.</p>
+    <ol class="pasos">
+        <li>Abre la venta desde <b>Ventas realizadas → Ver</b>.</li>
+        <li>Pulsa <b>Anular venta</b>.</li>
+        <li>Escribe el motivo y pulsa <b>Confirmar anulación</b>.</li>
+    </ol>
+    <figure class="figura">
+        <a href="{% static 'img/manual/anular.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/anular.png' %}" alt="Formulario para anular una venta con el motivo y el botón Confirmar anulación" width="1190" height="320" loading="lazy"></a>
+        <figcaption>Figura 7. Confirmación de la anulación.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Motivo:</b> por ejemplo, «El cliente devolvió el producto». Queda guardado en la venta.</li>
+        <li><b>Confirmar anulación.</b></li>
+    </ol>
+    <p>Al confirmar, el sistema hace lo siguiente de forma automática:</p>
     <ul>
-        <li><b>Código:</b> el código de barras del producto. Si no tiene, déjalo vacío y el sistema crea uno (P000001, P000002…).</li>
-        <li><b>Nombre</b>, <b>marca</b> y <b>categoría</b>.</li>
-        <li><b>Variante</b> (talla, color, medida…), si tu negocio las usa. Al crear un producto puedes escribir varias a la vez en «Crear varias variantes a la vez» (por ejemplo: <i>S, M, L, XL</i>) y se crea un producto por cada una, con su propio código y stock.</li>
-        <li><b>Precio de compra</b> y <b>precio de venta</b> (con IGV incluido). El precio de venta no puede ser menor al de compra.</li>
-        <li><b>IGV del producto:</b> deja «Con IGV», que es lo normal. Cámbialo a «Exonerado» o «Inafecto» solo si tu contador te lo indica.</li>
-        <li><b>Stock mínimo:</b> cuando queden esas unidades o menos, el sistema te avisa que debes reponer.</li>
-        <li><b>Unidad de medida</b>, <b>imagen</b> (subida desde tu equipo o con un link) y <b>¿Es perecedero?</b> si el producto vence.</li>
+        <li>Devuelve al stock todas las unidades de la venta.</li>
+        <li>Quita la venta de los totales y reportes.</li>
+        <li>Si era una boleta o factura aceptada por SUNAT, envía una <b>nota de crédito</b> para anularla también ante SUNAT. Si no hay internet en ese momento, el detalle de la venta mostrará el botón <b>Reintentar anulación en SUNAT</b>.</li>
     </ul>
-    <p>El stock de un producto nuevo empieza en 0. Para cargar las unidades que tienes, usa <b>+ Stock</b> o <b>Ingresos y salidas</b>.</p>
-
-    <h3>Editar o desactivar</h3>
-    <p>Pulsa <b>Editar</b> para cambiar precios u otros datos. Si dejas de vender un producto, desmarca <b>Producto activo</b>: ya no aparece en la caja, pero se conservan sus ventas anteriores. Los cambios de precio o de IGV no alteran las ventas ya registradas.</p>
+    <div class="aviso aviso--importante">
+        <p class="aviso__titulo">Importante</p>
+        <p>La anulación es siempre por la venta completa y no se puede deshacer. Si el cliente devuelve solo una parte, anula la venta y registra una nueva con los productos que se lleva.</p>
+    </div>
 </section>
 
 <!-- 5 ------------------------------------------------------------------ -->
-<section class="tarjeta manual__seccion" id="ingresos-salidas">
-    <h2>5. Ingresos y salidas de mercadería <span class="manual__quien">Administrador · Inventario</span></h2>
-    <p>Todo cambio de stock queda anotado aquí, con fecha y usuario. Las ventas y anulaciones se registran solas; tú solo registras lo demás. Pulsa <b>+ Stock</b> en un producto, o entra a <b>Ingresos y salidas → + Registrar movimiento</b>, elige el producto y en «¿Qué pasó?» marca:</p>
-    <ul>
-        <li><b>Llegó mercadería:</b> suma unidades (compras, reposición).</li>
-        <li><b>Producto dañado o perdido:</b> resta unidades (mermas, roturas, robos).</li>
-        <li><b>Corregir stock:</b> resta unidades cuando al contar hay menos de lo que dice el sistema.</li>
-    </ul>
-    <p>Agrega una <b>nota</b> si quieres recordar el motivo (n.° de guía, proveedor…). Si tu negocio controla vencimientos, al registrar un ingreso puedes poner el <b>número de lote</b> y la <b>fecha de vencimiento</b>.</p>
+<section class="capitulo" id="productos">
+    <h2><span class="capitulo__num">5</span> Productos</h2>
+    <p class="capitulo__roles">Disponible para: Administrador, Inventario</p>
+
+    <figure class="figura">
+        <a href="{% static 'img/manual/productos.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/productos.png' %}" alt="Lista de productos con filtros, botón Nuevo producto y acciones por fila" width="1190" height="780" loading="lazy"></a>
+        <figcaption>Figura 8. Lista de productos.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Buscar y filtrar</b> por nombre, código, marca o categoría.</li>
+        <li><b>+ Nuevo producto</b> abre el formulario de la figura 9.</li>
+        <li>La etiqueta <b>Bajo</b> indica que el producto llegó a su stock mínimo.</li>
+        <li><b>+ Stock</b> registra mercadería que llegó (ver capítulo 6).</li>
+        <li><b>Editar</b> cambia precios u otros datos. Con <b>Desactivar</b> el producto deja de aparecer en la caja, pero se conservan sus ventas anteriores.</li>
+    </ol>
+
+    <h3>5.1 Crear un producto</h3>
+    <figure class="figura">
+        <a href="{% static 'img/manual/producto-nuevo.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/producto-nuevo.png' %}" alt="Formulario de nuevo producto con los campos principales señalados" width="1190" height="1120" loading="lazy"></a>
+        <figcaption>Figura 9. Formulario de nuevo producto.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Código:</b> escanea el código de barras o déjalo vacío para que el sistema genere uno (P000001, P000002…).</li>
+        <li><b>Nombre</b> con el que se buscará al vender. La marca y la descripción son opcionales.</li>
+        <li><b>Categoría</b>, para ordenar el catálogo y las estadísticas.</li>
+        <li><b>Precios de compra y de venta.</b> El de venta ya incluye IGV y no puede ser menor al de compra.</li>
+        <li><b>IGV del producto.</b> Deja «Con IGV», salvo que tu contador indique que es exonerado o inafecto.</li>
+        <li><b>Stock mínimo:</b> cuando queden esas unidades o menos, el sistema avisa que hay que reponer.</li>
+        <li><b>¿Es perecedero?</b> Márcalo si el producto vence; así se pedirá la fecha de vencimiento en cada ingreso.</li>
+        <li><b>Guardar.</b></li>
+    </ol>
+    <div class="aviso aviso--nota">
+        <p class="aviso__titulo">Nota</p>
+        <p>Un producto nuevo empieza con stock 0. Después de crearlo, registra las unidades que tienes con <b>+ Stock</b>.</p>
+    </div>
+
+    <h3>5.2 Categorías</h3>
+    <p>En <b>Categorías</b> puedes crear, editar o eliminar los grupos de productos (Bebidas, Abarrotes, etc.). Si recién empiezas, pulsa <b>Crear categorías sugeridas</b> y el sistema creará las más comunes para tu tipo de negocio. Si eliminas una categoría, sus productos no se borran: quedan como «Sin categoría».</p>
+
+    <h3 id="variantes">5.3 Productos con tallas, colores o medidas (variantes)</h3>
+    <p>Muchos negocios venden un mismo artículo en varias versiones: un polo en tallas S, M y L; una zapatilla del 38 al 42; un tubo de ½" y de ¾". Cada una de esas versiones se llama <b>variante</b>.</p>
+    <p>Lo más importante que debes saber: <b>para el sistema, cada variante es un producto aparte</b>, con su propio código y su propio stock. Así sabes exactamente cuántos polos talla M te quedan, y al vender se descuenta solo la talla que se llevó el cliente.</p>
+    <table class="tabla-manual">
+        <thead><tr><th>Lo que tienes en la tienda</th><th>Cómo queda en el sistema</th></tr></thead>
+        <tbody>
+            <tr><td>Un polo básico en tallas S, M, L y XL</td><td>Cuatro productos: «Polo básico (S)», «Polo básico (M)», «Polo básico (L)» y «Polo básico (XL)». Cada uno con su código y su stock.</td></tr>
+            <tr><td>Una zapatilla en tallas 38 a 40, en negro y blanco</td><td>Seis productos, uno por cada combinación: 38 Negro, 38 Blanco, 39 Negro, 39 Blanco, 40 Negro y 40 Blanco.</td></tr>
+        </tbody>
+    </table>
+    <div class="aviso aviso--nota">
+        <p class="aviso__titulo">Nota</p>
+        <p>Si tu negocio no vende tallas, colores ni medidas (por ejemplo, una bodega), no necesitas variantes. Déjalas desactivadas y el formulario de producto se verá más simple.</p>
+    </div>
+
+    <p><b>Paso 1. Activar las variantes</b> (solo el administrador, una sola vez). Entra a <b>Configuración → Qué vendes</b>.</p>
+    <figure class="figura">
+        <a href="{% static 'img/manual/variantes-activar.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/variantes-activar.png' %}" alt="Sección Qué vendes de la configuración con la opción Usar variantes de producto marcada" width="1180" height="608" loading="lazy"></a>
+        <figcaption>Figura 10. Activar las variantes en la configuración.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Rubro del negocio.</b> Al elegir «Ropa, calzado y disfraces», «Ferretería» o «Comercio general», las variantes se marcan solas.</li>
+        <li><b>Usar variantes de producto:</b> debe estar marcado.</li>
+        <li><b>Nombre de la variante:</b> cómo se llamará el campo en el formulario de producto. Por ejemplo «Talla / color» en una tienda de ropa o «Medida» en una ferretería.</li>
+    </ol>
+    <p>Pulsa <b>Guardar cambios</b> al final de la página.</p>
+
+    <p><b>Paso 2. Crear el producto con todas sus tallas.</b> Entra a <b>Productos → + Nuevo producto</b>. Con las variantes activadas, el formulario muestra dos campos nuevos (3 y 4).</p>
+    <figure class="figura">
+        <a href="{% static 'img/manual/variantes-crear.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/variantes-crear.png' %}" alt="Formulario de nuevo producto con el recuadro para crear varias tallas a la vez" width="1187" height="652" loading="lazy"></a>
+        <figcaption>Figura 11. Crear un polo en cuatro tallas de una sola vez.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Código base</b>, por ejemplo POLO01. Cada talla recibe este código más su talla: POLO01-S, POLO01-M, etc. Si lo dejas vacío, el sistema pone un código automático a cada una.</li>
+        <li><b>Nombre</b> común a todas las tallas, <u>sin</u> la talla: «Polo básico algodón».</li>
+        <li><b>Talla / color</b>, para crear <u>una sola</u> variante. Si vas a usar el recuadro 4, déjalo vacío.</li>
+        <li><b>Crear varias variantes a la vez.</b> Escribe todas las tallas separadas por comas: <i>S, M, L, XL</i>. Para combinar talla y color escribe cada combinación: <i>S Rojo, S Azul, M Rojo, M Azul</i>.</li>
+        <li><b>Precio.</b> Todas las tallas se crean con el mismo precio. Si alguna cuesta distinto (por ejemplo la XL), cámbialo después con <b>Editar</b> en esa talla.</li>
+    </ol>
+    <p>Pulsa <b>Guardar</b>. El sistema avisa «Se crearon 4 variantes» y muestra la lista.</p>
+
+    <p><b>Paso 3. Registrar cuántas unidades tienes de cada talla.</b></p>
+    <figure class="figura">
+        <a href="{% static 'img/manual/variantes-lista.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/variantes-lista.png' %}" alt="Lista de productos con las cuatro tallas del polo, cada una con su código y stock en cero" width="1190" height="333" loading="lazy"></a>
+        <figcaption>Figura 12. Las cuatro tallas creadas, cada una como un producto.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li>Cada talla tiene <b>su propio código</b>.</li>
+        <li>La talla aparece junto al nombre.</li>
+        <li>Todas empiezan con <b>stock 0</b>; por eso aparece la etiqueta «Bajo».</li>
+        <li>Pulsa <b>+ Stock</b> en cada talla e ingresa cuántas unidades tienes de esa talla (capítulo 6).</li>
+    </ol>
+
+    <p><b>Al vender.</b> En la pantalla Vender escribe el nombre del producto. Aparece una línea por cada talla con su stock; elige la que lleva el cliente. También puedes escribir el nombre y la talla juntos, por ejemplo <i>polo xl</i>. En el ticket y en la boleta sale como «Polo básico algodón (M)».</p>
+    <figure class="figura figura--media">
+        <a href="{% static 'img/manual/variantes-vender.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/variantes-vender.png' %}" alt="Buscador de la pantalla Vender mostrando las cuatro tallas del polo con su stock" width="697" height="304" loading="lazy"></a>
+        <figcaption>Figura 13. Las tallas en la pantalla Vender.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li>Lo que escribes: el nombre o el código.</li>
+        <li>Una línea por talla, con su código y su stock.</li>
+    </ol>
+
+    <table class="tabla-manual">
+        <thead><tr><th>Pregunta</th><th>Respuesta</th></tr></thead>
+        <tbody>
+            <tr><td>Me llegó una talla nueva (por ejemplo XXL). ¿Cómo la agrego?</td><td>Crea un producto nuevo con el mismo nombre y escribe la talla en el campo <b>Talla / color</b> (3). El recuadro para crear varias a la vez solo sirve al crear el producto por primera vez.</td></tr>
+            <tr><td>Cada talla trae su propio código de barras.</td><td>Crea cada talla por separado: escanea su código en <b>Código</b> y escribe la talla en <b>Talla / color</b>. Así, al escanear en la caja, entra directo la talla correcta.</td></tr>
+            <tr><td>Me equivoqué al escribir una talla.</td><td>Pulsa <b>Editar</b> en ese producto y corrige el campo <b>Talla / color</b>.</td></tr>
+            <tr><td>Ya no vendo una talla.</td><td>Pulsa <b>Desactivar</b> en esa talla. Deja de aparecer en la caja, pero se conservan sus ventas.</td></tr>
+            <tr><td>¿Puedo ver cuánto stock tengo del polo en total?</td><td>Busca el nombre en <b>Productos</b>: aparecen todas las tallas juntas, cada una con su stock.</td></tr>
+        </tbody>
+    </table>
 </section>
 
 <!-- 6 ------------------------------------------------------------------ -->
-<section class="tarjeta manual__seccion" id="categorias">
-    <h2>6. Categorías <span class="manual__quien">Administrador · Inventario</span></h2>
-    <p>Las categorías agrupan tus productos (por ejemplo: Bebidas, Snacks, Figuras). Sirven para filtrar la lista de productos y para ver qué grupo vende más en las estadísticas. Si recién empiezas, el sistema te sugiere categorías según tu tipo de negocio: pulsa <b>Crear categorías sugeridas</b>. Si borras una categoría, sus productos no se pierden: quedan como «Sin categoría».</p>
+<section class="capitulo" id="ingresos-salidas">
+    <h2><span class="capitulo__num">6</span> Ingresos y salidas de mercadería</h2>
+    <p class="capitulo__roles">Disponible para: Administrador, Inventario</p>
+
+    <p>Las ventas y anulaciones mueven el stock solas. Los demás cambios se registran aquí: compras, mermas y correcciones. Entra a <b>Ingresos y salidas → Registrar movimiento</b>, o pulsa <b>+ Stock</b> en un producto.</p>
+    <figure class="figura">
+        <a href="{% static 'img/manual/movimiento.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/movimiento.png' %}" alt="Formulario para registrar un ingreso de mercadería" width="1190" height="580" loading="lazy"></a>
+        <figcaption>Figura 14. Registro de un ingreso de mercadería.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Producto:</b> búscalo por nombre o código.</li>
+        <li><b>¿Qué pasó?</b>
+            <ul>
+                <li><i>Llegó mercadería:</i> suma unidades (compras, reposición).</li>
+                <li><i>Producto dañado o perdido:</i> resta unidades (mermas, roturas, robos).</li>
+                <li><i>Corregir stock:</i> resta unidades cuando al contar hay menos de lo registrado.</li>
+            </ul>
+        </li>
+        <li><b>Cantidad</b> de unidades.</li>
+        <li><b>Nota</b> opcional: número de guía, proveedor o motivo.</li>
+        <li><b>Lote y fecha de vencimiento</b>, solo en productos perecederos.</li>
+        <li><b>Registrar.</b> El movimiento queda guardado con la fecha y el usuario que lo hizo.</li>
+    </ol>
 </section>
 
 <!-- 7 ------------------------------------------------------------------ -->
-<section class="tarjeta manual__seccion" id="vencimientos">
-    <h2>7. Vencimientos <span class="manual__quien">Administrador · Inventario</span></h2>
+<section class="capitulo" id="vencimientos">
+    <h2><span class="capitulo__num">7</span> Vencimientos</h2>
+    <p class="capitulo__roles">Disponible para: Administrador, Inventario</p>
     {% if not empresa.usa_vencimientos %}
-    <p class="manual__nota">Tu negocio tiene esta opción apagada. El administrador puede activarla en <b>Configuración → Qué vendes</b>.</p>
+    <div class="aviso aviso--nota"><p>Esta opción está desactivada en tu negocio. El administrador puede activarla en <b>Configuración → Qué vendes</b>.</p></div>
     {% endif %}
-    <p>Si tu negocio vende productos que vencen, en <b>Vencimientos</b> ves qué lotes están por vencer o ya vencieron, para venderlos primero o retirarlos. Para que funcione, marca los productos como <b>perecederos</b> y registra la fecha de vencimiento en cada ingreso de mercadería.</p>
+    <p>Muestra los lotes con stock agrupados en vencidos, próximos a vencer (30 días) y vigentes, para venderlos primero o retirarlos a tiempo. Solo funciona con productos marcados como perecederos y con fecha de vencimiento registrada en cada ingreso.</p>
+    <figure class="figura">
+        <a href="{% static 'img/manual/vencimientos.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/vencimientos.png' %}" alt="Pantalla de productos por vencer agrupados por estado" width="1190" height="780" loading="lazy"></a>
+        <figcaption>Figura 15. Control de vencimientos.</figcaption>
+    </figure>
 </section>
 
 <!-- 8 ------------------------------------------------------------------ -->
-<section class="tarjeta manual__seccion" id="reportes">
-    <h2>8. Reportes <span class="manual__quien">Todos (según el rol)</span></h2>
-    <div class="manual__tabla">
-    <table>
+<section class="capitulo" id="reportes">
+    <h2><span class="capitulo__num">8</span> Reportes</h2>
+    <p class="capitulo__roles">Disponible para: todos los roles, según sus permisos</p>
+
+    <table class="tabla-manual">
         <thead><tr><th>Reporte</th><th>Para qué sirve</th></tr></thead>
         <tbody>
-            <tr><td><b>Inicio</b></td><td>Lo vendido hoy, la ganancia estimada, las ventas de los últimos 7 días, lo más vendido del mes, los productos por reponer y las últimas ventas.</td></tr>
-            <tr><td><b>Ventas por fechas</b></td><td>Todas las ventas entre dos fechas, con su total. Útil para el cierre del día o del mes.</td></tr>
-            <tr><td><b>Estadísticas</b></td><td>Gráficos de ventas; ganancia y margen por producto; ventas por categoría y por forma de pago; ventas anuladas, y el dinero parado en productos que no se venden.</td></tr>
-            <tr><td><b>Boletas y facturas</b></td><td>El estado en SUNAT de cada comprobante, con su PDF y XML. Aquí puedes <b>Reintentar</b> los que quedaron pendientes o con error. Solo aparece si el envío a SUNAT está activado.</td></tr>
-            <tr><td><b>Ventas por cajero</b></td><td>Cuánto vendió cada cajero, su venta promedio y sus formas de pago. Sirve para cuadrar la caja de cada turno.</td></tr>
-            <tr><td><b>Productos que no se venden</b></td><td>Productos con pocas o ninguna venta en un periodo: «Mercadería estancada» (cero ventas) o «Baja rotación». Te ayuda a no tener dinero parado en stock.</td></tr>
+            <tr><td>Ventas por fechas</td><td>Todas las ventas entre dos fechas con su total. Útil para el cierre del día o del mes.</td></tr>
+            <tr><td>Estadísticas</td><td>Evolución de las ventas, ganancia y margen por producto, ventas por categoría y por forma de pago.</td></tr>
+            <tr><td>Boletas y facturas</td><td>Estado en SUNAT de cada comprobante (capítulo 9).</td></tr>
+            <tr><td>Ventas por cajero</td><td>Total vendido y formas de pago de cada cajero, para cuadrar la caja de cada turno.</td></tr>
+            <tr><td>Productos que no se venden</td><td>Mercadería sin ventas o con poca rotación en un periodo.</td></tr>
         </tbody>
     </table>
-    </div>
-    <p>Las ventas anuladas no suman en los totales.</p>
+
+    <h3>8.1 Estadísticas</h3>
+    <figure class="figura">
+        <a href="{% static 'img/manual/estadisticas.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/estadisticas.png' %}" alt="Pantalla de estadísticas con selector de periodo, indicadores y gráfico de ventas por día" width="1190" height="700" loading="lazy"></a>
+        <figcaption>Figura 16. Estadísticas de ventas.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Periodo:</b> últimos 7 días, 30 días, 3 meses o un año.</li>
+        <li><b>Indicadores del periodo:</b> vendido, ganancia estimada, número de ventas y venta promedio.</li>
+        <li><b>Ventas por día.</b> Más abajo están los gráficos por forma de pago y por categoría, y la ganancia por producto.</li>
+    </ol>
 </section>
 
 <!-- 9 ------------------------------------------------------------------ -->
-<section class="tarjeta manual__seccion" id="boletas-facturas">
-    <h2>9. Boletas y facturas electrónicas (SUNAT) <span class="manual__quien">Administrador · Cajero</span></h2>
-    <p>Cuando el envío a SUNAT está activado, cada boleta y factura se envía sola a SUNAT (a través de Nubefact) al registrar la venta. En el detalle de la venta y en <b>Boletas y facturas</b> verás su estado:</p>
-    <ul>
-        <li><b>Aceptada por SUNAT:</b> todo bien. Puedes descargar el PDF y el XML o enviarlo por correo.</li>
-        <li><b>Pendiente</b> o <b>Error de comunicación:</b> no llegó, por lo general por falta de internet. Pulsa <b>Reintentar</b> cuando vuelva la conexión. Las facturas deben llegar en un máximo de 3 días y las boletas en 7.</li>
-        <li><b>Rechazada por SUNAT:</b> hay un dato incorrecto (por ejemplo, un RUC que no existe). Lee el motivo, anula la venta y vuelve a registrarla con los datos correctos.</li>
-    </ul>
-    <p>Las <b>notas de venta</b> nunca se envían a SUNAT.</p>
+<section class="capitulo" id="boletas-facturas">
+    <h2><span class="capitulo__num">9</span> Boletas y facturas electrónicas (SUNAT)</h2>
+    <p class="capitulo__roles">Disponible para: Administrador, Cajero</p>
+
+    <p>Cuando el envío a SUNAT está activado, cada boleta y factura se envía automáticamente al registrar la venta. El reporte <b>Boletas y facturas</b> muestra el estado de cada una.</p>
+    <figure class="figura">
+        <a href="{% static 'img/manual/comprobantes.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/comprobantes.png' %}" alt="Reporte de boletas y facturas con filtro por estado y estado en SUNAT" width="1190" height="560" loading="lazy"></a>
+        <figcaption>Figura 17. Reporte de boletas y facturas.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Filtrar por estado</b>, por ejemplo para ver solo los que tienen error.</li>
+        <li><b>Estado en SUNAT</b> (ver tabla).</li>
+        <li><b>PDF y XML</b> del comprobante. En los que tienen error aparece el botón <b>Reintentar</b>.</li>
+    </ol>
+    <table class="tabla-manual">
+        <thead><tr><th>Estado</th><th>Significado</th><th>Qué hacer</th></tr></thead>
+        <tbody>
+            <tr><td>Aceptada por SUNAT</td><td>El comprobante es válido.</td><td>Nada.</td></tr>
+            <tr><td>Pendiente o Error de comunicación</td><td>No llegó a SUNAT, normalmente por falta de internet.</td><td>Pulsar <b>Reintentar</b> cuando vuelva la conexión. Plazo: 3 días para facturas y 7 para boletas.</td></tr>
+            <tr><td>Rechazada por SUNAT</td><td>Algún dato es incorrecto, por ejemplo un RUC que no existe.</td><td>Leer el motivo, anular la venta y registrarla de nuevo con los datos correctos.</td></tr>
+        </tbody>
+    </table>
+    <p>Las notas de venta no se envían a SUNAT.</p>
     {% if user.es_administrador %}
-    <div class="alerta alerta--info">
-        Para empezar a emitir comprobantes con validez legal (pasar del modo de prueba al real), sigue la
-        <a href="{% url 'nucleo:guia_facturacion' %}" target="_blank" rel="noopener"><b>guía de boletas y facturas electrónicas (PDF)</b></a>.
+    <div class="aviso aviso--nota">
+        <p class="aviso__titulo">Para el administrador</p>
+        <p>Para pasar del modo de prueba a comprobantes con validez legal, sigue la <a href="{% url 'nucleo:guia_facturacion' %}" target="_blank" rel="noopener">guía de facturación electrónica (PDF)</a>.</p>
     </div>
     {% endif %}
 </section>
 
 <!-- 10 ----------------------------------------------------------------- -->
-<section class="tarjeta manual__seccion" id="configuracion">
-    <h2>10. Configuración del negocio <span class="manual__quien">Administrador</span></h2>
-    <p>En <b>Configuración</b> adaptas el sistema a tu negocio. Los cambios se aplican al pulsar <b>Guardar</b>.</p>
-    <ul>
-        <li><b>Tu empresa:</b> razón social, nombre comercial, RUC, dirección, teléfono, correo, logo y eslogan. Salen en los tickets, comprobantes y correos. Deben ser iguales a tu ficha RUC.</li>
-        <li><b>Qué vendes:</b> tu tipo de negocio (minimarket, ropa, ferretería…). Según lo que elijas, se activan las <b>variantes</b> (tallas, colores), el control de <b>vencimientos</b> y la búsqueda de alimentos.</li>
-        <li><b>Comprobantes que entregas:</b> qué comprobantes aparecen en la caja y cuál sale primero, si se envían a SUNAT, la <b>tasa de IGV</b> (18 % para casi todos los negocios) y si el ticket se imprime solo después de cada venta.</li>
-        <li><b>Formas de pago que aceptas:</b> efectivo, tarjeta, Yape/Plin y transferencia, y si se anotan los datos del voucher al cobrar con tarjeta.</li>
-        <li><b>Apariencia:</b> los colores de tu marca y el nombre del sistema.</li>
-    </ul>
+<section class="capitulo" id="configuracion">
+    <h2><span class="capitulo__num">10</span> Configuración del negocio</h2>
+    <p class="capitulo__roles">Disponible para: Administrador</p>
+
+    <p>En <b>Configuración</b> se adapta el sistema al negocio. La página tiene cinco secciones; los cambios se aplican al pulsar <b>Guardar cambios</b> (1), que siempre está visible en la parte inferior.</p>
+    <figure class="figura">
+        <a href="{% static 'img/manual/configuracion.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/configuracion.png' %}" alt="Página de configuración del negocio, sección Tu empresa" width="1190" height="780" loading="lazy"></a>
+        <figcaption>Figura 18. Configuración del negocio.</figcaption>
+    </figure>
+    <table class="tabla-manual">
+        <thead><tr><th>Sección</th><th>Contenido</th></tr></thead>
+        <tbody>
+            <tr><td>Tu empresa</td><td>Razón social, nombre comercial, RUC, dirección, teléfono, correo, logo y eslogan. Aparecen en tickets, comprobantes y correos; deben coincidir con la ficha RUC.</td></tr>
+            <tr><td>Qué vendes</td><td>Tipo de negocio. Activa las variantes (tallas, colores; ver 5.3), el control de vencimientos y otras opciones según el rubro.</td></tr>
+            <tr><td>Comprobantes que entregas</td><td>Comprobantes disponibles en la caja, envío a SUNAT, tasa de IGV e impresión automática del ticket.</td></tr>
+            <tr><td>Formas de pago que aceptas</td><td>Efectivo, tarjeta, Yape/Plin y transferencia, y si se piden los datos del voucher.</td></tr>
+            <tr><td>Apariencia</td><td>Colores de la marca y nombre del sistema.</td></tr>
+        </tbody>
+    </table>
 </section>
 
 <!-- 11 ----------------------------------------------------------------- -->
-<section class="tarjeta manual__seccion" id="usuarios">
-    <h2>11. Usuarios <span class="manual__quien">Administrador</span></h2>
-    <p>Crea una cuenta para cada persona que use el sistema; no compartan usuarios.</p>
-    <ul>
+<section class="capitulo" id="usuarios">
+    <h2><span class="capitulo__num">11</span> Usuarios</h2>
+    <p class="capitulo__roles">Disponible para: Administrador</p>
+
+    <figure class="figura">
+        <a href="{% static 'img/manual/usuarios.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/usuarios.png' %}" alt="Lista de usuarios con botón Nuevo usuario y acciones por fila" width="1190" height="400" loading="lazy"></a>
+        <figcaption>Figura 19. Administración de usuarios.</figcaption>
+    </figure>
+    <ol class="leyenda">
         <li><b>+ Nuevo usuario:</b> nombre de usuario, nombre completo, rol y contraseña.</li>
-        <li><b>Editar:</b> cambia sus datos o su rol.</li>
-        <li><b>Cambiar clave:</b> pon una contraseña nueva si la olvidó. Los usuarios no pueden cambiar su propia clave: se la piden al administrador.</li>
-        <li><b>Deshabilitar:</b> cuando alguien deja de trabajar contigo, deshabilita su usuario en lugar de borrarlo. Así ya no puede entrar, pero sus ventas siguen a su nombre. Puedes volver a <b>Habilitar</b>lo cuando quieras. No puedes deshabilitar tu propio usuario.</li>
-    </ul>
+        <li>Acciones de cada usuario:
+            <ul>
+                <li><i>Editar:</i> cambia sus datos o su rol.</li>
+                <li><i>Cambiar clave:</i> asigna una contraseña nueva si la olvidó.</li>
+                <li><i>Deshabilitar:</i> impide que vuelva a ingresar, pero conserva sus ventas a su nombre. Úsalo en lugar de borrar cuando alguien deja de trabajar en el negocio.</li>
+            </ul>
+        </li>
+    </ol>
 </section>
 
 <!-- 12 ----------------------------------------------------------------- -->
-<section class="tarjeta manual__seccion" id="problemas">
-    <h2>12. Problemas frecuentes <span class="manual__quien">Todos</span></h2>
-    <dl class="manual__preguntas">
-        <dt>Un producto no aparece en la caja.</dt>
-        <dd>Revisa que esté <b>activo</b> y que tenga <b>stock</b>. Los productos sin stock no se pueden vender: registra primero el ingreso de mercadería.</dd>
+<section class="capitulo" id="celular">
+    <h2><span class="capitulo__num">12</span> Uso en el celular</h2>
+    <p class="capitulo__roles">Disponible para: todos los roles</p>
 
-        <dt>No me deja emitir factura.</dt>
-        <dd>La factura necesita un RUC de 11 dígitos y la razón social del cliente. Si la opción no aparece, el administrador debe activarla en Configuración.</dd>
-
-        <dt>El botón «Buscar» no encuentra el DNI o RUC.</dt>
-        <dd>Revisa que el número esté completo (8 dígitos el DNI, 11 el RUC). Si aun así no aparece, escribe el nombre a mano.</dd>
-
-        <dt>Me equivoqué en una venta.</dt>
-        <dd>Anúlala (sección 3) y regístrala de nuevo con los datos correctos.</dd>
-
-        <dt>El stock del sistema no coincide con lo que hay en la tienda.</dt>
-        <dd>Registra una <b>corrección de stock</b> o un <b>producto dañado o perdido</b> en Ingresos y salidas, con una nota del motivo.</dd>
-
-        <dt>El ticket no se imprime.</dt>
-        <dd>Revisa que la impresora esté encendida y elegida en la ventana de impresión. Puedes reimprimir desde Ventas realizadas → Ver → Imprimir comprobante.</dd>
-
-        <dt>Olvidé mi contraseña.</dt>
-        <dd>Pídele al administrador que te ponga una nueva desde Usuarios → Cambiar clave.</dd>
-    </dl>
+    <p>El sistema se adapta a la pantalla del celular. Los accesos principales están en la barra inferior y el botón <b>Más</b> abre el menú completo. Mientras vendes, la barra muestra el total y el botón <b>Cobrar</b>.</p>
+    <div class="figuras-par">
+        <figure class="figura figura--movil">
+            <a href="{% static 'img/manual/movil-vender.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/movil-vender.png' %}" alt="Pantalla Vender en el celular con la barra de cobro" width="390" height="844" loading="lazy"></a>
+            <figcaption>Figura 20. Vender en el celular.</figcaption>
+        </figure>
+        <figure class="figura figura--movil">
+            <a href="{% static 'img/manual/movil-menu.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/movil-menu.png' %}" alt="Menú completo abierto en el celular" width="390" height="844" loading="lazy"></a>
+            <figcaption>Figura 21. Menú completo (botón Más).</figcaption>
+        </figure>
+    </div>
+    <p>También puedes instalarlo como aplicación: en Chrome o Edge, abre el menú del navegador y elige <b>Instalar aplicación</b>; en iPhone, en Safari, <b>Compartir → Agregar a inicio</b>. Se necesita conexión a internet.</p>
 </section>
 
+<!-- 13 ----------------------------------------------------------------- -->
+<section class="capitulo" id="problemas">
+    <h2><span class="capitulo__num">13</span> Problemas frecuentes y soporte técnico</h2>
+    <p class="capitulo__roles">Disponible para: todos los roles</p>
+
+    <table class="tabla-manual">
+        <thead><tr><th>Problema</th><th>Solución</th></tr></thead>
+        <tbody>
+            <tr><td>Un producto no aparece al vender.</td><td>Verifica que esté activo y que tenga stock. Si no tiene, registra primero el ingreso de mercadería.</td></tr>
+            <tr><td>No permite emitir factura.</td><td>La factura necesita un RUC de 11 dígitos y la razón social. Si la opción no aparece, el administrador debe activarla en Configuración.</td></tr>
+            <tr><td>No permite cobrar una boleta.</td><td>Si la venta pasa de S/ 700, SUNAT exige el DNI y el nombre del cliente. Complétalos en «Datos del cliente».</td></tr>
+            <tr><td>«Buscar» no encuentra el DNI o RUC.</td><td>Revisa que el número esté completo. Si aun así no aparece, escribe el nombre a mano.</td></tr>
+            <tr><td>Hubo un error en una venta.</td><td>Anúlala (capítulo 4) y regístrala de nuevo con los datos correctos.</td></tr>
+            <tr><td>El stock no coincide con lo que hay en la tienda.</td><td>Registra una corrección de stock o un producto dañado o perdido (capítulo 6), con una nota del motivo.</td></tr>
+            <tr><td>El ticket no se imprime.</td><td>Verifica que la impresora esté encendida y seleccionada. Puedes reimprimir desde el detalle de la venta.</td></tr>
+            <tr><td>Olvidé mi contraseña.</td><td>Pide al administrador que asigne una nueva desde Usuarios → Cambiar clave.</td></tr>
+        </tbody>
+    </table>
+
+    <h3 id="soporte-tecnico">13.1 Contactar a soporte técnico</h3>
+    <p>Si el problema no está en la tabla anterior, el sistema muestra un error o algo dejó de funcionar, comunícate con soporte técnico. Para que te puedan ayudar más rápido, indica:</p>
+    <ol>
+        <li>Qué estabas haciendo (por ejemplo, «cobrando una boleta» o «creando un producto»).</li>
+        <li>El mensaje que apareció en pantalla. Si puedes, envía una captura o una foto de la pantalla.</li>
+        <li>La fecha y la hora aproximada en que ocurrió y, si es una venta, su número de comprobante.</li>
+    </ol>
+    {% include 'nucleo/_soporte.html' with texto='Atención para problemas del sistema, errores y dudas que este manual no resuelve.' %}
+    {% if not soporte %}<p>Comunícate con la persona o empresa que instaló el sistema en tu negocio.</p>{% endif %}
+</section>
+
+<p class="manual__pie">Las imágenes de este manual corresponden a un negocio de ejemplo. Los nombres, precios y datos de tu sistema serán los de tu negocio.</p>
+
+</article>
+</div>
 </div>
 {% endblock %}

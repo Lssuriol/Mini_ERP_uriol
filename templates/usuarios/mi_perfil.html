@@ -17,10 +17,14 @@
     <h3 class="tarjeta__titulo">Ayuda</h3>
     <p class="texto-ayuda" style="margin-bottom: var(--espacio-md);">¿Dudas sobre cómo hacer algo? Aquí tienes las guías del sistema.</p>
     <div style="display: flex; flex-direction: column; gap: var(--espacio-sm);">
-        <a href="{% url 'nucleo:manual_uso' %}" class="boton boton--primario">📖 Manual de uso del sistema</a>
+        <a href="{% url 'nucleo:manual_uso' %}" class="boton boton--primario">Manual de uso del sistema</a>
         {% if usuario.es_administrador %}
-        <a href="{% url 'nucleo:guia_facturacion' %}" target="_blank" rel="noopener" class="boton boton--secundario">🧾 Guía para activar boletas y facturas electrónicas (PDF)</a>
+        <a href="{% url 'nucleo:guia_facturacion' %}" target="_blank" rel="noopener" class="boton boton--secundario">Guía para activar boletas y facturas electrónicas (PDF)</a>
         {% endif %}
     </div>
+</div>
+
+<div style="max-width: 480px;">
+    {% include 'nucleo/_soporte.html' %}
 </div>
 {% endblock %}

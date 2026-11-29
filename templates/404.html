@@ -24,5 +24,8 @@
     <div>
         <a href="{% url 'reportes:panel_principal' %}" class="boton boton--primario">Volver al inicio</a>
     </div>
+    <div style="margin-top: 30px;">
+        {% include 'nucleo/_soporte.html' with texto='Si llegaste aquí desde un botón del sistema, avisa a soporte técnico.' %}
+    </div>
 </div>
 {% endblock %}

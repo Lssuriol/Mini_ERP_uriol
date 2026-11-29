@@ -7,3 +7,5 @@ __pycache__/
 /staticfiles/
 venv/
 .DS_Store
+.agent
+.claude

@@ -1,0 +1,121 @@
+- generic [ref=f1e2]:
+  - complementary [ref=f1e3]:
+    - generic [ref=f1e4]:
+      - heading "Bodega Demo" [level=1] [ref=f1e5]
+      - generic [ref=f1e6]: Tu tienda de confianza
+    - navigation [ref=f1e7]:
+      - link "Inicio" [ref=f1e8] [cursor=pointer]:
+        - /url: /reportes/
+      - generic [ref=f1e9]: Ventas
+      - link "Vender" [ref=f1e10] [cursor=pointer]:
+        - /url: /caja/punto-de-venta/
+      - link "Ventas realizadas" [ref=f1e11] [cursor=pointer]:
+        - /url: /caja/ventas/
+      - generic [ref=f1e12]: Inventario
+      - link "Productos 1" [ref=f1e13] [cursor=pointer]:
+        - /url: /almacen/productos/
+        - text: Productos
+        - generic "Productos con poco stock" [ref=f1e14]: "1"
+      - link "Ingresos y salidas" [ref=f1e15] [cursor=pointer]:
+        - /url: /almacen/movimientos/
+      - link "Categorías" [ref=f1e16] [cursor=pointer]:
+        - /url: /almacen/categorias/
+      - link "Vencimientos" [ref=f1e17] [cursor=pointer]:
+        - /url: /almacen/vencimientos/
+      - generic [ref=f1e18]: Reportes
+      - link "Ventas por fechas" [ref=f1e19] [cursor=pointer]:
+        - /url: /reportes/ventas-diarias/
+      - link "Estadísticas" [ref=f1e20] [cursor=pointer]:
+        - /url: /reportes/estadisticas/
+      - link "Boletas y facturas" [ref=f1e21] [cursor=pointer]:
+        - /url: /reportes/comprobantes/
+      - link "Ventas por cajero" [ref=f1e22] [cursor=pointer]:
+        - /url: /reportes/cajeros/
+      - link "Productos que no se venden" [ref=f1e23] [cursor=pointer]:
+        - /url: /reportes/bajo-movimiento/
+      - generic [ref=f1e24]: Administración
+      - link "Configuración" [ref=f1e25] [cursor=pointer]:
+        - /url: /configuracion/empresa/
+      - link "Usuarios" [ref=f1e26] [cursor=pointer]:
+        - /url: /usuarios/lista/
+      - generic [ref=f1e27]: Mi cuenta
+      - link "Mi perfil" [ref=f1e28] [cursor=pointer]:
+        - /url: /usuarios/mi-perfil/
+    - generic [ref=f1e29]: RUC 20000000001
+  - generic [ref=f1e30]:
+    - banner [ref=f1e31]:
+      - heading "Vender" [level=2] [ref=f1e33]
+      - generic [ref=f1e34]:
+        - generic [ref=f1e35]: Administrador
+        - generic [ref=f1e36]: Ana Torres
+        - link "Salir" [ref=f1e37] [cursor=pointer]:
+          - /url: /usuarios/salir/
+    - main [ref=f1e38]:
+      - generic [ref=f1e39]:
+        - generic [ref=f1e40]:
+          - generic [ref=f1e41]:
+            - heading "1. Agrega los productos" [level=3] [ref=f1e42]
+            - button "Escanear" [ref=f1e43] [cursor=pointer]
+          - generic [ref=f1e44]:
+            - combobox "Nombre o código del producto" [active] [ref=f1e45]: leche
+            - listbox [ref=f1e93]:
+              - 'option "﫰 Leche evaporada 400 g 7750001000073 · Lácteos · Stock: 52 S/ 4,10" [ref=f1e94] [cursor=pointer]':
+                - generic [ref=f1e95]: 﫰
+                - generic [ref=f1e97]:
+                  - generic [ref=f1e98]:
+                    - mark [ref=f1e99]: Leche
+                    - text: evaporada 400 g
+                  - generic [ref=f1e100]: "7750001000073 · Lácteos · Stock: 52"
+                - generic [ref=f1e101]: S/ 4,10
+          - table [ref=f1e47]:
+            - rowgroup [ref=f1e48]:
+              - row [ref=f1e49]:
+                - columnheader "Producto" [ref=f1e50]
+                - columnheader "Precio" [ref=f1e51]
+                - columnheader "Cantidad" [ref=f1e52]
+                - columnheader "Subtotal" [ref=f1e53]
+                - columnheader [ref=f1e54]
+            - rowgroup [ref=f1e55]:
+              - row [ref=f1e56]:
+                - cell "Busca un producto arriba o escanéalo para agregarlo." [ref=f1e57]
+        - generic [ref=f1e58]:
+          - heading "2. Cobra la venta" [level=3] [ref=f1e59]
+          - generic [ref=f1e60]:
+            - generic [ref=f1e61]: Comprobante
+            - generic [ref=f1e62]:
+              - button "✓ Boleta de venta" [pressed] [ref=f1e63] [cursor=pointer]
+              - button "Factura" [ref=f1e64] [cursor=pointer]
+              - button "Nota de venta" [ref=f1e65] [cursor=pointer]
+            - combobox [ref=f1e67]:
+              - option "Boleta de venta" [selected]
+              - option "Factura"
+              - option "Nota de venta"
+          - generic [ref=f1e68]:
+            - generic [ref=f1e69]: Forma de pago
+            - generic [ref=f1e70]:
+              - button "✓ Efectivo" [pressed] [ref=f1e71] [cursor=pointer]
+              - button "Tarjeta" [ref=f1e72] [cursor=pointer]
+              - button "Yape / Plin" [ref=f1e73] [cursor=pointer]
+              - button "Transferencia bancaria" [ref=f1e74] [cursor=pointer]
+            - combobox [ref=f1e76]:
+              - option "Efectivo" [selected]
+              - option "Tarjeta"
+              - option "Yape / Plin"
+              - option "Transferencia bancaria"
+          - generic [ref=f1e77]:
+            - generic [ref=f1e78]: Comentario (opcional)
+            - textbox "Comentario (opcional)" [ref=f1e79]:
+              - /placeholder: "Ej.: Recoge mañana en tienda"
+          - group [ref=f1e80]:
+            - generic "Datos del cliente (opcional)" [ref=f1e81] [cursor=pointer]
+          - generic [ref=f1e82]:
+            - generic [ref=f1e83]:
+              - generic [ref=f1e84]: Valor sin IGV
+              - generic [ref=f1e85]: S/ 0,00
+            - generic [ref=f1e86]:
+              - generic [ref=f1e87]: IGV (18 %)
+              - generic [ref=f1e88]: S/ 0,00
+            - generic [ref=f1e89]:
+              - generic [ref=f1e90]: Total a cobrar
+              - generic [ref=f1e91]: S/ 0,00
+          - button "Cobrar y registrar venta" [disabled] [ref=f1e92]
