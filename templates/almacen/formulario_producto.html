@@ -79,6 +79,23 @@
             </div>
         </div>
 
+        {% if formulario.precio_mayor %}
+        <div class="fila-formulario">
+            <div class="grupo-formulario">
+                <label for="{{ formulario.precio_mayor.id_for_label }}">Precio por mayor (S/)</label>
+                {{ formulario.precio_mayor }}
+                {% if formulario.precio_mayor.errors %}<div class="texto-error">{{ formulario.precio_mayor.errors.0 }}</div>{% endif %}
+                <div class="texto-ayuda">Precio por unidad para quien compra varias. Déjalo vacío si este producto no se vende por mayor.</div>
+            </div>
+            <div class="grupo-formulario">
+                <label for="{{ formulario.cantidad_mayor.id_for_label }}">Por mayor desde (unidades)</label>
+                {{ formulario.cantidad_mayor }}
+                {% if formulario.cantidad_mayor.errors %}<div class="texto-error">{{ formulario.cantidad_mayor.errors.0 }}</div>{% endif %}
+                <div class="texto-ayuda">Al llevar esta cantidad o más, la caja cobra el precio por mayor sola.</div>
+            </div>
+        </div>
+        {% endif %}
+
         <div class="fila-formulario">
             <div class="grupo-formulario">
                 <label for="{{ formulario.afectacion_igv.id_for_label }}">IGV del producto</label>

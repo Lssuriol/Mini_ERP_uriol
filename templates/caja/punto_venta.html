@@ -6,6 +6,7 @@
 {% block contenido %}
 <input type="hidden" id="pos-imprimir-auto" value="{{ empresa.imprime_automaticamente|yesno:'1,0' }}">
 <input type="hidden" id="pos-tasa-igv" value="{{ tasa_igv|stringformat:'s' }}">
+<div id="pos-config" hidden data-usa-mayor="{{ empresa.usa_precio_mayor|yesno:'1,0' }}" data-cambiar-precio="{{ empresa.permite_cambiar_precio|yesno:'1,0' }}"></div>
 <div id="pos-mensaje-estado"></div>
 
 <div class="pos-contenedor">
@@ -78,6 +79,47 @@
                 <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px;">
                     <button type="button" id="pos-btn-cancelar-tarjeta" class="boton boton--secundario">Cancelar</button>
                     <button type="button" id="pos-btn-confirmar-tarjeta" class="boton boton--acento">Confirmar pago</button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if empresa.permite_cambiar_precio %}
+        <!-- Ventana para rebajar el precio de una línea (producto dañado, rebaja al cliente...) -->
+        <div id="pos-modal-precio" class="pos-modal" hidden>
+            <div class="pos-modal__caja" role="dialog" aria-modal="true" aria-labelledby="pos-precio-titulo">
+                <h3 id="pos-precio-titulo" class="pos-modal__titulo">Rebajar precio</h3>
+                <p class="pos-modal__producto"><strong id="pos-precio-producto"></strong><br>
+                    <span class="texto-ayuda">Precio actual: <span id="pos-precio-actual"></span></span></p>
+
+                <div class="fila-formulario">
+                    <div class="grupo-formulario">
+                        <label for="pos-precio-nuevo">Nuevo precio por unidad (S/)</label>
+                        <input type="number" id="pos-precio-nuevo" class="campo-formulario" step="0.01" min="0.01" inputmode="decimal">
+                    </div>
+                    <div class="grupo-formulario">
+                        <label for="pos-precio-unidades">¿A cuántas unidades?</label>
+                        <input type="number" id="pos-precio-unidades" class="campo-formulario" min="1" step="1" inputmode="numeric">
+                    </div>
+                </div>
+                <p class="texto-ayuda" id="pos-precio-ayuda-unidades">Si son menos que las de la venta, se separan en otra línea. Ej.: de 10 polos, 3 manchados.</p>
+
+                <div class="grupo-formulario">
+                    <label for="pos-precio-motivo">Motivo</label>
+                    <select id="pos-precio-motivo" class="campo-formulario">
+                        <option value="">-- Elige el motivo --</option>
+                        {% for valor, nombre in motivos_rebaja %}<option value="{{ valor }}">{{ nombre }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="grupo-formulario">
+                    <label for="pos-precio-nota">Detalle <span class="texto-ayuda" id="pos-precio-nota-aviso">(opcional)</span></label>
+                    <input type="text" id="pos-precio-nota" class="campo-formulario" maxlength="120" placeholder="Ej.: mancha en la manga">
+                </div>
+
+                <div id="pos-precio-error" class="alerta alerta--error" hidden></div>
+                <div class="pos-modal__acciones">
+                    <button type="button" id="pos-precio-cancelar" class="boton boton--secundario">Cancelar</button>
+                    <button type="button" id="pos-precio-aplicar" class="boton boton--acento">Aplicar rebaja</button>
                 </div>
             </div>
         </div>

@@ -668,3 +668,111 @@
     color: var(--color-texto-secundario);
     text-align: center;
 }
+
+/* --- Caja: precio de cada línea (por mayor, rebajas) --- */
+.pos-precio {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.pos-precio__valor {
+    font-weight: 600;
+}
+
+.pos-precio__antes {
+    font-size: var(--tamano-fuente-pequena);
+    color: var(--color-texto-secundario);
+}
+
+.pos-precio__etiqueta {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--color-info-fondo);
+    color: var(--color-info);
+    font-size: var(--tamano-fuente-pequena);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pos-precio__etiqueta--rebaja {
+    background: var(--color-advertencia-fondo);
+    color: var(--color-advertencia);
+    white-space: normal;
+    text-align: right;
+}
+
+.pos-precio__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    margin-top: 2px;
+    font-weight: 400;
+}
+
+.pos-precio__accion {
+    padding: 2px 0;
+    text-align: left;
+    border: 0;
+    background: none;
+    color: var(--color-acento-texto);
+    font: inherit;
+    font-size: var(--tamano-fuente-pequena);
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Ventana flotante de la caja (rebajar precio) */
+.pos-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--espacio-md);
+    background: rgba(16, 24, 40, 0.6);
+}
+
+.pos-modal[hidden] {
+    display: none;
+}
+
+.pos-modal__caja {
+    width: 100%;
+    max-width: 480px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    padding: var(--espacio-lg);
+    background: var(--color-fondo-tarjeta);
+    border-radius: var(--radio-borde);
+    box-shadow: var(--sombra-flotante);
+}
+
+.pos-modal__titulo {
+    margin: 0 0 var(--espacio-sm);
+    color: var(--color-marca-texto);
+}
+
+.pos-modal__producto {
+    margin: 0 0 var(--espacio-md);
+}
+
+.pos-modal__acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--espacio-sm);
+    margin-top: var(--espacio-md);
+}
+
+@media (min-width: 768px) {
+    #pos-carrito-cuerpo .pos-carrito__fila td:first-child {
+        min-width: 150px;
+    }
+}
+
+.pos-precio__etiqueta--rebaja {
+    border-radius: var(--radio-pequeno);
+}

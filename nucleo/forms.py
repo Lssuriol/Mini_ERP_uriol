@@ -12,6 +12,9 @@ SECCIONES = [
     ('Qué vendes', 'Elige tu tipo de negocio y el sistema te muestra solo lo que necesitas.', [
         'rubro', 'usa_variantes', 'etiqueta_variante', 'usa_vencimientos', 'usa_busqueda_alimentos',
     ]),
+    ('Precios al vender', 'Elige si vendes por mayor y si en la caja se puede rebajar un precio.', [
+        'usa_precio_mayor', 'permite_cambiar_precio',
+    ]),
     ('Comprobantes que entregas', 'Marca los que usa tu negocio. En la caja solo aparecerán estos.', [
         'emite_boleta', 'emite_factura', 'emite_nota_venta', 'comprobante_predeterminado', 'envia_sunat',
         'tasa_igv', 'imprime_automaticamente',

@@ -69,6 +69,16 @@ class Producto(ModeloBase):
         verbose_name='Precio de venta',
     )
 
+    precio_mayor = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)],
+        verbose_name='Precio por mayor',
+        help_text='Opcional. Precio por unidad cuando el cliente lleva la cantidad indicada o más.',
+    )
+    cantidad_mayor = models.PositiveIntegerField(
+        null=True, blank=True, verbose_name='Por mayor desde',
+        help_text='Desde cuántas unidades se cobra el precio por mayor. Ej.: 6.',
+    )
+
     stock_actual = models.PositiveIntegerField(default=0, verbose_name='Stock actual')
     stock_minimo = models.PositiveIntegerField(default=5, verbose_name='Stock mínimo')
     unidad_medida = models.CharField(max_length=20, default='UND', verbose_name='Unidad de medida')
@@ -104,6 +114,10 @@ class Producto(ModeloBase):
             if not cls.objects.filter(codigo__iexact=codigo).exists():
                 return codigo
             siguiente += 1
+
+    @property
+    def tiene_precio_mayor(self):
+        return bool(self.precio_mayor and self.cantidad_mayor)
 
     @property
     def stock_bajo(self):

@@ -18,7 +18,7 @@ from nucleo.models import Empresa
 from ..impuestos import desglosar_venta, tasa_texto
 
 from ..forms import FormularioDatosVenta
-from ..models import Venta
+from ..models import DetalleVenta, Venta
 from ..servicios import procesar_venta
 
 ROLES_CAJA = ('ADMINISTRADOR', 'CAJERO')
@@ -33,6 +33,7 @@ def punto_venta(request):
         'formulario': formulario,
         'tasa_igv': empresa.factor_igv,
         'tasa_igv_texto': tasa_texto(empresa.tasa_igv),
+        'motivos_rebaja': DetalleVenta.MotivoRebaja.choices,
     })
 
 
@@ -49,6 +50,7 @@ def buscar_productos_json(request):
     productos = Producto.objects.select_related('categoria').filter(activo=True, stock_actual__gt=0)
 
     productos = buscar_productos(productos, termino)
+    usa_precio_mayor = Empresa.actual().usa_precio_mayor
 
     resultados = [
         {
@@ -56,6 +58,9 @@ def buscar_productos_json(request):
             'codigo': producto.codigo,
             'nombre': producto.nombre_completo,
             'precio_venta': str(producto.precio_venta),
+            # Solo si el negocio vende por mayor y este producto tiene precio por mayor
+            'precio_mayor': str(producto.precio_mayor) if usa_precio_mayor and producto.tiene_precio_mayor else None,
+            'cantidad_mayor': producto.cantidad_mayor if usa_precio_mayor and producto.tiene_precio_mayor else None,
             'afectacion_igv': producto.afectacion_igv,
             'stock_actual': producto.stock_actual,
             'categoria': producto.categoria.nombre if producto.categoria else 'Sin categoría',

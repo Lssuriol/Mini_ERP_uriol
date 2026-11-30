@@ -37,6 +37,9 @@
         {% if user.es_administrador or user.es_cajero %}
         <a href="{% url 'reportes:reporte_cajeros' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'reporte_cajeros' %}barra-lateral__enlace--activo{% endif %}">Ventas por cajero</a>
         {% endif %}
+        {% if user.es_administrador and empresa.usa_precio_mayor or user.es_administrador and empresa.permite_cambiar_precio %}
+        <a href="{% url 'reportes:reporte_rebajas' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'reporte_rebajas' %}barra-lateral__enlace--activo{% endif %}" title="Ventas por mayor y precios rebajados en la caja">Descuentos y rebajas</a>
+        {% endif %}
         {% if user.es_administrador or user.es_inventario %}
         <a href="{% url 'reportes:reporte_bajo_movimiento' %}" class="barra-lateral__enlace {% if request.resolver_match.url_name == 'reporte_bajo_movimiento' %}barra-lateral__enlace--activo{% endif %}" title="Productos con pocas o ninguna venta">Productos que no se venden</a>
         {% endif %}

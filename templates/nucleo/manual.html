@@ -139,6 +139,45 @@
         <p class="aviso__titulo">Nota sobre el IGV</p>
         <p>Los precios de venta ya incluyen el IGV. El sistema muestra por separado el valor sin IGV y el IGV de la venta. Los productos marcados como exonerados o inafectos no suman IGV.</p>
     </div>
+
+    <h3 id="precios">2.3 Precio por mayor y rebajas</h3>
+    <p>Estas dos opciones solo aparecen si el administrador las activó en <b>Configuración → Precios al vender</b> (capítulo 10). Si tu negocio vende siempre al mismo precio, déjalas apagadas y la caja funciona como en la figura 3.</p>
+    <table class="tabla-manual">
+        <thead><tr><th>Opción</th><th>Para qué sirve</th></tr></thead>
+        <tbody>
+            <tr><td>Vender también por mayor</td><td>Cada producto puede tener un <b>precio por mayor</b> y una cantidad desde la que se aplica, por ejemplo S/ 30 desde 6 unidades. Se configuran al crear o editar el producto (capítulo 5).</td></tr>
+            <tr><td>Permitir rebajar el precio al cobrar</td><td>El cajero puede bajar el precio de un producto en la venta, por ejemplo si está manchado o dañado, indicando siempre el motivo.</td></tr>
+        </tbody>
+    </table>
+
+    <p><b>Precio por mayor.</b> Al llegar a la cantidad indicada, la caja cambia sola al precio por mayor. El cajero también puede cobrarlo a mano a un cliente mayorista que esta vez lleva menos, o volver al precio normal.</p>
+    <figure class="figura">
+        <a href="{% static 'img/manual/precios-carrito.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/precios-carrito.png' %}" alt="Carrito con una línea a precio por mayor, una línea rebajada por producto manchado y una línea a precio normal" width="676" height="614" loading="lazy"></a>
+        <figcaption>Figura 5. Diez polos: siete a precio por mayor y tres manchados con rebaja.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Precio por mayor</b> aplicado solo: se muestra el precio cobrado, el normal tachado y la etiqueta «Por mayor».</li>
+        <li><b>Cobrar precio normal</b> quita el precio por mayor de esa línea. En una línea sin él aparece <b>Cobrar por mayor</b>.</li>
+        <li><b>Línea rebajada</b>, con el motivo de la rebaja.</li>
+        <li><b>Quitar rebaja</b> devuelve esa línea a su precio.</li>
+        <li><b>Rebajar precio</b> abre la ventana de la figura 6.</li>
+    </ol>
+
+    <p><b>Rebajar el precio.</b> Pulsa <b>Rebajar precio</b> debajo del producto.</p>
+    <figure class="figura figura--media">
+        <a href="{% static 'img/manual/precios-rebajar.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/precios-rebajar.png' %}" alt="Ventana Rebajar precio con nuevo precio, unidades, motivo y detalle" width="580" height="489" loading="lazy"></a>
+        <figcaption>Figura 6. Ventana para rebajar el precio.</figcaption>
+    </figure>
+    <ol class="leyenda">
+        <li><b>Nuevo precio por unidad.</b> Solo puede ser menor al precio actual: el sistema no permite subir precios.</li>
+        <li><b>¿A cuántas unidades?</b> Si son menos que las de la línea, esas unidades pasan a una línea aparte con el nuevo precio y el resto sigue igual. Así, de 10 polos, 3 manchados se cobran rebajados y 7 a su precio.</li>
+        <li><b>Motivo</b>, obligatorio: producto dañado o manchado, rebaja al cliente, precio especial por cantidad u otro motivo.</li>
+        <li><b>Detalle</b>, por ejemplo «mancha en la manga». Es obligatorio si eliges «Otro motivo».</li>
+    </ol>
+    <div class="aviso aviso--importante">
+        <p class="aviso__titulo">Control de rebajas</p>
+        <p>Cada rebaja queda registrada con el precio normal, el cobrado, el motivo y el cajero que la hizo. El administrador la revisa en el reporte <b>Descuentos y rebajas</b> (capítulo 8). En el ticket del cliente la línea aparece con su precio y la etiqueta «Precio rebajado» o «Precio por mayor».</p>
+    </div>
 </section>
 
 <!-- 3 ------------------------------------------------------------------ -->
@@ -149,7 +188,7 @@
     <p>En <b>Ventas realizadas</b> están todas las ventas, de la más reciente a la más antigua.</p>
     <figure class="figura">
         <a href="{% static 'img/manual/ventas.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/ventas.png' %}" alt="Lista de ventas realizadas con filtros y botón Ver" width="1190" height="700" loading="lazy"></a>
-        <figcaption>Figura 5. Lista de ventas realizadas.</figcaption>
+        <figcaption>Figura 7. Lista de ventas realizadas.</figcaption>
     </figure>
     <ol class="leyenda">
         <li><b>Filtros.</b> Busca por número de comprobante, DNI o nombre del cliente; filtra por estado y por rango de fechas, y pulsa <b>Filtrar</b>.</li>
@@ -160,7 +199,7 @@
     <h3>3.1 Detalle de una venta</h3>
     <figure class="figura">
         <a href="{% static 'img/manual/detalle-venta.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/detalle-venta.png' %}" alt="Detalle de una factura con botones de imprimir, descargar y anular" width="1190" height="720" loading="lazy"></a>
-        <figcaption>Figura 6. Detalle de una venta.</figcaption>
+        <figcaption>Figura 8. Detalle de una venta.</figcaption>
     </figure>
     <ol class="leyenda">
         <li><b>Imprimir comprobante:</b> vuelve a imprimir el ticket.</li>
@@ -183,7 +222,7 @@
     </ol>
     <figure class="figura">
         <a href="{% static 'img/manual/anular.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/anular.png' %}" alt="Formulario para anular una venta con el motivo y el botón Confirmar anulación" width="1190" height="320" loading="lazy"></a>
-        <figcaption>Figura 7. Confirmación de la anulación.</figcaption>
+        <figcaption>Figura 9. Confirmación de la anulación.</figcaption>
     </figure>
     <ol class="leyenda">
         <li><b>Motivo:</b> por ejemplo, «El cliente devolvió el producto». Queda guardado en la venta.</li>
@@ -208,11 +247,11 @@
 
     <figure class="figura">
         <a href="{% static 'img/manual/productos.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/productos.png' %}" alt="Lista de productos con filtros, botón Nuevo producto y acciones por fila" width="1190" height="780" loading="lazy"></a>
-        <figcaption>Figura 8. Lista de productos.</figcaption>
+        <figcaption>Figura 10. Lista de productos.</figcaption>
     </figure>
     <ol class="leyenda">
         <li><b>Buscar y filtrar</b> por nombre, código, marca o categoría.</li>
-        <li><b>+ Nuevo producto</b> abre el formulario de la figura 9.</li>
+        <li><b>+ Nuevo producto</b> abre el formulario de la figura 11.</li>
         <li>La etiqueta <b>Bajo</b> indica que el producto llegó a su stock mínimo.</li>
         <li><b>+ Stock</b> registra mercadería que llegó (ver capítulo 6).</li>
         <li><b>Editar</b> cambia precios u otros datos. Con <b>Desactivar</b> el producto deja de aparecer en la caja, pero se conservan sus ventas anteriores.</li>
@@ -221,7 +260,7 @@
     <h3>5.1 Crear un producto</h3>
     <figure class="figura">
         <a href="{% static 'img/manual/producto-nuevo.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/producto-nuevo.png' %}" alt="Formulario de nuevo producto con los campos principales señalados" width="1190" height="1120" loading="lazy"></a>
-        <figcaption>Figura 9. Formulario de nuevo producto.</figcaption>
+        <figcaption>Figura 11. Formulario de nuevo producto.</figcaption>
     </figure>
     <ol class="leyenda">
         <li><b>Código:</b> escanea el código de barras o déjalo vacío para que el sistema genere uno (P000001, P000002…).</li>
@@ -236,6 +275,7 @@
     <div class="aviso aviso--nota">
         <p class="aviso__titulo">Nota</p>
         <p>Un producto nuevo empieza con stock 0. Después de crearlo, registra las unidades que tienes con <b>+ Stock</b>.</p>
+        <p>Si tu negocio vende por mayor, el formulario muestra además <b>Precio por mayor</b> y <b>Por mayor desde (unidades)</b>. Déjalos vacíos en los productos que no se venden por mayor (ver 2.3).</p>
     </div>
 
     <h3>5.2 Categorías</h3>
@@ -259,7 +299,7 @@
     <p><b>Paso 1. Activar las variantes</b> (solo el administrador, una sola vez). Entra a <b>Configuración → Qué vendes</b>.</p>
     <figure class="figura">
         <a href="{% static 'img/manual/variantes-activar.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/variantes-activar.png' %}" alt="Sección Qué vendes de la configuración con la opción Usar variantes de producto marcada" width="1180" height="608" loading="lazy"></a>
-        <figcaption>Figura 10. Activar las variantes en la configuración.</figcaption>
+        <figcaption>Figura 12. Activar las variantes en la configuración.</figcaption>
     </figure>
     <ol class="leyenda">
         <li><b>Rubro del negocio.</b> Al elegir «Ropa, calzado y disfraces», «Ferretería» o «Comercio general», las variantes se marcan solas.</li>
@@ -271,7 +311,7 @@
     <p><b>Paso 2. Crear el producto con todas sus tallas.</b> Entra a <b>Productos → + Nuevo producto</b>. Con las variantes activadas, el formulario muestra dos campos nuevos (3 y 4).</p>
     <figure class="figura">
         <a href="{% static 'img/manual/variantes-crear.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/variantes-crear.png' %}" alt="Formulario de nuevo producto con el recuadro para crear varias tallas a la vez" width="1187" height="652" loading="lazy"></a>
-        <figcaption>Figura 11. Crear un polo en cuatro tallas de una sola vez.</figcaption>
+        <figcaption>Figura 13. Crear un polo en cuatro tallas de una sola vez.</figcaption>
     </figure>
     <ol class="leyenda">
         <li><b>Código base</b>, por ejemplo POLO01. Cada talla recibe este código más su talla: POLO01-S, POLO01-M, etc. Si lo dejas vacío, el sistema pone un código automático a cada una.</li>
@@ -285,7 +325,7 @@
     <p><b>Paso 3. Registrar cuántas unidades tienes de cada talla.</b></p>
     <figure class="figura">
         <a href="{% static 'img/manual/variantes-lista.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/variantes-lista.png' %}" alt="Lista de productos con las cuatro tallas del polo, cada una con su código y stock en cero" width="1190" height="333" loading="lazy"></a>
-        <figcaption>Figura 12. Las cuatro tallas creadas, cada una como un producto.</figcaption>
+        <figcaption>Figura 14. Las cuatro tallas creadas, cada una como un producto.</figcaption>
     </figure>
     <ol class="leyenda">
         <li>Cada talla tiene <b>su propio código</b>.</li>
@@ -297,7 +337,7 @@
     <p><b>Al vender.</b> En la pantalla Vender escribe el nombre del producto. Aparece una línea por cada talla con su stock; elige la que lleva el cliente. También puedes escribir el nombre y la talla juntos, por ejemplo <i>polo xl</i>. En el ticket y en la boleta sale como «Polo básico algodón (M)».</p>
     <figure class="figura figura--media">
         <a href="{% static 'img/manual/variantes-vender.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/variantes-vender.png' %}" alt="Buscador de la pantalla Vender mostrando las cuatro tallas del polo con su stock" width="697" height="304" loading="lazy"></a>
-        <figcaption>Figura 13. Las tallas en la pantalla Vender.</figcaption>
+        <figcaption>Figura 15. Las tallas en la pantalla Vender.</figcaption>
     </figure>
     <ol class="leyenda">
         <li>Lo que escribes: el nombre o el código.</li>
@@ -324,7 +364,7 @@
     <p>Las ventas y anulaciones mueven el stock solas. Los demás cambios se registran aquí: compras, mermas y correcciones. Entra a <b>Ingresos y salidas → Registrar movimiento</b>, o pulsa <b>+ Stock</b> en un producto.</p>
     <figure class="figura">
         <a href="{% static 'img/manual/movimiento.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/movimiento.png' %}" alt="Formulario para registrar un ingreso de mercadería" width="1190" height="580" loading="lazy"></a>
-        <figcaption>Figura 14. Registro de un ingreso de mercadería.</figcaption>
+        <figcaption>Figura 16. Registro de un ingreso de mercadería.</figcaption>
     </figure>
     <ol class="leyenda">
         <li><b>Producto:</b> búscalo por nombre o código.</li>
@@ -352,7 +392,7 @@
     <p>Muestra los lotes con stock agrupados en vencidos, próximos a vencer (30 días) y vigentes, para venderlos primero o retirarlos a tiempo. Solo funciona con productos marcados como perecederos y con fecha de vencimiento registrada en cada ingreso.</p>
     <figure class="figura">
         <a href="{% static 'img/manual/vencimientos.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/vencimientos.png' %}" alt="Pantalla de productos por vencer agrupados por estado" width="1190" height="780" loading="lazy"></a>
-        <figcaption>Figura 15. Control de vencimientos.</figcaption>
+        <figcaption>Figura 17. Control de vencimientos.</figcaption>
     </figure>
 </section>
 
@@ -369,13 +409,14 @@
             <tr><td>Boletas y facturas</td><td>Estado en SUNAT de cada comprobante (capítulo 9).</td></tr>
             <tr><td>Ventas por cajero</td><td>Total vendido y formas de pago de cada cajero, para cuadrar la caja de cada turno.</td></tr>
             <tr><td>Productos que no se venden</td><td>Mercadería sin ventas o con poca rotación en un periodo.</td></tr>
+            <tr><td>Descuentos y rebajas</td><td>Solo administrador, si el negocio vende por mayor o permite rebajas. Cuánto se dejó de cobrar por ventas por mayor y por rebajas, con el motivo y el cajero de cada una.</td></tr>
         </tbody>
     </table>
 
     <h3>8.1 Estadísticas</h3>
     <figure class="figura">
         <a href="{% static 'img/manual/estadisticas.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/estadisticas.png' %}" alt="Pantalla de estadísticas con selector de periodo, indicadores y gráfico de ventas por día" width="1190" height="700" loading="lazy"></a>
-        <figcaption>Figura 16. Estadísticas de ventas.</figcaption>
+        <figcaption>Figura 18. Estadísticas de ventas.</figcaption>
     </figure>
     <ol class="leyenda">
         <li><b>Periodo:</b> últimos 7 días, 30 días, 3 meses o un año.</li>
@@ -392,7 +433,7 @@
     <p>Cuando el envío a SUNAT está activado, cada boleta y factura se envía automáticamente al registrar la venta. El reporte <b>Boletas y facturas</b> muestra el estado de cada una.</p>
     <figure class="figura">
         <a href="{% static 'img/manual/comprobantes.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/comprobantes.png' %}" alt="Reporte de boletas y facturas con filtro por estado y estado en SUNAT" width="1190" height="560" loading="lazy"></a>
-        <figcaption>Figura 17. Reporte de boletas y facturas.</figcaption>
+        <figcaption>Figura 19. Reporte de boletas y facturas.</figcaption>
     </figure>
     <ol class="leyenda">
         <li><b>Filtrar por estado</b>, por ejemplo para ver solo los que tienen error.</li>
@@ -421,16 +462,17 @@
     <h2><span class="capitulo__num">10</span> Configuración del negocio</h2>
     <p class="capitulo__roles">Disponible para: Administrador</p>
 
-    <p>En <b>Configuración</b> se adapta el sistema al negocio. La página tiene cinco secciones; los cambios se aplican al pulsar <b>Guardar cambios</b> (1), que siempre está visible en la parte inferior.</p>
+    <p>En <b>Configuración</b> se adapta el sistema al negocio. La página tiene seis secciones; los cambios se aplican al pulsar <b>Guardar cambios</b> (1), que siempre está visible en la parte inferior.</p>
     <figure class="figura">
         <a href="{% static 'img/manual/configuracion.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/configuracion.png' %}" alt="Página de configuración del negocio, sección Tu empresa" width="1190" height="780" loading="lazy"></a>
-        <figcaption>Figura 18. Configuración del negocio.</figcaption>
+        <figcaption>Figura 20. Configuración del negocio.</figcaption>
     </figure>
     <table class="tabla-manual">
         <thead><tr><th>Sección</th><th>Contenido</th></tr></thead>
         <tbody>
             <tr><td>Tu empresa</td><td>Razón social, nombre comercial, RUC, dirección, teléfono, correo, logo y eslogan. Aparecen en tickets, comprobantes y correos; deben coincidir con la ficha RUC.</td></tr>
             <tr><td>Qué vendes</td><td>Tipo de negocio. Activa las variantes (tallas, colores; ver 5.3), el control de vencimientos y otras opciones según el rubro.</td></tr>
+            <tr><td>Precios al vender</td><td>Si vendes también por mayor y si en la caja se puede rebajar un precio (ver 2.3). Apágalas si tus precios son siempre fijos.</td></tr>
             <tr><td>Comprobantes que entregas</td><td>Comprobantes disponibles en la caja, envío a SUNAT, tasa de IGV e impresión automática del ticket.</td></tr>
             <tr><td>Formas de pago que aceptas</td><td>Efectivo, tarjeta, Yape/Plin y transferencia, y si se piden los datos del voucher.</td></tr>
             <tr><td>Apariencia</td><td>Colores de la marca y nombre del sistema.</td></tr>
@@ -445,7 +487,7 @@
 
     <figure class="figura">
         <a href="{% static 'img/manual/usuarios.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/usuarios.png' %}" alt="Lista de usuarios con botón Nuevo usuario y acciones por fila" width="1190" height="400" loading="lazy"></a>
-        <figcaption>Figura 19. Administración de usuarios.</figcaption>
+        <figcaption>Figura 21. Administración de usuarios.</figcaption>
     </figure>
     <ol class="leyenda">
         <li><b>+ Nuevo usuario:</b> nombre de usuario, nombre completo, rol y contraseña.</li>
@@ -468,11 +510,11 @@
     <div class="figuras-par">
         <figure class="figura figura--movil">
             <a href="{% static 'img/manual/movil-vender.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/movil-vender.png' %}" alt="Pantalla Vender en el celular con la barra de cobro" width="390" height="844" loading="lazy"></a>
-            <figcaption>Figura 20. Vender en el celular.</figcaption>
+            <figcaption>Figura 22. Vender en el celular.</figcaption>
         </figure>
         <figure class="figura figura--movil">
             <a href="{% static 'img/manual/movil-menu.png' %}" target="_blank" rel="noopener" class="figura__ampliar" title="Ver en tamaño completo"><img src="{% static 'img/manual/movil-menu.png' %}" alt="Menú completo abierto en el celular" width="390" height="844" loading="lazy"></a>
-            <figcaption>Figura 21. Menú completo (botón Más).</figcaption>
+            <figcaption>Figura 23. Menú completo (botón Más).</figcaption>
         </figure>
     </div>
     <p>También puedes instalarlo como aplicación: en Chrome o Edge, abre el menú del navegador y elige <b>Instalar aplicación</b>; en iPhone, en Safari, <b>Compartir → Agregar a inicio</b>. Se necesita conexión a internet.</p>

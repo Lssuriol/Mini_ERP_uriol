@@ -433,6 +433,7 @@ body {
         grid-template-columns: 1fr auto;
         grid-template-areas:
             "producto quitar"
+            "precio precio"
             "cantidad subtotal";
         gap: 10px;
         align-items: center;
@@ -450,7 +451,8 @@ body {
     }
 
     #pos-carrito-cuerpo tr.pos-carrito__fila td:nth-child(1) { grid-area: producto; font-weight: 600; }
-    #pos-carrito-cuerpo tr.pos-carrito__fila td:nth-child(2) { display: none !important; }
+    #pos-carrito-cuerpo tr.pos-carrito__fila td:nth-child(2) { grid-area: precio; }
+    #pos-carrito-cuerpo .pos-precio { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 8px; }
     #pos-carrito-cuerpo tr.pos-carrito__fila td:nth-child(3) { grid-area: cantidad; }
     #pos-carrito-cuerpo tr.pos-carrito__fila td:nth-child(4) { grid-area: subtotal; text-align: right !important; font-weight: 700; font-size: 16px; }
     #pos-carrito-cuerpo tr.pos-carrito__fila td:nth-child(5) { grid-area: quitar; }

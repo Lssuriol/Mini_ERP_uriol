@@ -131,7 +131,7 @@
             {% for linea in desglose.lineas %}
             <tr>
                 <td>{{ linea.detalle.cantidad }}</td>
-                <td class="td-producto">{{ linea.detalle.producto.nombre_completo }}{% if linea.afectacion == 'EXONERADO' %} (Exon.){% elif linea.afectacion == 'INAFECTO' %} (Inaf.){% endif %}</td>
+                <td class="td-producto">{{ linea.detalle.producto.nombre_completo }}{% if linea.afectacion == 'EXONERADO' %} (Exon.){% elif linea.afectacion == 'INAFECTO' %} (Inaf.){% endif %}{% if linea.detalle.tipo_precio != 'NORMAL' %}<br><small>{{ linea.detalle.cantidad }} x S/ {{ linea.detalle.precio_unitario }} · {{ linea.detalle.get_tipo_precio_display }}</small>{% endif %}</td>
                 <td class="td-num">S/ {{ linea.total }}</td>
             </tr>
             {% endfor %}

@@ -224,7 +224,7 @@ NOMBRE_EMPRESA = config('NOMBRE_EMPRESA', default='Mi Empresa S.A.C.')
 RUC_EMPRESA = config('RUC_EMPRESA', default='00000000000')
 DIRECCION_EMPRESA = config('DIRECCION_EMPRESA', default='')
 # Súbelo cada vez que cambien los CSS/JS para que los navegadores carguen la versión nueva
-VERSION_ESTATICOS = '26'
+VERSION_ESTATICOS = '27'
 
 # ---------------------------------------------------------------------------
 # Soporte técnico: datos de quien instala y mantiene el sistema.

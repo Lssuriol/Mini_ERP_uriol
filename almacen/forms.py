@@ -52,7 +52,8 @@ class FormularioProducto(forms.ModelForm):
         model = Producto
         fields = [
             'codigo', 'nombre', 'variante', 'marca', 'descripcion', 'categoria', 'imagen',
-            'precio_compra', 'precio_venta', 'afectacion_igv', 'stock_minimo', 'unidad_medida', 'activo',
+            'precio_compra', 'precio_venta', 'precio_mayor', 'cantidad_mayor',
+            'afectacion_igv', 'stock_minimo', 'unidad_medida', 'activo',
             'es_perecedero',
         ]
         widgets = {
@@ -65,6 +66,8 @@ class FormularioProducto(forms.ModelForm):
             'imagen': forms.ClearableFileInput(attrs={'class': 'campo-formulario', 'accept': 'image/*'}),
             'precio_compra': forms.NumberInput(attrs={'class': 'campo-formulario', 'step': '0.01'}),
             'precio_venta': forms.NumberInput(attrs={'class': 'campo-formulario', 'step': '0.01'}),
+            'precio_mayor': forms.NumberInput(attrs={'class': 'campo-formulario', 'step': '0.01', 'placeholder': 'Opcional'}),
+            'cantidad_mayor': forms.NumberInput(attrs={'class': 'campo-formulario', 'min': '2', 'placeholder': 'Ej.: 6'}),
             'afectacion_igv': forms.Select(attrs={'class': 'campo-formulario'}),
             'stock_minimo': forms.NumberInput(attrs={'class': 'campo-formulario'}),
             'unidad_medida': forms.TextInput(attrs={'class': 'campo-formulario', 'list': 'unidades-sugeridas'}),
@@ -91,6 +94,9 @@ class FormularioProducto(forms.ModelForm):
             del self.fields['variantes_multiples']
         if not self.empresa.usa_vencimientos:
             del self.fields['es_perecedero']
+        if not self.empresa.usa_precio_mayor:
+            del self.fields['precio_mayor']
+            del self.fields['cantidad_mayor']
 
     def clean_codigo(self):
         codigo = (self.cleaned_data.get('codigo') or '').strip()
@@ -131,6 +137,19 @@ class FormularioProducto(forms.ModelForm):
 
         if precio_compra is not None and precio_venta is not None and precio_venta < precio_compra:
             self.add_error('precio_venta', 'El precio de venta no puede ser menor al precio de compra.')
+
+        if 'precio_mayor' in self.fields:
+            precio_mayor = datos_limpios.get('precio_mayor')
+            cantidad_mayor = datos_limpios.get('cantidad_mayor')
+            if precio_mayor and not cantidad_mayor:
+                self.add_error('cantidad_mayor', 'Indica desde cuántas unidades se cobra el precio por mayor.')
+            elif cantidad_mayor and not precio_mayor:
+                self.add_error('precio_mayor', 'Indica el precio por mayor, o deja vacíos los dos campos.')
+            elif precio_mayor:
+                if cantidad_mayor < 2:
+                    self.add_error('cantidad_mayor', 'El precio por mayor se aplica desde 2 unidades o más.')
+                if precio_venta is not None and precio_mayor >= precio_venta:
+                    self.add_error('precio_mayor', 'El precio por mayor debe ser menor al precio de venta.')
 
         self.lista_variantes = separar_variantes(datos_limpios.get('variantes_multiples'))
         codigo_base = datos_limpios.get('codigo')

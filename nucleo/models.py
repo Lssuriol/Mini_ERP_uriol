@@ -105,6 +105,19 @@ class Empresa(models.Model):
                   'Solo funciona con alimentos y bebidas.',
     )
 
+    # --- Precios al vender ---
+    usa_precio_mayor = models.BooleanField(
+        default=False, verbose_name='Vender también por mayor',
+        help_text='Cada producto puede tener un precio por mayor que se aplica solo al llevar cierta cantidad '
+                  '(por ejemplo, desde 6 unidades). Déjalo apagado si vendes solo al por menor.',
+    )
+    permite_cambiar_precio = models.BooleanField(
+        default=False, verbose_name='Permitir rebajar el precio al cobrar',
+        help_text='El cajero puede bajar el precio de un producto en la venta (por ejemplo, si está manchado o dañado), '
+                  'indicando el motivo. Cada rebaja queda en el reporte "Descuentos y rebajas". '
+                  'Déjalo apagado si tus precios son siempre fijos.',
+    )
+
     # --- Ventas: comprobantes que entrega el negocio ---
     emite_boleta = models.BooleanField(default=True, verbose_name='Boleta de venta')
     emite_factura = models.BooleanField(

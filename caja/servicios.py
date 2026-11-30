@@ -50,6 +50,62 @@ def _generar_numero_comprobante(tipo_comprobante: str) -> str:
     return f'{prefijo}-{correlativo:06d}'
 
 
+def _decimal(valor):
+    try:
+        return Decimal(str(valor)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+    except Exception:
+        raise ValidationError('Hay un precio mal escrito en la venta.')
+
+
+def precio_de_linea(*, producto, linea, cantidad, empresa):
+    # `cantidad`: unidades de ESTE producto en toda la venta (suma de sus líneas), para el precio por mayor
+    """
+    Decide a qué precio se cobra una línea del carrito y por qué.
+
+    - Precio normal: el precio de venta del producto.
+    - Precio por mayor: si el negocio vende por mayor y el producto tiene precio por mayor. Se aplica
+      solo desde la cantidad indicada, salvo que el cajero lo elija ('por_mayor': true) o lo quite (false).
+    - Rebaja: el cajero escribió un precio menor ('precio'), con su motivo. Solo si el negocio lo permite.
+      Nunca se acepta un precio mayor al normal ni de cero.
+
+    Devuelve (precio_unitario, tipo_precio, motivo, nota).
+    """
+    nombre = producto.nombre_completo
+    precio = producto.precio_venta
+    tipo = DetalleVenta.TipoPrecio.NORMAL
+
+    if empresa.usa_precio_mayor and producto.tiene_precio_mayor:
+        por_mayor = linea.get('por_mayor')
+        if por_mayor is None:
+            por_mayor = cantidad >= producto.cantidad_mayor
+        if por_mayor:
+            precio = producto.precio_mayor
+            tipo = DetalleVenta.TipoPrecio.MAYOR
+    elif linea.get('por_mayor'):
+        raise ValidationError(f'"{nombre}" no tiene precio por mayor.')
+
+    if linea.get('precio') in (None, ''):
+        return precio, tipo, '', ''
+
+    nuevo = _decimal(linea['precio'])
+    if nuevo == precio:
+        return precio, tipo, '', ''
+    if not empresa.permite_cambiar_precio:
+        raise ValidationError('En este negocio los precios no se pueden cambiar al vender.')
+    if nuevo <= 0:
+        raise ValidationError(f'El precio de "{nombre}" debe ser mayor a cero.')
+    if nuevo > precio:
+        raise ValidationError(f'El precio de "{nombre}" solo se puede bajar, no subir (máximo S/ {precio}).')
+
+    motivo = linea.get('motivo') or ''
+    if motivo not in DetalleVenta.MotivoRebaja.values:
+        raise ValidationError(f'Indica el motivo de la rebaja de "{nombre}".')
+    nota = (linea.get('nota') or '').strip()[:120]
+    if motivo == DetalleVenta.MotivoRebaja.OTRO and not nota:
+        raise ValidationError(f'Escribe el motivo de la rebaja de "{nombre}".')
+    return nuevo, DetalleVenta.TipoPrecio.REBAJA, motivo, nota
+
+
 from facturacion.servicios import emitir_nota_credito, procesar_emision_electronica
 
 @transaction.atomic
@@ -58,6 +114,8 @@ def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_no
     Procesa una venta completa de forma atómica.
 
     `carrito` es una lista de diccionarios: [{'producto_id': 1, 'cantidad': 2}, ...]
+    Cada línea puede traer además 'por_mayor', 'precio', 'motivo' y 'nota' (ver precio_de_linea).
+    Un mismo producto puede venir en varias líneas con precios distintos (ej. 7 a precio normal y 3 rebajadas).
 
     Si el stock de algún producto no alcanza, se lanza ValidationError y
     transaction.atomic se encarga de deshacer TODO lo realizado hasta ese
@@ -98,6 +156,12 @@ def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_no
 
     lineas = []
 
+    # Unidades de cada producto en toda la venta (un producto puede venir en varias líneas)
+    unidades_por_producto = {}
+    for linea in carrito:
+        clave = int(linea['producto_id'])
+        unidades_por_producto[clave] = unidades_por_producto.get(clave, 0) + int(linea['cantidad'])
+
     for linea in carrito:
         producto = Producto.objects.select_related('categoria').get(pk=linea['producto_id'])
         cantidad = int(linea['cantidad'])
@@ -115,13 +179,20 @@ def procesar_venta(*, carrito, cajero, tipo_comprobante, metodo_pago, cliente_no
             motivo=f'Venta {venta.numero_comprobante}',
         )
 
-        subtotal_linea = (producto.precio_venta * cantidad).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        precio, tipo_precio, motivo, nota = precio_de_linea(
+            producto=producto, linea=linea, cantidad=unidades_por_producto[producto.pk], empresa=empresa,
+        )
+        subtotal_linea = (precio * cantidad).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
         DetalleVenta.objects.create(
             venta=venta,
             producto=producto,
             cantidad=cantidad,
-            precio_unitario=producto.precio_venta,
+            precio_unitario=precio,
+            precio_lista=producto.precio_venta,
+            tipo_precio=tipo_precio,
+            motivo_rebaja=motivo,
+            nota_rebaja=nota,
             subtotal_linea=subtotal_linea,
             afectacion_igv=producto.afectacion_igv,
         )

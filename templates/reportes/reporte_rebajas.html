@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block titulo %}Descuentos y rebajas{% endblock %}
+{% block titulo_pagina %}Descuentos y rebajas{% endblock %}
+
+{% block contenido %}
+<div class="tarjeta">
+    <p class="texto-ayuda" style="margin-top: 0;">Cuánto se dejó de cobrar frente al precio normal: por ventas por mayor y por precios rebajados en la caja. No incluye ventas anuladas.</p>
+    <form method="get" class="fila-formulario" style="margin-bottom: var(--espacio-md); align-items: flex-end;">
+        <div class="grupo-formulario" style="margin-bottom: 0;">
+            <label for="fecha_inicio">Desde</label>
+            <input type="date" name="fecha_inicio" id="fecha_inicio" value="{{ fecha_inicio }}" class="campo-formulario" required>
+        </div>
+        <div class="grupo-formulario" style="margin-bottom: 0;">
+            <label for="fecha_fin">Hasta</label>
+            <input type="date" name="fecha_fin" id="fecha_fin" value="{{ fecha_fin }}" class="campo-formulario" required>
+        </div>
+        <div class="grupo-formulario" style="margin-bottom: 0;">
+            <label for="tipo">Mostrar</label>
+            <select name="tipo" id="tipo" class="campo-formulario">
+                <option value="">Todo</option>
+                <option value="REBAJA"{% if tipo == 'REBAJA' %} selected{% endif %}>Solo rebajas en la caja</option>
+                <option value="MAYOR"{% if tipo == 'MAYOR' %} selected{% endif %}>Solo ventas por mayor</option>
+            </select>
+        </div>
+        <div class="grupo-formulario" style="margin-bottom: 0;">
+            <button type="submit" class="boton boton--secundario" style="width: 100%;">Consultar</button>
+        </div>
+    </form>
+
+    <div class="cuadricula cuadricula--3" style="margin-bottom: var(--espacio-lg);">
+        <div class="tarjeta-kpi">
+            <p class="tarjeta-kpi__etiqueta">Rebajado en la caja</p>
+            <p class="tarjeta-kpi__valor">S/ {{ resumen.rebajas|floatformat:"2g" }}</p>
+        </div>
+        <div class="tarjeta-kpi">
+            <p class="tarjeta-kpi__etiqueta">Unidades rebajadas</p>
+            <p class="tarjeta-kpi__valor">{{ resumen.unidades_rebajadas }}</p>
+        </div>
+        <div class="tarjeta-kpi">
+            <p class="tarjeta-kpi__etiqueta">Descuento por ventas por mayor</p>
+            <p class="tarjeta-kpi__valor">S/ {{ resumen.por_mayor|floatformat:"2g" }}</p>
+        </div>
+    </div>
+
+    {% if por_motivo or por_cajero %}
+    <div class="cuadricula cuadricula--2" style="margin-bottom: var(--espacio-lg);">
+        <div>
+            <h3 class="tarjeta__titulo">Rebajas por motivo</h3>
+            <table class="tabla-datos tabla-compacta">
+                <thead><tr><th>Motivo</th><th class="celda-numerica">Unidades</th><th class="celda-numerica">Rebajado</th></tr></thead>
+                <tbody>
+                    {% for fila in por_motivo %}
+                    <tr><td>{{ fila.motivo }}</td><td class="celda-numerica">{{ fila.unidades }}</td><td class="celda-numerica">S/ {{ fila.total|floatformat:"2g" }}</td></tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="tabla-vacia">Sin rebajas en estas fechas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div>
+            <h3 class="tarjeta__titulo">Rebajas por cajero</h3>
+            <table class="tabla-datos tabla-compacta">
+                <thead><tr><th>Cajero</th><th class="celda-numerica">Unidades</th><th class="celda-numerica">Rebajado</th></tr></thead>
+                <tbody>
+                    {% for fila in por_cajero %}
+                    <tr>
+                        <td>{% if fila.venta__cajero__first_name %}{{ fila.venta__cajero__first_name }} {{ fila.venta__cajero__last_name }}{% else %}{{ fila.venta__cajero__username }}{% endif %}</td>
+                        <td class="celda-numerica">{{ fila.unidades }}</td>
+                        <td class="celda-numerica">S/ {{ fila.total|floatformat:"2g" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="tabla-vacia">Sin rebajas en estas fechas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <h3 class="tarjeta__titulo">Detalle</h3>
+    <div class="tabla-envoltorio">
+        <table class="tabla-datos tabla-compacta">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Comprobante</th>
+                    <th>Cajero</th>
+                    <th>Producto</th>
+                    <th class="celda-numerica">Cant.</th>
+                    <th class="celda-numerica">Precio normal</th>
+                    <th class="celda-numerica">Cobrado</th>
+                    <th class="celda-numerica">Descuento</th>
+                    <th>Tipo y motivo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for linea in page_obj %}
+                <tr>
+                    <td>{{ linea.venta.fecha_creacion|date:'d/m/Y H:i' }}</td>
+                    <td><a href="{% url 'caja:detalle_venta' linea.venta.id %}">{{ linea.venta.numero_comprobante }}</a></td>
+                    <td>{{ linea.venta.cajero.get_full_name|default:linea.venta.cajero.username }}</td>
+                    <td>{{ linea.producto.nombre_completo }}</td>
+                    <td class="celda-numerica">{{ linea.cantidad }}</td>
+                    <td class="celda-numerica">S/ {{ linea.precio_lista|floatformat:"2g" }}</td>
+                    <td class="celda-numerica">S/ {{ linea.precio_unitario|floatformat:"2g" }}</td>
+                    <td class="celda-numerica"><strong>S/ {{ linea.descuento_total|floatformat:"2g" }}</strong></td>
+                    <td>
+                        {% if linea.tipo_precio == 'MAYOR' %}<span class="etiqueta etiqueta--info">Por mayor</span>
+                        {% else %}<span class="etiqueta etiqueta--advertencia">Rebaja</span> {{ linea.get_motivo_rebaja_display }}{% if linea.nota_rebaja %}: {{ linea.nota_rebaja }}{% endif %}{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" class="tabla-vacia">No hay descuentos ni rebajas entre estas fechas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'layouts/_paginacion.html' with pagina=page_obj nombre='líneas' %}
+</div>
+{% endblock %}

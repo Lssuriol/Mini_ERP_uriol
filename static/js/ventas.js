@@ -108,46 +108,168 @@ function leerRespuesta(respuesta) {
         .then(function (datos) { return { ok: respuesta.ok, datos: datos }; });
 }
 
+// --- Opciones de precios del negocio (Configuración > Precios al vender) ---
+function configPOS() {
+    var el = document.getElementById('pos-config');
+    return {
+        usaMayor: !!(el && el.dataset.usaMayor === '1'),
+        cambiarPrecio: !!(el && el.dataset.cambiarPrecio === '1'),
+    };
+}
+
+var MOTIVOS_REBAJA = {
+    DANADO: 'Dañado o manchado',
+    CLIENTE: 'Rebaja al cliente',
+    MAYOR: 'Precio especial por cantidad',
+    OTRO: 'Otro motivo',
+};
+
+var siguienteUid = 1;
+
+// Unidades de un producto en todo el carrito (puede estar en varias líneas)
+function unidadesProducto(productoId) {
+    return carritoVenta.reduce(function (suma, l) { return l.producto_id === productoId ? suma + l.cantidad : suma; }, 0);
+}
+
+function tienePrecioMayor(linea) {
+    return configPOS().usaMayor && linea.precio_mayor !== null && linea.cantidad_mayor !== null;
+}
+
+// ¿Esta línea se cobra por mayor? Automático desde la cantidad indicada, salvo que el cajero elija otra cosa
+function aplicaMayor(linea) {
+    if (!tienePrecioMayor(linea)) return false;
+    if (linea.modo_mayor === 'si') return true;
+    if (linea.modo_mayor === 'no') return false;
+    return unidadesProducto(linea.producto_id) >= linea.cantidad_mayor;
+}
+
+function precioBase(linea) {
+    return aplicaMayor(linea) ? linea.precio_mayor : linea.precio_venta;
+}
+
+function precioLinea(linea) {
+    return linea.precio_manual !== null ? linea.precio_manual : precioBase(linea);
+}
+
+function buscarLinea(uid) {
+    return carritoVenta.find(function (l) { return l.uid === uid; });
+}
+
+// Máximo de unidades para una línea según el stock que queda del producto
+function cantidadMaxima(linea) {
+    return linea.stock_actual - (unidadesProducto(linea.producto_id) - linea.cantidad);
+}
+
 function agregarProductoAlCarrito(producto) {
-    var lineaExistente = carritoVenta.find(function (linea) { return linea.producto_id === producto.id; });
+    if (unidadesProducto(producto.id) >= producto.stock_actual) {
+        renderizarCarrito();
+        return;
+    }
+    // Se suma a la línea del producto que está a su precio (no a una rebajada)
+    var lineaExistente = carritoVenta.find(function (l) { return l.producto_id === producto.id && l.precio_manual === null; });
 
     if (lineaExistente) {
-        if (lineaExistente.cantidad < producto.stock_actual) {
-            lineaExistente.cantidad += 1;
-        }
+        lineaExistente.cantidad += 1;
     } else {
         carritoVenta.push({
+            uid: siguienteUid++,
             producto_id: producto.id,
             nombre: producto.nombre,
             precio_venta: parseFloat(producto.precio_venta),
+            precio_mayor: producto.precio_mayor ? parseFloat(producto.precio_mayor) : null,
+            cantidad_mayor: producto.cantidad_mayor ? parseInt(producto.cantidad_mayor, 10) : null,
             stock_actual: producto.stock_actual,
             afectacion_igv: producto.afectacion_igv || 'GRAVADO',
             cantidad: 1,
             imagen: producto.imagen,
+            modo_mayor: 'auto',
+            precio_manual: null,
+            motivo: '',
+            nota: '',
         });
     }
 
     renderizarCarrito();
 }
 
-function actualizarCantidad(productoId, nuevaCantidad) {
-    var linea = carritoVenta.find(function (l) { return l.producto_id === productoId; });
+function actualizarCantidad(uid, nuevaCantidad) {
+    var linea = buscarLinea(uid);
     if (!linea) return;
 
     nuevaCantidad = parseInt(nuevaCantidad, 10);
     if (isNaN(nuevaCantidad) || nuevaCantidad < 1) nuevaCantidad = 1;
-    if (nuevaCantidad > linea.stock_actual) nuevaCantidad = linea.stock_actual;
+    var maximo = cantidadMaxima(linea);
+    if (nuevaCantidad > maximo) nuevaCantidad = maximo;
 
     linea.cantidad = nuevaCantidad;
     renderizarCarrito();
 }
 
-function quitarDelCarrito(productoId) {
-    carritoVenta = carritoVenta.filter(function (linea) { return linea.producto_id !== productoId; });
+function quitarDelCarrito(uid) {
+    carritoVenta = carritoVenta.filter(function (linea) { return linea.uid !== uid; });
     renderizarCarrito();
 }
 
+// Junta las líneas del mismo producto que terminaron con el mismo precio y motivo
+function juntarLineasIguales() {
+    var resultado = [];
+    carritoVenta.forEach(function (linea) {
+        var igual = resultado.find(function (l) {
+            return l.producto_id === linea.producto_id && l.precio_manual === linea.precio_manual &&
+                l.motivo === linea.motivo && l.nota === linea.nota && l.modo_mayor === linea.modo_mayor;
+        });
+        if (igual) igual.cantidad += linea.cantidad;
+        else resultado.push(linea);
+    });
+    carritoVenta = resultado;
+}
+
+// Una rebaja nunca puede quedar por encima del precio que ya corresponde (ej. si luego aplica el por mayor)
+function revisarRebajas() {
+    carritoVenta.forEach(function (linea) {
+        if (linea.precio_manual !== null && linea.precio_manual >= precioBase(linea)) {
+            linea.precio_manual = null;
+            linea.motivo = '';
+            linea.nota = '';
+        }
+    });
+}
+
+function celdaPrecio(linea) {
+    var precio = precioLinea(linea);
+    var html = '<div class="pos-precio"><span class="pos-precio__valor">' + formatearMoneda(precio) + '</span>';
+    if (precio < linea.precio_venta) {
+        html += ' <s class="pos-precio__antes">' + formatearMoneda(linea.precio_venta) + '</s>';
+    }
+    if (linea.precio_manual !== null) {
+        html += '<span class="pos-precio__etiqueta pos-precio__etiqueta--rebaja">Rebaja: ' +
+            escaparHtml(linea.motivo === 'OTRO' && linea.nota ? linea.nota : MOTIVOS_REBAJA[linea.motivo] || '') + '</span>';
+    } else if (aplicaMayor(linea)) {
+        html += '<span class="pos-precio__etiqueta">Por mayor</span>';
+    }
+
+    return html + '</div>';
+}
+
+// Botones para cambiar el precio de la línea (van debajo del nombre del producto)
+function accionesPrecio(linea) {
+    var acciones = [];
+    if (tienePrecioMayor(linea) && linea.precio_manual === null) {
+        acciones.push(aplicaMayor(linea)
+            ? '<button type="button" class="pos-precio__accion" data-mayor-uid="' + linea.uid + '" data-mayor="no">Cobrar precio normal</button>'
+            : '<button type="button" class="pos-precio__accion" data-mayor-uid="' + linea.uid + '" data-mayor="si">Cobrar por mayor (' + formatearMoneda(linea.precio_mayor) + ')</button>');
+    }
+    if (configPOS().cambiarPrecio) {
+        acciones.push(linea.precio_manual !== null
+            ? '<button type="button" class="pos-precio__accion" data-quitar-rebaja-uid="' + linea.uid + '">Quitar rebaja</button>'
+            : '<button type="button" class="pos-precio__accion" data-rebajar-uid="' + linea.uid + '">Rebajar precio</button>');
+    }
+    return acciones.length ? '<span class="pos-precio__acciones">' + acciones.join('') + '</span>' : '';
+}
+
 function renderizarCarrito() {
+    juntarLineasIguales();
+    revisarRebajas();
     var cuerpoTabla = document.getElementById('pos-carrito-cuerpo');
     var totalVenta = 0;
 
@@ -156,65 +278,70 @@ function renderizarCarrito() {
     } else {
         cuerpoTabla.innerHTML = '';
         carritoVenta.forEach(function (linea) {
-            var subtotalLinea = linea.precio_venta * linea.cantidad;
+            var subtotalLinea = precioLinea(linea) * linea.cantidad;
             totalVenta += subtotalLinea;
 
             var fila = document.createElement('tr');
             fila.className = 'pos-carrito__fila';
-            
-            var imgHtml = linea.imagen 
+
+            var imgHtml = linea.imagen
                 ? '<img src="' + linea.imagen + '" style="width: 32px; height: 32px; object-fit: cover; border-radius: 4px; flex-shrink: 0;">'
                 : '<div style="width: 32px; height: 32px; background: #f1f5f9; border-radius: 4px; flex-shrink: 0;"></div>';
+            var maximo = cantidadMaxima(linea);
 
             fila.innerHTML =
-                '<td><div class="pos-carrito__producto">' + imgHtml + '<span>' + escaparHtml(linea.nombre) + '</span></div></td>' +
-                '<td class="celda-numerica">' + formatearMoneda(linea.precio_venta) + '</td>' +
+                '<td><div class="pos-carrito__producto">' + imgHtml + '<span>' + escaparHtml(linea.nombre) + accionesPrecio(linea) + '</span></div></td>' +
+                '<td class="celda-numerica">' + celdaPrecio(linea) + '</td>' +
                 '<td><div class="pos-cantidad">' +
-                '<button type="button" class="pos-cantidad__boton" data-restar-id="' + linea.producto_id + '" aria-label="Quitar uno">−</button>' +
-                '<input type="number" inputmode="numeric" min="1" max="' + linea.stock_actual + '" value="' + linea.cantidad +
-                '" class="pos-carrito__cantidad" data-producto-id="' + linea.producto_id + '" aria-label="Cantidad">' +
-                '<button type="button" class="pos-cantidad__boton" data-sumar-id="' + linea.producto_id + '" aria-label="Agregar uno"' +
-                (linea.cantidad >= linea.stock_actual ? ' disabled' : '') + '>+</button>' +
+                '<button type="button" class="pos-cantidad__boton" data-restar-uid="' + linea.uid + '" aria-label="Quitar uno">−</button>' +
+                '<input type="number" inputmode="numeric" min="1" max="' + maximo + '" value="' + linea.cantidad +
+                '" class="pos-carrito__cantidad" data-uid="' + linea.uid + '" aria-label="Cantidad">' +
+                '<button type="button" class="pos-cantidad__boton" data-sumar-uid="' + linea.uid + '" aria-label="Agregar uno"' +
+                (linea.cantidad >= maximo ? ' disabled' : '') + '>+</button>' +
                 '</div></td>' +
                 '<td class="celda-numerica">' + formatearMoneda(subtotalLinea) + '</td>' +
                 '<td class="celda-acciones"><button type="button" class="boton boton--secundario boton--pequeno" ' +
-                'data-quitar-id="' + linea.producto_id + '" aria-label="Quitar ' + escaparHtml(linea.nombre) + '">Quitar</button></td>';
+                'data-quitar-uid="' + linea.uid + '" aria-label="Quitar ' + escaparHtml(linea.nombre) + '">Quitar</button></td>';
             cuerpoTabla.appendChild(fila);
         });
 
-        cuerpoTabla.querySelectorAll('.pos-carrito__cantidad').forEach(function (input) {
-            input.addEventListener('change', function () {
-                actualizarCantidad(parseInt(input.dataset.productoId, 10), input.value);
+        var enCada = function (selector, alHacer, evento) {
+            cuerpoTabla.querySelectorAll(selector).forEach(function (el) {
+                el.addEventListener(evento || 'click', function () { alHacer(el); });
             });
+        };
+        enCada('.pos-carrito__cantidad', function (input) {
+            actualizarCantidad(parseInt(input.dataset.uid, 10), input.value);
+        }, 'change');
+        enCada('[data-restar-uid]', function (boton) {
+            var linea = buscarLinea(parseInt(boton.dataset.restarUid, 10));
+            if (linea && linea.cantidad <= 1) quitarDelCarrito(linea.uid);
+            else if (linea) actualizarCantidad(linea.uid, linea.cantidad - 1);
         });
-
-        cuerpoTabla.querySelectorAll('[data-restar-id]').forEach(function (boton) {
-            boton.addEventListener('click', function () {
-                var id = parseInt(boton.dataset.restarId, 10);
-                var linea = carritoVenta.find(function (l) { return l.producto_id === id; });
-                if (linea && linea.cantidad <= 1) quitarDelCarrito(id);
-                else if (linea) actualizarCantidad(id, linea.cantidad - 1);
-            });
+        enCada('[data-sumar-uid]', function (boton) {
+            var linea = buscarLinea(parseInt(boton.dataset.sumarUid, 10));
+            if (linea) actualizarCantidad(linea.uid, linea.cantidad + 1);
         });
-        cuerpoTabla.querySelectorAll('[data-sumar-id]').forEach(function (boton) {
-            boton.addEventListener('click', function () {
-                var id = parseInt(boton.dataset.sumarId, 10);
-                var linea = carritoVenta.find(function (l) { return l.producto_id === id; });
-                if (linea) actualizarCantidad(id, linea.cantidad + 1);
-            });
+        enCada('[data-quitar-uid]', function (boton) {
+            quitarDelCarrito(parseInt(boton.dataset.quitarUid, 10));
         });
-
-        cuerpoTabla.querySelectorAll('[data-quitar-id]').forEach(function (boton) {
-            boton.addEventListener('click', function () {
-                quitarDelCarrito(parseInt(boton.dataset.quitarId, 10));
-            });
+        enCada('[data-mayor-uid]', function (boton) {
+            var linea = buscarLinea(parseInt(boton.dataset.mayorUid, 10));
+            if (linea) { linea.modo_mayor = boton.dataset.mayor; renderizarCarrito(); }
+        });
+        enCada('[data-quitar-rebaja-uid]', function (boton) {
+            var linea = buscarLinea(parseInt(boton.dataset.quitarRebajaUid, 10));
+            if (linea) { linea.precio_manual = null; linea.motivo = ''; linea.nota = ''; renderizarCarrito(); }
+        });
+        enCada('[data-rebajar-uid]', function (boton) {
+            abrirRebaja(parseInt(boton.dataset.rebajarUid, 10));
         });
     }
 
     // Solo los productos gravados llevan IGV; los exonerados e inafectos no.
     var tasaIgv = parseFloat(document.getElementById('pos-tasa-igv').value);
     var totalGravado = carritoVenta.reduce(function (suma, l) {
-        return l.afectacion_igv === 'GRAVADO' ? suma + l.precio_venta * l.cantidad : suma;
+        return l.afectacion_igv === 'GRAVADO' ? suma + precioLinea(l) * l.cantidad : suma;
     }, 0);
     var igv = totalGravado - totalGravado / (1 + tasaIgv);
     var valorVenta = totalVenta - igv;
@@ -234,6 +361,94 @@ function renderizarCarrito() {
 
     document.getElementById('pos-boton-registrar-venta').disabled = carritoVenta.length === 0;
 }
+
+// --- Ventana "Rebajar precio" ---
+var uidEnRebaja = null;
+
+function abrirRebaja(uid) {
+    var linea = buscarLinea(uid);
+    var modal = document.getElementById('pos-modal-precio');
+    if (!linea || !modal) return;
+    uidEnRebaja = uid;
+    document.getElementById('pos-precio-producto').textContent = linea.nombre;
+    document.getElementById('pos-precio-actual').textContent = formatearMoneda(precioBase(linea)) + (aplicaMayor(linea) ? ' (por mayor)' : '');
+    var nuevo = document.getElementById('pos-precio-nuevo');
+    nuevo.value = '';
+    nuevo.max = (precioBase(linea) - 0.01).toFixed(2);
+    var unidades = document.getElementById('pos-precio-unidades');
+    unidades.value = linea.cantidad;
+    unidades.max = linea.cantidad;
+    unidades.closest('.grupo-formulario').hidden = linea.cantidad < 2;
+    document.getElementById('pos-precio-ayuda-unidades').hidden = linea.cantidad < 2;
+    document.getElementById('pos-precio-motivo').value = '';
+    document.getElementById('pos-precio-nota').value = '';
+    document.getElementById('pos-precio-nota-aviso').textContent = '(opcional)';
+    document.getElementById('pos-precio-error').hidden = true;
+    modal.hidden = false;
+    nuevo.focus();
+}
+
+function cerrarRebaja() {
+    var modal = document.getElementById('pos-modal-precio');
+    if (modal) modal.hidden = true;
+    uidEnRebaja = null;
+}
+
+function errorRebaja(texto, campo) {
+    var caja = document.getElementById('pos-precio-error');
+    caja.textContent = texto;
+    caja.hidden = false;
+    if (campo) document.getElementById(campo).focus();
+}
+
+function aplicarRebaja() {
+    var linea = buscarLinea(uidEnRebaja);
+    if (!linea) { cerrarRebaja(); return; }
+    var base = precioBase(linea);
+    var precio = Math.round(parseFloat(document.getElementById('pos-precio-nuevo').value.replace(',', '.')) * 100) / 100;
+    var unidades = parseInt(document.getElementById('pos-precio-unidades').value, 10);
+    var motivo = document.getElementById('pos-precio-motivo').value;
+    var nota = document.getElementById('pos-precio-nota').value.trim();
+
+    if (isNaN(precio) || precio <= 0) return errorRebaja('Escribe el nuevo precio.', 'pos-precio-nuevo');
+    if (precio >= base) return errorRebaja('El nuevo precio debe ser menor a ' + formatearMoneda(base) + '.', 'pos-precio-nuevo');
+    if (isNaN(unidades) || unidades < 1 || unidades > linea.cantidad) {
+        return errorRebaja('Las unidades deben estar entre 1 y ' + linea.cantidad + '.', 'pos-precio-unidades');
+    }
+    if (!motivo) return errorRebaja('Elige el motivo de la rebaja.', 'pos-precio-motivo');
+    if (motivo === 'OTRO' && !nota) return errorRebaja('Escribe el motivo en "Detalle".', 'pos-precio-nota');
+
+    // La rebaja parte del precio que ya tenía (normal o por mayor)
+    var modo = aplicaMayor(linea) ? 'si' : (tienePrecioMayor(linea) ? 'no' : linea.modo_mayor);
+    var destino = linea;
+    if (unidades < linea.cantidad) {
+        // Las unidades rebajadas pasan a una línea aparte; el resto sigue a su precio
+        linea.cantidad -= unidades;
+        destino = Object.assign({}, linea, { uid: siguienteUid++, cantidad: unidades });
+        carritoVenta.splice(carritoVenta.indexOf(linea) + 1, 0, destino);
+    }
+    destino.modo_mayor = modo;
+    destino.precio_manual = precio;
+    destino.motivo = motivo;
+    destino.nota = nota;
+    cerrarRebaja();
+    renderizarCarrito();
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    var modal = document.getElementById('pos-modal-precio');
+    if (!modal) return;
+    document.getElementById('pos-precio-cancelar').addEventListener('click', cerrarRebaja);
+    document.getElementById('pos-precio-aplicar').addEventListener('click', aplicarRebaja);
+    document.getElementById('pos-precio-motivo').addEventListener('change', function (e) {
+        document.getElementById('pos-precio-nota-aviso').textContent = e.target.value === 'OTRO' ? '(obligatorio)' : '(opcional)';
+    });
+    modal.addEventListener('click', function (e) { if (e.target === modal) cerrarRebaja(); });
+    modal.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') cerrarRebaja();
+        if (e.key === 'Enter' && e.target.tagName !== 'SELECT') { e.preventDefault(); aplicarRebaja(); }
+    });
+});
 
 function registrarVenta() {
     var mensajeEstado = document.getElementById('pos-mensaje-estado');
@@ -261,7 +476,7 @@ function registrarVenta() {
     }
 
     // SUNAT: boleta de más de S/ 700 → DNI y nombre del cliente
-    var totalCarrito = carritoVenta.reduce(function (suma, l) { return suma + l.precio_venta * l.cantidad; }, 0);
+    var totalCarrito = carritoVenta.reduce(function (suma, l) { return suma + precioLinea(l) * l.cantidad; }, 0);
     if (tipoComprobante === 'BOLETA' && Math.round(totalCarrito * 100) > 70000) {
         var documentoValido = /^(\d{8}|\d{11})$/.test(clienteDocumento);
         if (!documentoValido || !clienteNombre || clienteNombre.toLowerCase() === 'cliente varios') {
@@ -295,7 +510,14 @@ function procesarEnvioVenta(datosPOS) {
 
     var cuerpoPeticion = {
         carrito: carritoVenta.map(function (linea) {
-            return { producto_id: linea.producto_id, cantidad: linea.cantidad };
+            var datos = { producto_id: linea.producto_id, cantidad: linea.cantidad };
+            if (tienePrecioMayor(linea)) datos.por_mayor = aplicaMayor(linea);
+            if (linea.precio_manual !== null) {
+                datos.precio = linea.precio_manual.toFixed(2);
+                datos.motivo = linea.motivo;
+                datos.nota = linea.nota;
+            }
+            return datos;
         }),
         tipo_comprobante: document.getElementById('id_tipo_comprobante').value,
         metodo_pago: document.getElementById('id_metodo_pago').value,
